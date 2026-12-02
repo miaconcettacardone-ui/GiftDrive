@@ -1,4 +1,5 @@
-(function () {
+// Started by sheet-content.js once the content is loaded.
+window.giftDriveApp = function (initialProgress) {
   const S = window.SITE;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -586,7 +587,7 @@
       }
     });
   }
-  renderProgress({});
+  renderProgress(initialProgress || {});
 
   async function loadProgress() {
     if (!S.formEndpoint) return;
@@ -598,5 +599,5 @@
       console.warn("Could not load progress", e);
     }
   }
-  loadProgress();
-})();
+  if (!initialProgress) loadProgress();
+};

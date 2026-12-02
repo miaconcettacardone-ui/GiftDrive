@@ -16,7 +16,7 @@ const SEND_RECEIPTS = true;
 const FROM_NAME = "ProjectNEMO Gift Drive";
 const CONTACT_EMAIL = "inquiry@projectnemo.org"; // replies go here
 const SITE_URL = "https://giftdrive.projectnemo.org";
-const PAYMENT_LINK = ""; // e.g. your Zeffy / PayPal link, included in money receipts
+const PAYMENT_LINK = ""; // fallback only: set paymentLink on the "Site: Settings" tab instead
 
 // Online stores for "where to buy" links. Keep in sync with `shops` in config.js.
 const SHOPS = {
@@ -82,6 +82,52 @@ function doPost(e) {
 // GET ?progress=1 → totals the website uses for progress bars / "still needed".
 // Returns only totals, never names or contact info.
 function doGet(e) {
+  // ?content=1 → everything on the "Site:" tabs, plus progress, in one call
+  if (e && e.parameter && e.parameter.content) {
+    return json({ ok: true, content: siteContent(), progress: progress() });
+  }
+  return json(progress());
+}
+
+// ---------- site content (the green "Site:" tabs) ----------
+const CONTENT_TABS = {
+  settings: "Site: Settings", dates: "Site: Dates", dropoff: "Site: Drop-off times", shifts: "Site: Shifts",
+  groups: "Site: Groups", items: "Site: Items", orgs: "Site: Organisations",
+};
+const CACHE_KEY = "site-content-v1";
+
+function siteContent() {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get(CACHE_KEY);
+  if (hit) return JSON.parse(hit);
+  const ss = SpreadsheetApp.getActive();
+  const out = {};
+  Object.keys(CONTENT_TABS).forEach((k) => {
+    const sh = ss.getSheetByName(CONTENT_TABS[k]);
+    out[k] = sh && sh.getLastRow() > 0 ? sh.getDataRange().getDisplayValues() : [];
+  });
+  const text = JSON.stringify(out);
+  if (text.length < 95000) cache.put(CACHE_KEY, text, 300); // 5 min; cleared on every edit
+  return out;
+}
+
+// Runs automatically when someone edits the sheet, so changes show on the site right away.
+function onEdit() {
+  CacheService.getScriptCache().remove(CACHE_KEY);
+}
+
+// One value from the Settings tab (falls back to the constant above)
+function setting(key, fallback) {
+  try {
+    const rows = siteContent().settings || [];
+    const r = rows.find((x) => String(x[0]).trim() === key);
+    return r && String(r[1]).trim() ? String(r[1]).trim() : fallback;
+  } catch (_) {
+    return fallback;
+  }
+}
+
+function progress() {
   const out = { ok: true, items: {}, money: 0, volunteers: 0 };
 
   const itemSheet = SpreadsheetApp.getActive().getSheetByName(TABS.items.name);
@@ -113,7 +159,7 @@ function doGet(e) {
       .forEach((r) => (out.volunteers += Number(r[sizeCol]) || 1));
   }
 
-  return json(out);
+  return out;
 }
 
 // ---------- receipts ----------
@@ -129,6 +175,9 @@ function usd(n) {
 
 function sendReceipt(d) {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email || "")) return false;
+  const paymentLink = setting("paymentLink", PAYMENT_LINK);
+  const sheetEmail = setting("contactEmail", CONTACT_EMAIL);
+  const contactEmail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(sheetEmail) ? sheetEmail : CONTACT_EMAIL;
   const first = h(d.firstName);
   let subject, body;
 
@@ -161,7 +210,7 @@ function sendReceipt(d) {
       <p>Thank you for pledging <b>${usd(d.amount)}</b> to the ProjectNEMO Holiday Gift Drive!</p>
       <p><b>Where it goes:</b> ${h(d.allocation)}</p>
       ${things ? `<p>Your donation will buy:</p><ul>${things}</ul>` : ""}
-      ${PAYMENT_LINK ? `<p>${link(PAYMENT_LINK, "Complete your donation here")}</p>` : "<p>We'll follow up with how to send your donation.</p>"}`;
+      ${/^https?:\/\//.test(paymentLink) ? `<p>${link(paymentLink, setting("paymentLabel", "Complete your donation here"))}</p>` : "<p>We'll follow up with how to send your donation.</p>"}`;
   } else if (d.type === "volunteer") {
     subject = "You're signed up to volunteer";
     body = `<p>Hi ${first},</p>
@@ -174,7 +223,7 @@ function sendReceipt(d) {
   const html = `<div style="font-family:Arial,sans-serif;color:#1a3c2a;line-height:1.5">${body}
     <p>Questions? Just reply to this email.</p>
     <p style="color:#56704e">ProjectNEMO · Educate · Conserve · Protect<br>${link(SITE_URL, SITE_URL.replace("https://", ""))}</p></div>`;
-  MailApp.sendEmail({ to: d.email, subject: subject, htmlBody: html, name: FROM_NAME, replyTo: CONTACT_EMAIL });
+  MailApp.sendEmail({ to: d.email, subject: subject, htmlBody: html, name: FROM_NAME, replyTo: contactEmail });
   return true;
 }
 

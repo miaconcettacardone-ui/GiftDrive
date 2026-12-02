@@ -54,3 +54,12 @@ The main projectnemo.org site is untouched. DNS usually updates within an hour; 
 python3 -m http.server 8000
 ```
 Then open http://localhost:8000.
+
+## Editing the content (no code)
+
+Everything on the site (wording, dates, drop-off times, shifts, packages, items,
+prices, quantities, brands, stores and organisations) comes from the green
+"Site:" tabs in the sign-ups Google Sheet. Edit a cell, reload the site, done.
+The sheet's "Read me" tab explains each tab.
+
+`config.js` is the built-in fallback, used only if the sheet can't be read.

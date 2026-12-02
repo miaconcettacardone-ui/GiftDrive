@@ -326,3 +326,6 @@ summary { cursor: pointer; color: var(--forest); font-weight: 600; margin-bottom
 .shop-list .muted, .shop-list .links { font-size: .9rem; }
 .shop-list a { color: var(--amber-text); font-weight: 600; }
 #alloc-budget { font-style: normal; font-size: .92rem; color: var(--text-dark); background: var(--sand-light); border-radius: 10px; padding: .55rem .8rem; position: sticky; top: 76px; z-index: 2; }
+
+/* while the sheet content loads */
+html.loading #stats:empty::after, html.loading #cat-panels:empty::after { content: "Loading…"; opacity: .6; font-style: italic; }
