@@ -1,5 +1,5 @@
 /**
- * Land2Sea Gift Drive — form backend.
+ * ProjectNEMO Gift Drive — form backend.
  * Saves every sign-up to this Google Sheet (one tab per type) and
  * emails you a notification. Also serves live progress to the website.
  *

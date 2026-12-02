@@ -1,4 +1,4 @@
-# Land2Sea Holiday Gift Drive
+# ProjectNEMO Holiday Gift Drive
 
 A static site for [giftdrive.projectnemo.org](https://giftdrive.projectnemo.org). It explains the drive (mission, what's needed, costs, who it helps, timeline) and collects sign-ups for **item donations**, **money pledges**, and **volunteers**. Responses go to a Google Sheet.
 
@@ -28,7 +28,7 @@ Tabs (`Item Donations`, `Money Pledges`, `Volunteers`) are created automatically
 
 ## 2. Put it on GitHub Pages
 
-1. Create a repo on GitHub (e.g. `land2sea-gift-drive`) and push these files to the `main` branch.
+1. Create a repo on GitHub (this one is `GiftDrive`) and push these files to the `main` branch.
 2. Repo **Settings → Pages** → Source: **Deploy from a branch**, Branch: `main` / `(root)`.
 3. Under **Custom domain**, enter `giftdrive.projectnemo.org` and save. Tick **Enforce HTTPS** once it's available.
 

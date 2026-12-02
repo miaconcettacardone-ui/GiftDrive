@@ -5,7 +5,7 @@
    ===================================================================== */
 
 window.SITE = {
-  orgName: "Land2Sea",
+  orgName: "ProjectNEMO",
   driveName: "Holiday Gift Drive",
 
   // Paste your Google Apps Script web-app URL here (see README.md).
@@ -17,7 +17,7 @@ window.SITE = {
   paymentLink: "",
   paymentLabel: "Complete your donation",
 
-  contactEmail: "hello@land2sea.org", // PLACEHOLDER — change to a real inbox
+  contactEmail: "hello@projectnemo.org",
 
   mission:
     "We buy and collect gifts — blankets, toys, clothes, socks, hygiene products, books and stationery — " +
