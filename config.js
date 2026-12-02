@@ -21,8 +21,8 @@ window.SITE = {
 
   mission:
     "We buy and collect gifts — blankets, toys, clothes, socks, hygiene products, books and stationery — " +
-    "and deliver them to people and animals in need across Pinellas County: homeless shelters, foster youth, " +
-    "families escaping domestic violence, seniors, hospitals, and animal shelters & rescues. " +
+    "and deliver them to people and animals in need across Pinellas County: local families we support directly, " +
+    "homeless shelters, foster youth, families escaping domestic violence, seniors, hospitals, and animal shelters & rescues. " +
     "Before delivery, we bring volunteers together for a fun gift-wrapping event, where teams compete to create the most creative packages.",
 
   missionExtra:
@@ -34,7 +34,7 @@ window.SITE = {
     { date: "2026-12-06", label: "Sign-ups close", detail: "Last day to pledge items, pledge money or sign up to volunteer." },
     { date: "2026-12-13", label: "Item drop-off deadline", detail: "All purchased items dropped off (wrapped or unwrapped)." },
     { date: "2026-12-14", label: "Gift-wrapping contest", detail: "Volunteers wrap every package — best wrap wins bragging rights." },
-    { date: "2026-12-18", dateLabel: "Fri–Sun, December 18–20", label: "Delivery days", detail: "Packages delivered to our partner organisations." },
+    { date: "2026-12-18", dateLabel: "Fri–Sun, December 18–20", label: "Delivery days", detail: "Packages delivered to local families and our partner organisations." },
   ],
 
   // Drop-off windows item donors can choose from (times are PLACEHOLDERS)
@@ -65,7 +65,7 @@ window.SITE = {
     {
       id: "adults", kind: "person", name: "Adults", icon: "adults", packages: 30,
       blurb: "Hygiene and comfort package for adults in shelters, outreach programs and family-support programs.",
-      goesTo: ["hep", "pinellas-hope", "safe-harbor", "jfcs", "casa"],
+      goesTo: ["families", "hep", "pinellas-hope", "safe-harbor", "jfcs", "casa"],
       items: [
         { id: "adult-blanket", name: "Fleece blanket", cost: 4.0 },
         { id: "adult-socks", name: "Pack of socks", cost: 2.0 },
@@ -86,7 +86,7 @@ window.SITE = {
     {
       id: "kids-0-3", kind: "person", name: "Kids 0–3", icon: "baby", packages: 8,
       blurb: "For babies and toddlers in foster care and family shelters.",
-      goesTo: ["jfcs", "casa", "chn", "hope-home"],
+      goesTo: ["families", "jfcs", "casa", "chn", "hope-home"],
       items: [
         { id: "k03-toy", name: "Age-appropriate toy (0–3)", cost: 4.0 },
         { id: "k03-book", name: "Board book", cost: 3.0 },
@@ -98,7 +98,7 @@ window.SITE = {
       id: "kids-4-8", kind: "person", name: "Kids 4–8", icon: "children", packages: 10,
       blurb: "For young children in foster care, children's homes and family shelters.",
       note: "Hospitals: plush toys only if the Child Life team approves.",
-      goesTo: ["jfcs", "casa", "chn", "hope-home", "jh-allchildrens", "st-josephs", "morton"],
+      goesTo: ["families", "jfcs", "casa", "chn", "hope-home", "jh-allchildrens", "st-josephs", "morton"],
       items: [
         { id: "k48-plush", name: "Stuffed animal", cost: 3.0 },
         { id: "k48-coloring", name: "Coloring book", cost: 1.5 },
@@ -112,7 +112,7 @@ window.SITE = {
     {
       id: "kids-9-12", kind: "person", name: "Kids 9–12", icon: "children", packages: 7,
       blurb: "For older children in foster care, children's homes and hospitals.",
-      goesTo: ["jfcs", "casa", "chn", "hope-home", "jh-allchildrens", "st-josephs", "morton"],
+      goesTo: ["families", "jfcs", "casa", "chn", "hope-home", "jh-allchildrens", "st-josephs", "morton"],
       items: [
         { id: "k912-journal", name: "Journal", cost: 2.0 },
         { id: "k912-pencils", name: "Colored pencils", cost: 1.5 },
@@ -125,7 +125,7 @@ window.SITE = {
     {
       id: "teens", kind: "person", name: "Teens", icon: "teens", packages: 15,
       blurb: "Practical gifts for teens and older foster youth — the group most often overlooked.",
-      goesTo: ["camelot", "jfcs", "chn"],
+      goesTo: ["families", "camelot", "jfcs", "chn"],
       items: [
         { id: "teen-journal", name: "Journal & pens", cost: 2.75 },
         { id: "teen-art", name: "Art or craft kit", cost: 3.0 },
@@ -209,7 +209,7 @@ window.SITE = {
     {
       id: "people", name: "Extras for people", icon: "backpack",
       blurb: "Spare essentials and bags so shelters can hand out more than the packages alone.",
-      goesTo: ["hep", "pinellas-hope", "safe-harbor", "casa"],
+      goesTo: ["families", "hep", "pinellas-hope", "safe-harbor", "casa"],
       items: [
         { id: "ppl-bags", name: "Reusable shopping bags", qty: 50, cost: 1.0 },
         { id: "ppl-backpacks", name: "Backpacks", qty: 15, cost: 8.0 },
@@ -285,8 +285,11 @@ window.SITE = {
      status: "confirmed"  = agreed to receive donations and confirmed what they need
              "interested" = said yes in principle; finalizing what they need
              "contacting" = reached out / waiting to hear back
+             "direct"     = we deliver ourselves, no organisation in between
      ------------------------------------------------------------------- */
   orgs: [
+    { id: "families", name: "Local families in need", type: "Delivered directly by our volunteers", city: "Pinellas County", status: "direct",
+      about: "Some packages go straight to families in our community who need support this season. We never publish or share their names or details." },
     { id: "jfcs", name: "Gulf Coast JFCS", type: "Foster care & older adults", city: "Clearwater", status: "interested" },
     { id: "casa", name: "CASA Pinellas", type: "Domestic-violence family protection", city: "St. Petersburg", status: "interested" },
     { id: "humane", name: "Humane Society of Tampa Bay (Pinellas)", type: "Animal shelter", city: "Clearwater", status: "interested", link: "https://hstb.org/wishlist" },

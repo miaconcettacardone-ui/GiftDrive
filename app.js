@@ -27,7 +27,7 @@
   const animalTotal = animals.reduce((s, c) => s + c.total, 0);
   const pkgTotal = peopleTotal + animalTotal;
   const bulkTotal = S.supplies.reduce((s, g) => s + g.total, 0);
-  const isPartner = (o) => o && (o.status === "confirmed" || o.status === "interested");
+  const isPartner = (o) => o && ["confirmed", "interested", "direct"].includes(o.status);
   const unitWord = (c, n) => (c.kind === "person" ? "package" : "bundle") + (n === 1 ? "" : "s");
   const orgNames = (goesTo) => (Array.isArray(goesTo) ? goesTo : []).map((id) => orgById[id]).filter(Boolean);
   const grandTotal = pkgTotal + bulkTotal;
@@ -127,9 +127,10 @@
       return `<div class="org">
         <h4>${esc(o.name)}</h4>
         <p>${esc(o.type)} · ${esc(o.city)}</p>
+        ${o.about ? `<p>${esc(o.about)}</p>` : ""}
         ${cats.length ? `<p>Receives: ${esc(cats.join(", "))}</p>` : ""}
         <div class="row">
-          <span class="pill ${isPartner(o) ? "ok" : ""}">${{ confirmed: "Confirmed", interested: "Interested" }[o.status] || "Contacting"}</span>
+          <span class="pill ${isPartner(o) ? "ok" : ""}">${{ confirmed: "Confirmed", interested: "Interested", direct: "Direct to families" }[o.status] || "Contacting"}</span>
           ${o.link ? `<a href="${esc(o.link)}" target="_blank" rel="noopener">Website ↗</a>` : ""}
         </div>
       </div>`;
@@ -138,7 +139,8 @@
   $("#orgs-confirmed").innerHTML = confirmed.map(orgCard).join("");
   $("#confirmed-block").hidden = !confirmed.length;
   $("#orgs-interested").innerHTML = S.orgs.filter((o) => o.status === "interested").map(orgCard).join("");
-  $("#orgs-contacting").innerHTML = S.orgs.filter((o) => o.status !== "confirmed" && o.status !== "interested").map(orgCard).join("");
+  $("#orgs-direct").innerHTML = S.orgs.filter((o) => o.status === "direct").map(orgCard).join("");
+  $("#orgs-contacting").innerHTML = S.orgs.filter((o) => o.status === "contacting" || !o.status).map(orgCard).join("");
 
   // ---------- timeline ----------
   $("#timeline-list").innerHTML = S.timeline
