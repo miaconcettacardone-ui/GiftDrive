@@ -210,7 +210,6 @@ table.items tfoot td { font-weight: 700; border-bottom: 0; color: var(--forest-d
 .choice-body strong { font: 700 1.1rem var(--display); color: var(--forest-deep); }
 .choice-body small { color: var(--text-muted); font-size: .9rem; line-height: 1.45; }
 .choice-body:hover { transform: translateY(-2px); box-shadow: var(--shadow-card); }
-.choice-icon { font-size: 1.6rem; }
 .choice input:checked + .choice-body { border-color: var(--amber); box-shadow: 0 0 0 4px rgba(212, 145, 59, .18); }
 .choice input:focus-visible + .choice-body { outline: 3px solid var(--forest); outline-offset: 3px; }
 
@@ -259,7 +258,6 @@ summary { cursor: pointer; color: var(--forest); font-weight: 600; margin-bottom
 
 .form-error { background: #fbeae8; color: var(--danger); padding: .8rem 1rem; border-radius: 12px; font-weight: 600; }
 .thanks { text-align: center; }
-.thanks-icon { font-size: 2.5rem; }
 
 /* ---------- footer ---------- */
 .footer { background: var(--footer-bg); color: rgba(255, 255, 255, .72); padding: 4rem 0 2rem; font-size: .9rem; }
@@ -279,3 +277,19 @@ summary { cursor: pointer; color: var(--forest); font-weight: 600; margin-bottom
   .footer-bottom { grid-template-columns: 1fr; text-align: center; }
   .footer-bottom span:last-child { text-align: center; }
 }
+
+/* ---------- icons ---------- */
+.icon { width: 1.15em; height: 1.15em; flex: none; vertical-align: -0.2em; }
+.with-icon { display: inline-flex; align-items: center; gap: .45em; }
+.cat-tab { display: inline-flex; align-items: center; gap: .45rem; }
+.cat-tab .icon { width: 1.05em; height: 1.05em; }
+.cat-head h3 .icon { color: var(--sage-text); width: 1.1em; height: 1.1em; }
+.picker-cat summary .icon, .cp-head .icon { color: var(--sage-text); }
+.choice-icon { display: inline-flex; width: 44px; height: 44px; border-radius: 50%; background: var(--sage-pale); color: var(--forest); align-items: center; justify-content: center; margin-bottom: .4rem; }
+.choice-icon .icon { width: 24px; height: 24px; }
+.choice input:checked + .choice-body .choice-icon { background: var(--amber); color: var(--forest-deep); }
+.thanks-icon { display: inline-flex; color: var(--forest); }
+.thanks-icon .icon { width: 56px; height: 56px; }
+.footer-bottom .built { justify-self: end; }
+.heart { display: inline-flex; color: var(--sage-light); }
+@media (max-width: 760px) { .footer-bottom .built { justify-self: center; } }

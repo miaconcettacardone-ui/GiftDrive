@@ -63,7 +63,7 @@ window.SITE = {
     {
       id: "adults",
       name: "Adults",
-      icon: "🧺",
+      icon: "adults",
       blurb: "Comfort package for adults in shelters and the foster-care system.",
       packages: 30,
       goesTo: ["hep", "pinellas-hope", "safe-harbor", "jfcs", "casa"],
@@ -82,7 +82,7 @@ window.SITE = {
     {
       id: "children",
       name: "Children",
-      icon: "🧸",
+      icon: "children",
       blurb: "For kids in foster care, shelters, children's homes and hospitals.",
       packages: 25,
       goesTo: ["jfcs", "casa", "chn", "hope-home", "jh-allchildrens", "st-josephs"],
@@ -100,7 +100,7 @@ window.SITE = {
     {
       id: "teens",
       name: "Teens",
-      icon: "🎧",
+      icon: "teens",
       blurb: "For older foster youth and teens in care.",
       packages: 15,
       goesTo: ["camelot", "jfcs", "chn"],
@@ -118,7 +118,7 @@ window.SITE = {
     {
       id: "seniors",
       name: "Seniors",
-      icon: "☕",
+      icon: "seniors",
       blurb: "For residents of elder-care homes and older adults in need.",
       packages: 20,
       goesTo: ["oaks", "gulfside", "jfcs"],
@@ -135,7 +135,7 @@ window.SITE = {
     {
       id: "cats",
       name: "Cats",
-      icon: "🐈",
+      icon: "cats",
       blurb: "Enrichment and comfort for shelter cats.",
       packages: 15,
       goesTo: ["humane", "spca", "suncoast"],
@@ -150,7 +150,7 @@ window.SITE = {
     {
       id: "dogs",
       name: "Dogs",
-      icon: "🐕",
+      icon: "dogs",
       blurb: "Toys and comfort for shelter dogs.",
       packages: 15,
       goesTo: ["humane", "spca", "suncoast"],
@@ -166,7 +166,7 @@ window.SITE = {
     {
       id: "wildlife",
       name: "Wildlife & farm animals",
-      icon: "🦉",
+      icon: "wildlife",
       blurb: "Care supplies for wildlife rehab and farm sanctuaries.",
       packages: 10,
       goesTo: ["tb-wildlife", "ladybug", "birds"],

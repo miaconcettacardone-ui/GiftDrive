@@ -44,7 +44,7 @@
   // ---------- needs: tabs + tables ----------
   function remainingCell(id, need) {
     const left = Math.max(0, need - (claimed[id] || 0));
-    return `<td class="num">${left === 0 ? "✓ covered" : left}</td>`;
+    return `<td class="num">${left === 0 ? "Covered" : left}</td>`;
   }
 
   function renderNeeds() {
@@ -53,13 +53,13 @@
     const panels = $("#cat-panels");
     const current = $(".cat-tab[aria-selected=true]")?.dataset.id || S.categories[0].id;
     tabs.innerHTML = S.categories
-      .map((c) => `<button class="cat-tab" role="tab" data-id="${c.id}" aria-selected="${c.id === current}">${c.icon} ${esc(c.name)}</button>`)
+      .map((c) => `<button class="cat-tab" role="tab" data-id="${c.id}" aria-selected="${c.id === current}">${icon(c.icon)} ${esc(c.name)}</button>`)
       .join("");
     panels.innerHTML = S.categories
       .map((c) => `
       <div class="cat-panel" role="tabpanel" data-id="${c.id}" ${c.id === current ? "" : "hidden"}>
         <div class="cat-head">
-          <div><h3 class="h3">${c.icon} ${esc(c.name)} package</h3><p class="muted" style="margin:0">${esc(c.blurb)}</p></div>
+          <div><h3 class="h3 with-icon">${icon(c.icon)} ${esc(c.name)} Package</h3><p class="muted" style="margin:0">${esc(c.blurb)}</p></div>
           <div class="cat-meta">
             <span>Packages needed: <b>${c.packages}</b></span>
             <span>Cost each: <b>${money(c.pkgCost)}</b></span>
@@ -99,7 +99,7 @@
 
   // ---------- partners ----------
   const orgCard = (o) => {
-      const cats = S.categories.filter((c) => c.goesTo.includes(o.id)).map((c) => c.icon + " " + c.name);
+      const cats = S.categories.filter((c) => c.goesTo.includes(o.id)).map((c) => c.name);
       return `<div class="org">
         <h4>${esc(o.name)}</h4>
         <p>${esc(o.type)} · ${esc(o.city)}</p>
@@ -143,7 +143,7 @@
     S.categories
       .map((c) => `
       <details class="picker-cat">
-        <summary><span>${c.icon} ${esc(c.name)} <span class="muted">· ${money(c.pkgCost)}/package</span></span>
+        <summary><span class="with-icon">${icon(c.icon)} ${esc(c.name)} <span class="muted">· ${money(c.pkgCost)}/package</span></span>
           <button type="button" class="add-pkg" data-cat="${c.id}">+1 package</button></summary>
         <div class="picker-body">
           ${c.items.map((i) => pickRow(i, c.packages)).join("")}
@@ -151,7 +151,7 @@
       </details>`)
       .join("") +
     `<details class="picker-cat">
-        <summary><span>📦 Bulk supplies</span></summary>
+        <summary><span class="with-icon">${icon("bulk")} Bulk supplies</span></summary>
         <div class="picker-body">${S.bulk.map((b) => pickRow(b, b.qty)).join("")}</div>
       </details>`;
 
@@ -211,8 +211,8 @@
     $("#amount-hint").textContent = v >= 15 ? `That's about ${pk} care package${pk === 1 ? "" : "s"}.` : "";
   }
   $("#alloc-cats").innerHTML = S.categories
-    .map((c) => `<label class="check"><input type="checkbox" name="allocCat" value="${esc(c.name)}" /> ${c.icon} ${esc(c.name)} packages</label>`)
-    .join("") + `<label class="check"><input type="checkbox" name="allocCat" value="Bulk supplies" /> 📦 Bulk supplies</label>`;
+    .map((c) => `<label class="check"><input type="checkbox" name="allocCat" value="${esc(c.name)}" /> ${esc(c.name)} packages</label>`)
+    .join("") + `<label class="check"><input type="checkbox" name="allocCat" value="Bulk supplies" /> Bulk supplies</label>`;
   $("#alloc-orgs").innerHTML = S.orgs.map((o) => `<label class="check"><input type="checkbox" name="allocOrg" value="${esc(o.name)}" /> ${esc(o.name)}</label>`).join("");
   form.addEventListener("change", (e) => {
     if (e.target.name === "allocCat" || e.target.name === "allocOrg") {
@@ -387,15 +387,15 @@
       const need = c.packages * c.items.length;
       const have = c.items.reduce((s, i) => s + got(i.id), 0);
       const done = Math.min(...c.items.map((i) => got(i.id)));
-      return { label: `${c.icon} ${c.name}`, have, need, sub: `${done} of ${c.packages} packages complete` };
+      return { icon: c.icon, label: c.name, have, need, sub: `${done} of ${c.packages} packages complete` };
     });
     const bNeed = S.bulk.reduce((s, b) => s + b.qty, 0);
     const bHave = S.bulk.reduce((s, b) => s + got(b.id), 0);
-    groups.push({ label: "📦 Bulk supplies", have: bHave, need: bNeed, sub: `${S.bulk.filter((b) => got(b.id) >= b.qty).length} of ${S.bulk.length} supplies covered` });
+    groups.push({ icon: "bulk", label: "Bulk supplies", have: bHave, need: bNeed, sub: `${S.bulk.filter((b) => got(b.id) >= b.qty).length} of ${S.bulk.length} supplies covered` });
     $("#cat-progress").innerHTML = groups
       .map((g) => {
         const gp = g.need ? Math.round((g.have / g.need) * 100) : 0;
-        return `<div class="cp"><div class="cp-head"><strong>${esc(g.label)}</strong><span>${gp}%</span></div>
+        return `<div class="cp"><div class="cp-head"><strong class="with-icon">${icon(g.icon)} ${esc(g.label)}</strong><span>${gp}%</span></div>
           <div class="bar"><span style="width:${gp}%"></span></div>
           <small>${g.have} of ${g.need} items · ${esc(g.sub)}</small></div>`;
       })

@@ -134,15 +134,15 @@
         <div class="choices" role="radiogroup" aria-label="How would you like to help?">
           <label class="choice">
             <input type="radio" name="helpType" value="items" />
-            <span class="choice-body"><span class="choice-icon">🎁</span><strong>Donate items</strong><small>Buy items from the list and drop them off.</small></span>
+            <span class="choice-body"><span class="choice-icon" data-icon="gift"></span><strong>Donate items</strong><small>Buy items from the list and drop them off.</small></span>
           </label>
           <label class="choice">
             <input type="radio" name="helpType" value="money" />
-            <span class="choice-body"><span class="choice-icon">💵</span><strong>Donate money</strong><small>We'll shop in bulk where you want it to go.</small></span>
+            <span class="choice-body"><span class="choice-icon" data-icon="money"></span><strong>Donate money</strong><small>We'll shop in bulk where you want it to go.</small></span>
           </label>
           <label class="choice">
             <input type="radio" name="helpType" value="volunteer" />
-            <span class="choice-body"><span class="choice-icon">🙌</span><strong>Volunteer</strong><small>Wrap gifts and help deliver them.</small></span>
+            <span class="choice-body"><span class="choice-icon" data-icon="volunteer"></span><strong>Volunteer</strong><small>Wrap gifts and help deliver them.</small></span>
           </label>
         </div>
 
@@ -236,7 +236,7 @@
         </form>
 
         <div class="card thanks" id="thanks" hidden>
-          <div class="thanks-icon">🎉</div>
+          <div class="thanks-icon" data-icon="check"></div>
           <h3 class="h3">Thank you!</h3>
           <p id="thanks-msg"></p>
           <p><a class="btn" id="pay-link" hidden target="_blank" rel="noopener"></a></p>
@@ -266,11 +266,12 @@
     <div class="wrap footer-bottom">
       <span>© <span id="year"></span> ProjectNEMO. All rights reserved.</span>
       <span>Educate · Conserve · Protect</span>
-      <span>Built with 💚 for the planet</span>
+      <span class="with-icon built">Built with <span class="heart" data-icon="heart"></span> for the planet</span>
     </div>
   </footer>
 
   <script src="config.js"></script>
+  <script src="icons.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
