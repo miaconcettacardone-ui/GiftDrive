@@ -28,6 +28,7 @@
   $$("[data-drive]").forEach((e) => (e.textContent = S.driveName));
   $("#mission").textContent = S.mission;
   $("#mission-extra").textContent = S.missionExtra;
+  $("#year").textContent = new Date().getFullYear();
   const cl = $("#contact-link");
   cl.textContent = S.contactEmail;
   cl.href = "mailto:" + S.contactEmail;

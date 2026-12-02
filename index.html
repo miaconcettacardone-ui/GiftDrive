@@ -3,22 +3,28 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Holiday Gift Drive · ProjectNEMO</title>
+  <title>Holiday Gift Drive · ProjectNEMO — Defending the Natural World</title>
   <meta name="description" content="Help ProjectNEMO give care packages to people and animals in need across Pinellas County. Donate items, donate money, or volunteer to wrap and deliver." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png" />
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
+  <meta name="theme-color" content="#1a3c2a" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="wrap topbar-inner">
-      <a href="#" class="brand"><span class="brand-mark">NEMO</span> <span data-org></span></a>
+      <a href="#" class="brand" aria-label="Project NEMO — Home">
+        <img src="images/nemo-logo-nav-white-240.png" alt="Project NEMO" class="brand-logo" width="512" height="240" />
+        <img src="images/nemo-logo-round-white-640.png" alt="Project NEMO" class="brand-round" width="640" height="640" />
+      </a>
       <nav>
-        <a href="#needs">What we need</a>
-        <a href="#partners">Who it helps</a>
+        <a href="#needs">What We Need</a>
+        <a href="#partners">Who It Helps</a>
         <a href="#timeline">Timeline</a>
-        <a href="#help" class="btn btn-small">Get involved</a>
+        <a href="#help" class="nav-cta">Get Involved</a>
       </nav>
     </div>
   </header>
@@ -28,13 +34,13 @@
     <section class="hero">
       <div class="wrap hero-inner">
         <div>
-          <p class="eyebrow" data-drive></p>
-          <h1>Wrapping up the holidays for people and animals in need.</h1>
+          <p class="hero-eyebrow">ProjectNEMO · <span data-drive></span></p>
+          <h1>Wrapping Up the Holidays for <em>People &amp; Animals</em> in Need</h1>
           <p class="lead" id="mission"></p>
           <p class="sub" id="mission-extra"></p>
           <div class="hero-cta">
-            <a href="#help" class="btn">Donate or volunteer</a>
-            <a href="#needs" class="btn btn-ghost">See the full list</a>
+            <a href="#help" class="btn btn-primary">Donate or Volunteer</a>
+            <a href="#needs" class="btn btn-ghost-light">See the Full List</a>
           </div>
         </div>
         <div class="stats" id="stats"></div>
@@ -53,12 +59,13 @@
     <!-- NEEDS -->
     <section id="needs" class="section">
       <div class="wrap">
-        <h2>What we need</h2>
+        <p class="section-label">The List</p>
+        <h2>What We Need</h2>
         <p class="section-lead">Each care package is built for one person or animal and costs about $15. Here's every item, how many we need, what it costs, and where it goes.</p>
         <div class="cat-tabs" id="cat-tabs" role="tablist"></div>
         <div id="cat-panels"></div>
 
-        <h3 class="h3 mt">Bulk supplies</h3>
+        <h3 class="h3 mt">Bulk Supplies</h3>
         <p class="muted">Bought once for the whole drive.</p>
         <div class="table-wrap"><table class="items" id="bulk-table"></table></div>
 
@@ -70,15 +77,17 @@
     <!-- PARTNERS -->
     <section id="partners" class="section alt">
       <div class="wrap">
-        <h2>Who it helps</h2>
-        <p class="section-lead">Local organizations across Pinellas County and Tampa Bay. Confirmed partners have told us they'd love the donations; we're still reaching out to the others.</p>
+        <p class="section-label">Every Gift Has a Home</p>
+        <h2>Who It Helps</h2>
+        <p class="section-lead">One hundred percent of what you give goes to these organisations. Local organizations across Pinellas County and Tampa Bay. Confirmed partners have told us they'd love the donations; we're still reaching out to the others.</p>
         <div class="orgs" id="orgs"></div>
       </div>
     </section>
 
     <!-- TIMELINE -->
-    <section id="timeline" class="section">
+    <section id="timeline" class="section section-dark">
       <div class="wrap">
+        <p class="section-label">Key Dates</p>
         <h2>Timeline</h2>
         <ol class="timeline" id="timeline-list"></ol>
       </div>
@@ -87,7 +96,8 @@
     <!-- FORM -->
     <section id="help" class="section alt">
       <div class="wrap narrow">
-        <h2>Get involved</h2>
+        <p class="section-label">Every Effort Helps</p>
+        <h2>Get Involved</h2>
         <p class="section-lead">Choose how you'd like to help. We'll follow up by email with the details.</p>
 
         <div class="choices" role="radiogroup" aria-label="How would you like to help?">
@@ -202,9 +212,26 @@
   </main>
 
   <footer class="footer">
-    <div class="wrap">
-      <p><strong data-org></strong> · <span data-drive></span></p>
-      <p>Questions? <a id="contact-link"></a></p>
+    <div class="wrap footer-grid">
+      <div class="footer-cols">
+        <div>
+          <h4>Gift Drive</h4>
+          <a href="#needs">What We Need</a>
+          <a href="#partners">Who It Helps</a>
+          <a href="#timeline">Timeline</a>
+          <a href="#help">Get Involved</a>
+        </div>
+        <div>
+          <h4>Contact &amp; Support</h4>
+          <a id="contact-link"></a>
+        </div>
+      </div>
+      <img src="images/nemo-logo-round-white-640.png" alt="Project NEMO" class="footer-logo" width="640" height="640" loading="lazy" />
+    </div>
+    <div class="wrap footer-bottom">
+      <span>© <span id="year"></span> ProjectNEMO. All rights reserved.</span>
+      <span>Educate · Conserve · Protect</span>
+      <span>Built with 💚 for the planet</span>
     </div>
   </footer>
 

@@ -17,7 +17,7 @@ window.SITE = {
   paymentLink: "",
   paymentLabel: "Complete your donation",
 
-  contactEmail: "hello@projectnemo.org",
+  contactEmail: "inquiry@projectnemo.org",
 
   mission:
     "We buy and collect gifts — blankets, toys, clothes, socks, hygiene products, books and stationery — " +
