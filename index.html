@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Holiday Gift Drive · Land2Sea</title>
+  <meta name="description" content="Help Land2Sea give care packages to people and animals in need across Pinellas County. Donate items, donate money, or volunteer to wrap and deliver." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a href="#" class="brand"><span class="brand-mark">L2S</span> <span data-org></span></a>
+      <nav>
+        <a href="#needs">What we need</a>
+        <a href="#partners">Who it helps</a>
+        <a href="#timeline">Timeline</a>
+        <a href="#help" class="btn btn-small">Get involved</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <div>
+          <p class="eyebrow" data-drive></p>
+          <h1>Wrapping up the holidays for people and animals in need.</h1>
+          <p class="lead" id="mission"></p>
+          <p class="sub" id="mission-extra"></p>
+          <div class="hero-cta">
+            <a href="#help" class="btn">Donate or volunteer</a>
+            <a href="#needs" class="btn btn-ghost">See the full list</a>
+          </div>
+        </div>
+        <div class="stats" id="stats"></div>
+      </div>
+    </section>
+
+    <!-- PROGRESS -->
+    <section class="wrap progress-block" id="progress-block" hidden>
+      <div class="progress-head">
+        <h2 class="h3">Progress so far</h2>
+        <span class="muted" id="progress-label"></span>
+      </div>
+      <div class="bar"><span id="progress-fill"></span></div>
+    </section>
+
+    <!-- NEEDS -->
+    <section id="needs" class="section">
+      <div class="wrap">
+        <h2>What we need</h2>
+        <p class="section-lead">Each care package is built for one person or animal and costs about $15. Here's every item, how many we need, what it costs, and where it goes.</p>
+        <div class="cat-tabs" id="cat-tabs" role="tablist"></div>
+        <div id="cat-panels"></div>
+
+        <h3 class="h3 mt">Bulk supplies</h3>
+        <p class="muted">Bought once for the whole drive.</p>
+        <div class="table-wrap"><table class="items" id="bulk-table"></table></div>
+
+        <div class="grand" id="grand"></div>
+        <p class="fineprint">Prices are estimated bulk costs and may change. Quantities are our current goal.</p>
+      </div>
+    </section>
+
+    <!-- PARTNERS -->
+    <section id="partners" class="section alt">
+      <div class="wrap">
+        <h2>Who it helps</h2>
+        <p class="section-lead">Local organizations across Pinellas County and Tampa Bay. Confirmed partners have told us they'd love the donations; we're still reaching out to the others.</p>
+        <div class="orgs" id="orgs"></div>
+      </div>
+    </section>
+
+    <!-- TIMELINE -->
+    <section id="timeline" class="section">
+      <div class="wrap">
+        <h2>Timeline</h2>
+        <ol class="timeline" id="timeline-list"></ol>
+      </div>
+    </section>
+
+    <!-- FORM -->
+    <section id="help" class="section alt">
+      <div class="wrap narrow">
+        <h2>Get involved</h2>
+        <p class="section-lead">Choose how you'd like to help. We'll follow up by email with the details.</p>
+
+        <div class="choices" role="radiogroup" aria-label="How would you like to help?">
+          <label class="choice">
+            <input type="radio" name="helpType" value="items" />
+            <span class="choice-body"><span class="choice-icon">🎁</span><strong>Donate items</strong><small>Buy items from the list and drop them off.</small></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="helpType" value="money" />
+            <span class="choice-body"><span class="choice-icon">💵</span><strong>Donate money</strong><small>We'll shop in bulk where you want it to go.</small></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="helpType" value="volunteer" />
+            <span class="choice-body"><span class="choice-icon">🙌</span><strong>Volunteer</strong><small>Wrap gifts and help deliver them.</small></span>
+          </label>
+        </div>
+
+        <form id="signup" class="card" novalidate hidden>
+          <fieldset>
+            <legend>Your details</legend>
+            <div class="grid2">
+              <label>First name *<input name="firstName" required autocomplete="given-name" /></label>
+              <label>Last name *<input name="lastName" required autocomplete="family-name" /></label>
+              <label>Email *<input name="email" type="email" required autocomplete="email" /></label>
+              <label>Phone *<input name="phone" type="tel" required autocomplete="tel" /></label>
+            </div>
+            <label>Organization / company <span class="muted">(optional)</span><input name="organization" autocomplete="organization" /></label>
+            <label>Best way to reach you
+              <select name="contactPref">
+                <option>Email</option><option>Text</option><option>Phone call</option>
+              </select>
+            </label>
+          </fieldset>
+
+          <!-- ITEMS -->
+          <fieldset data-section="items" hidden>
+            <legend>Items you'll buy</legend>
+            <p class="muted">Pick the items and how many of each you'll buy. Use "+1 package" to add a complete care package.</p>
+            <div id="item-picker"></div>
+            <div class="pledge-total">Your estimated total: <strong id="item-total">$0.00</strong> · <span id="item-count">0</span> items</div>
+
+            <label>Preferred drop-off time *
+              <select name="dropoffSlot" required></select>
+            </label>
+            <label data-other-slot hidden>Suggest a time that works for you
+              <input name="dropoffOther" placeholder="e.g. Wed Dec 17 after 6pm" />
+            </label>
+
+            <div class="radio-row">
+              <span>Will you wrap the gifts? *</span>
+              <label><input type="radio" name="wrap" value="I'll wrap them" required /> Yes, I'll wrap them</label>
+              <label><input type="radio" name="wrap" value="Please wrap them for me" /> No, please wrap them for me</label>
+            </div>
+            <label class="check"><input type="checkbox" name="itemPromise" required /> I promise to buy these items and drop them off at the time above. *</label>
+          </fieldset>
+
+          <!-- MONEY -->
+          <fieldset data-section="money" hidden>
+            <legend>Your donation</legend>
+            <div class="amounts" id="amounts"></div>
+            <label>Amount (USD) *<input name="amount" type="number" min="1" step="1" inputmode="numeric" required /></label>
+            <p class="muted" id="amount-hint"></p>
+
+            <p class="field-label">Where should it go? <span class="muted">(choose any)</span></p>
+            <label class="check"><input type="checkbox" name="allocAnywhere" value="yes" checked /> Wherever it's needed most</label>
+            <div class="alloc" id="alloc-cats"></div>
+            <details>
+              <summary>Or pick specific organizations</summary>
+              <div class="alloc" id="alloc-orgs"></div>
+            </details>
+          </fieldset>
+
+          <!-- VOLUNTEER -->
+          <fieldset data-section="volunteer" hidden>
+            <legend>Volunteer sign-up</legend>
+            <p class="muted">Volunteers wrap the gifts at our competition and deliver them to partner organizations.</p>
+            <p class="field-label">Which shifts can you do? *</p>
+            <div class="alloc" id="shifts"></div>
+            <div class="grid2">
+              <label>Can you drive for deliveries?
+                <select name="canDrive">
+                  <option value="">Choose…</option>
+                  <option>Yes, I can drive</option>
+                  <option>Yes, and I have a truck/SUV</option>
+                  <option>No, I'll ride along</option>
+                </select>
+              </label>
+              <label>How many people (including you)?
+                <input name="groupSize" type="number" min="1" value="1" />
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <label>Anything else we should know? <textarea name="notes" rows="3"></textarea></label>
+            <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off" /></label>
+          </fieldset>
+
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+          <button type="submit" class="btn btn-block" id="submit-btn">Submit</button>
+        </form>
+
+        <div class="card thanks" id="thanks" hidden>
+          <div class="thanks-icon">🎉</div>
+          <h3 class="h3">Thank you!</h3>
+          <p id="thanks-msg"></p>
+          <p><a class="btn" id="pay-link" hidden target="_blank" rel="noopener"></a></p>
+          <button class="btn btn-ghost" id="again">Submit another response</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <p><strong data-org></strong> · <span data-drive></span></p>
+      <p>Questions? <a id="contact-link"></a></p>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
