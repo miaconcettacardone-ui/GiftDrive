@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" class="loading">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Packing lists · Holiday Gift Drive · ProjectNEMO</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="images/favicon-32.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --forest: #1a3c2a; --amber-text: #8f5c1c; --sage-text: #56704e; --sand: #e8dcc8; --cream: #faf8f4; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Source Sans 3", system-ui, sans-serif; color: var(--forest); background: var(--cream); }
+    .controls { max-width: 900px; margin: 0 auto; padding: 1.5rem; }
+    h1 { font-family: "Playfair Display", serif; margin: 0 0 .3rem; }
+    .controls p { margin: .3rem 0 1rem; color: var(--sage-text); }
+    .types { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: .5rem 0 1rem; }
+    .types label { display: flex; gap: .35rem; align-items: center; }
+    button { background: var(--forest); color: #fff; border: 0; border-radius: 999px; padding: .6rem 1.4rem; font: 700 1rem inherit; cursor: pointer; }
+    .sheet { width: 8.5in; min-height: 11in; margin: 0 auto 1rem; background: #fff; padding: .4in; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: .3in; box-shadow: 0 2px 12px rgba(0,0,0,.08); }
+    .slip { border: 2px dashed var(--sand); border-radius: 14px; padding: .25in; display: flex; flex-direction: column; }
+    .slip .brand { display: flex; align-items: center; gap: .5rem; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--sage-text); }
+    .slip .brand img { width: 34px; height: 34px; }
+    .slip h2 { font-family: "Playfair Display", serif; font-size: 1.45rem; margin: .5rem 0 .1rem; }
+    .slip .for { margin: 0 0 .6rem; color: var(--amber-text); font-weight: 700; }
+    .slip ul { margin: 0; padding-left: 1.1rem; line-height: 1.45; font-size: .95rem; flex: 1; }
+    .slip .foot { margin-top: .6rem; font-size: .8rem; color: var(--sage-text); border-top: 1px solid var(--sand); padding-top: .4rem; }
+    @media print {
+      @page { size: letter; margin: 0; }
+      body { background: #fff; }
+      .controls { display: none; }
+      .sheet { box-shadow: none; margin: 0; page-break-after: always; }
+    }
+  </style>
+</head>
+<body>
+  <div class="controls">
+    <h1>Packing lists</h1>
+    <p>One slip goes inside each box so the recipient knows what's in it. Each page prints 4 copies of a slip. Pick the package types, then print as many pages as you need.</p>
+    <div class="types" id="types"></div>
+    <button onclick="window.print()">Print</button>
+  </div>
+  <div id="sheets"></div>
+
+  <script src="config.js"></script>
+  <script src="icons.js"></script>
+  <script>
+    window.giftDriveApp = function () {
+      const S = window.SITE;
+      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const label = (c) => (c.kind === "person" ? `${c.name} care package` : c.name);
+      const slip = (c) => `<div class="slip">
+          <div class="brand"><img src="images/apple-touch-icon.png" alt="" onerror="this.remove()" /> ProjectNEMO · ${esc(S.driveName)}</div>
+          <h2>${esc(label(c))}</h2>
+          <p class="for">Happy holidays!</p>
+          <strong>What's inside</strong>
+          <ul>${c.items.map((i) => `<li>${esc(i.name)}</li>`).join("")}</ul>
+          <div class="foot">All items are new. Packed with care by ProjectNEMO volunteers.</div>
+        </div>`;
+      document.getElementById("types").innerHTML = S.categories
+        .map((c) => `<label><input type="checkbox" value="${esc(c.id)}" ${c.kind === "person" ? "checked" : ""} /> ${esc(label(c))}</label>`)
+        .join("");
+      function render() {
+        const on = [...document.querySelectorAll("#types input:checked")].map((i) => i.value);
+        document.getElementById("sheets").innerHTML = S.categories
+          .filter((c) => on.includes(c.id))
+          .map((c) => `<section class="sheet">${slip(c).repeat(4)}</section>`)
+          .join("");
+      }
+      document.getElementById("types").addEventListener("change", render);
+      render();
+    };
+  </script>
+  <script src="sheet-content.js"></script>
+</body>
+</html>
