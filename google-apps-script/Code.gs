@@ -58,7 +58,9 @@ function doPost(e) {
     if (!d.email || !d.firstName) return json({ ok: false, error: "Missing name or email" });
 
     const sheet = getTab(tab);
-    const base = [new Date(), d.firstName, d.lastName, d.email, clean(d.phone), d.organization, d.contactPref];
+    // Phone is saved as text (leading ' ) so the sheet keeps it exactly as typed.
+    const phone = d.phone ? "'" + String(d.phone) : "";
+    const base = [new Date(), d.firstName, d.lastName, d.email, phone, d.organization, d.contactPref];
     sheet.appendRow(base.concat(tab.row(d)).map(clean));
 
     if (NOTIFY_EMAIL) {
@@ -184,6 +186,7 @@ function getTab(tab) {
     sheet.appendRow(tab.cols);
     sheet.getRange(1, 1, 1, tab.cols.length).setFontWeight("bold");
     sheet.setFrozenRows(1);
+    sheet.getRange("E2:E").setNumberFormat("@"); // phone column as plain text
   }
   return sheet;
 }
