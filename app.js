@@ -13,11 +13,11 @@
   S.categories.forEach((c) => {
     c.pkgCost = c.items.reduce((s, i) => s + i.cost, 0);
     c.total = c.pkgCost * c.packages;
-    c.items.forEach((i) => (allItems[i.id] = { ...i, need: c.packages, cat: c.name }));
+    c.items.forEach((i) => (allItems[i.id] = { stores: c.stores, shops: c.shops, ...i, need: c.packages, cat: c.name }));
   });
   S.supplies.forEach((g) => {
     g.total = g.items.reduce((s, i) => s + i.qty * i.cost, 0);
-    g.items.forEach((i) => (allItems[i.id] = { ...i, need: i.qty, cat: g.name }));
+    g.items.forEach((i) => (allItems[i.id] = { stores: g.stores, shops: g.shops, ...i, need: i.qty, cat: g.name }));
   });
   const people = S.categories.filter((c) => c.kind === "person");
   const animals = S.categories.filter((c) => c.kind !== "person");
@@ -167,50 +167,57 @@
     })
   );
 
-  // item picker
-  $("#item-picker").innerHTML =
+  // shared checklist row: tick box + price + quantity (quantity only active when ticked)
+  const checkRow = (kind, id, label, cost, sub) => `<div class="pick-row">
+      <label class="pick-check"><input type="checkbox" data-${kind}="${id}" /> <span>${esc(label)}${sub || ""}</span></label>
+      <span class="price">${money(cost)} ea</span>
+      <input class="qty" type="number" min="1" step="1" inputmode="numeric" value="1" data-${kind}-qty="${id}" aria-label="How many ${esc(label)}" disabled /></div>`;
+  const syncQty = (root, kind) =>
+    $$(`[data-${kind}]`, root).forEach((cb) => {
+      const q = $(`[data-${kind}-qty="${cb.dataset[kind]}"]`, root);
+      q.disabled = !cb.checked;
+      if (cb.checked && !(parseInt(q.value) > 0)) q.value = 1;
+    });
+
+  // ----- items: tick what you'll buy -----
+  const picker = $("#item-picker");
+  picker.innerHTML =
     S.categories
       .map((c) => `
       <details class="picker-cat">
         <summary><span class="with-icon">${icon(c.icon)} ${esc(c.name)} <span class="muted">· ${money(c.pkgCost)}/${unitWord(c, 1)}</span></span>
           <button type="button" class="add-pkg" data-cat="${c.id}">+1 ${unitWord(c, 1)}</button></summary>
-        <div class="picker-body">
-          ${c.items.map((i) => pickRow(i, c.packages)).join("")}
-        </div>
+        <div class="picker-body">${c.items.map((i) => checkRow("pick", i.id, i.name, i.cost, `<small data-need="${i.id}">Need ${c.packages}</small>`)).join("")}</div>
       </details>`)
       .join("") +
     S.supplies
       .map((g) => `<details class="picker-cat">
         <summary><span class="with-icon">${icon(g.icon)} ${esc(g.name)}</span></summary>
-        <div class="picker-body">${g.items.map((b) => pickRow(b, b.qty)).join("")}</div>
+        <div class="picker-body">${g.items.map((b) => checkRow("pick", b.id, b.name, b.cost, `<small data-need="${b.id}">Need ${b.qty}</small>`)).join("")}</div>
       </details>`)
       .join("");
 
-  function pickRow(i, need) {
-    return `<div class="pick-row"><label for="q-${i.id}" style="margin:0;font-weight:400">${esc(i.name)}<small data-need="${i.id}">Need ${need}</small></label>
-      <span class="price">${money(i.cost)} ea</span>
-      <input id="q-${i.id}" type="number" min="0" step="1" inputmode="numeric" data-item="${i.id}" placeholder="0" /></div>`;
-  }
-
-  $("#item-picker").addEventListener("click", (e) => {
+  picker.addEventListener("click", (e) => {
     const b = e.target.closest(".add-pkg");
     if (!b) return;
     e.preventDefault();
-    const cat = S.categories.find((c) => c.id === b.dataset.cat);
-    cat.items.forEach((i) => {
-      const inp = $(`#q-${i.id}`);
-      inp.value = (parseInt(inp.value) || 0) + 1;
+    S.categories.find((c) => c.id === b.dataset.cat).items.forEach((i) => {
+      const cb = $(`[data-pick="${i.id}"]`, picker);
+      const q = $(`[data-pick-qty="${i.id}"]`, picker);
+      if (cb.checked) q.value = (parseInt(q.value) || 0) + 1;
+      else { cb.checked = true; q.value = 1; }
     });
     b.closest("details").open = true;
+    syncQty(picker, "pick");
     updateItemTotal();
   });
-  $("#item-picker").addEventListener("input", updateItemTotal);
+  picker.addEventListener("change", () => { syncQty(picker, "pick"); updateItemTotal(); });
+  picker.addEventListener("input", updateItemTotal);
 
   function pickedItems() {
-    return $$("[data-item]")
-      .map((inp) => ({ id: inp.dataset.item, qty: Math.max(0, parseInt(inp.value) || 0) }))
-      .filter((x) => x.qty > 0)
-      .map((x) => ({ ...x, name: allItems[x.id].name, cat: allItems[x.id].cat, cost: allItems[x.id].cost }));
+    return $$("[data-pick]:checked", picker)
+      .map((cb) => ({ id: cb.dataset.pick, qty: Math.max(1, parseInt($(`[data-pick-qty="${cb.dataset.pick}"]`, picker).value) || 1) }))
+      .map((x) => ({ ...allItems[x.id], ...x }));
   }
   function updateItemTotal() {
     const p = pickedItems();
@@ -225,7 +232,20 @@
     $("[data-pickup]").hidden = slotSel.value !== "pickup";
   });
 
-  // money
+  // where-to-buy links (also built server-side for the emailed list)
+  const shopLinks = (it) =>
+    (it.shops || []).filter((k) => S.shops[k]).map((k) => ({ name: S.shops[k].name, url: S.shops[k].url + encodeURIComponent(it.name.replace(/\(.*?\)/g, "").trim()) }));
+  const mapLink = (store) => "https://www.google.com/maps/search/" + encodeURIComponent(store + " near me");
+  function shopListHtml(items) {
+    return `<h4 class="h3">Your shopping list</h4><ul class="shop-list">${items
+      .map((it) => `<li><strong>${it.qty} × ${esc(it.name)}</strong>
+        ${it.brand ? `<span class="muted">Suggested: ${esc(it.brand)}</span>` : ""}
+        <span class="links">Online: ${shopLinks(it).map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}</a>`).join(" · ")}</span>
+        ${it.stores?.length ? `<span class="links">Nearby: ${it.stores.map((s) => `<a href="${esc(mapLink(s))}" target="_blank" rel="noopener">${esc(s)}</a>`).join(" · ")}</span>` : ""}</li>`)
+      .join("")}</ul>`;
+  }
+
+  // ----- money: amount → what it buys → where it goes -----
   const presets = [15, 30, 50, 100, 250];
   $("#amounts").innerHTML = presets.map((a) => `<button type="button" class="amount-btn" data-amt="${a}" aria-pressed="false">$${a}</button>`).join("");
   $("#amounts").addEventListener("click", (e) => {
@@ -235,29 +255,124 @@
     syncAmount();
   });
   form.amount.addEventListener("input", syncAmount);
-  function syncAmount() {
-    const v = parseFloat(form.amount.value) || 0;
-    $$(".amount-btn").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.amt === v)));
-    const pk = Math.floor(v / 17);
-    $("#amount-hint").textContent = v >= 15 ? `That's about ${pk} care package${pk === 1 ? "" : "s"}.` : "";
+  const amountVal = () => Math.max(0, parseFloat(form.amount.value) || 0);
+
+  const things = {}; // id -> {label, cost}
+  S.categories.forEach((c) => (things["pkg-" + c.id] = { label: c.kind === "person" ? `${c.name} care package` : c.name, cost: c.pkgCost }));
+  S.supplies.forEach((g) => g.items.forEach((i) => (things[i.id] = { label: i.name, cost: i.cost })));
+  const thingsBox = $("#alloc-things");
+  thingsBox.innerHTML =
+    `<details class="picker-cat" open><summary><span class="with-icon">${icon("gift")} Care packages &amp; shelter bundles</span></summary>
+      <div class="picker-body">${S.categories.map((c) => checkRow("thing", "pkg-" + c.id, things["pkg-" + c.id].label, c.pkgCost)).join("")}</div></details>` +
+    S.supplies
+      .map((g) => `<details class="picker-cat"><summary><span class="with-icon">${icon(g.icon)} ${esc(g.name)}</span></summary>
+        <div class="picker-body">${g.items.map((i) => checkRow("thing", i.id, i.name, i.cost)).join("")}</div></details>`)
+      .join("");
+
+  function chosenThings() {
+    return $$("[data-thing]:checked", thingsBox).map((cb) => {
+      const id = cb.dataset.thing;
+      return { ...things[id], id, qty: Math.max(1, parseInt($(`[data-thing-qty="${id}"]`, thingsBox).value) || 1) };
+    });
   }
-  $("#alloc-cats").innerHTML = S.categories
-    .map((c) => `<label class="check"><input type="checkbox" name="allocCat" value="${esc(c.name)}" /> ${esc(c.name)}${c.kind === "person" ? " packages" : "s"}</label>`)
-    .join("") + S.supplies.map((g) => `<label class="check"><input type="checkbox" name="allocCat" value="${esc(g.name)}" /> ${esc(g.name)}</label>`).join("");
-  $("#alloc-orgs").innerHTML = S.orgs.map((o) => `<label class="check"><input type="checkbox" name="allocOrg" value="${esc(o.name)}" /> ${esc(o.name)}</label>`).join("");
-  form.addEventListener("change", (e) => {
-    if (e.target.name === "allocCat" || e.target.name === "allocOrg") {
-      if (e.target.checked) form.allocAnywhere.checked = false;
+  // keep the ticked things within the amount entered
+  function enforceBudget() {
+    const v = amountVal();
+    let chosen = chosenThings();
+    let total = chosen.reduce((s, x) => s + x.qty * x.cost, 0);
+    for (let i = chosen.length - 1; i >= 0 && total > v + 0.001; i--) {
+      const x = chosen[i];
+      const q = $(`[data-thing-qty="${x.id}"]`, thingsBox);
+      const keep = Math.max(0, x.qty - Math.ceil((total - v - 0.001) / x.cost));
+      total -= (x.qty - keep) * x.cost;
+      if (keep) q.value = keep;
+      else $(`[data-thing="${x.id}"]`, thingsBox).checked = false;
     }
-    if (e.target.name === "allocAnywhere" && e.target.checked) {
-      $$("input[name=allocCat],input[name=allocOrg]").forEach((c) => (c.checked = false));
-    }
+    syncQty(thingsBox, "thing");
+    const left = Math.max(0, v - total);
+    $$("[data-thing]", thingsBox).forEach((cb) => {
+      const t = things[cb.dataset.thing];
+      const q = $(`[data-thing-qty="${cb.dataset.thing}"]`, thingsBox);
+      if (cb.checked) {
+        q.max = (parseInt(q.value) || 1) + Math.floor((left + 0.001) / t.cost);
+        cb.disabled = false;
+      } else cb.disabled = t.cost > left + 0.001;
+      cb.closest(".pick-row").classList.toggle("over", cb.disabled);
+    });
+    $("#alloc-budget").innerHTML = !v
+      ? "Enter an amount first."
+      : `<strong>${money(total)}</strong> of ${money(v)} chosen · <strong>${money(left)}</strong> left` +
+        (total && left >= 0.01 ? " (goes wherever it's needed most)" : "") +
+        `. Items that cost more than what's left are greyed out.`;
+    return { total, left };
+  }
+  thingsBox.addEventListener("change", enforceBudget);
+  thingsBox.addEventListener("input", (e) => {
+    const q = e.target.closest("[data-thing-qty]");
+    if (q && +q.value > +q.max) q.value = q.max;
+    enforceBudget();
   });
 
-  // volunteer
-  $("#shifts").innerHTML = S.volunteerShifts
-    .map((s) => `<label class="check"><input type="checkbox" name="shift" value="${esc(s.label + " — " + s.when)}" /> <span><strong>${esc(s.label)}</strong><br><span class="muted">${esc(s.when)}</span></span></label>`)
+  function syncAmount() {
+    const v = amountVal();
+    $$(".amount-btn").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.amt === v)));
+    const opts = S.categories
+      .map((c) => ({ n: Math.floor(v / c.pkgCost), c }))
+      .filter((o) => o.n >= 1)
+      .map((o) => `${o.n} ${o.c.kind === "person" ? `${o.c.name} care ${unitWord(o.c, o.n)}` : o.c.name.replace(/bundle$/, unitWord(o.c, o.n))}`);
+    ["ppl-socks", "wrap-paper", "sh-pads"].forEach((id) => {
+      const it = allItems[id];
+      const n = it && Math.floor(v / it.cost);
+      if (n >= 1) opts.push(`${n} × ${it.name.toLowerCase()}`);
+    });
+    const box = $("#can-buy");
+    box.hidden = !opts.length;
+    box.innerHTML = opts.length ? `<strong>${money0(v)} can buy any one of these:</strong><ul>${opts.map((o) => `<li>${esc(o)}</li>`).join("")}</ul><span class="muted">…or a mix. Tick "Specific things" below to choose exactly.</span>` : "";
+    enforceBudget();
+  }
+
+  $("#alloc-orgs").innerHTML = S.orgs.map((o) => `<label class="check"><input type="checkbox" name="allocOrg" value="${esc(o.name)}" /> ${esc(o.name)}</label>`).join("");
+  function syncAlloc() {
+    $("#alloc-orgs").hidden = !form.allocByOrg.checked;
+    $("#alloc-things-wrap").hidden = !form.allocByThings.checked;
+  }
+  form.addEventListener("change", (e) => {
+    const n = e.target.name;
+    if (n === "allocByOrg" || n === "allocByThings") {
+      if (e.target.checked) form.allocAnywhere.checked = false;
+      else if (!form.allocByOrg.checked && !form.allocByThings.checked) form.allocAnywhere.checked = true;
+    }
+    if (n === "allocAnywhere" && e.target.checked) {
+      form.allocByOrg.checked = form.allocByThings.checked = false;
+    }
+    if (n && n.startsWith("alloc")) syncAlloc();
+  });
+
+  // ----- volunteer: roles → details + shifts -----
+  $("#roles").innerHTML = S.volunteerRoles
+    .map((r) => `<div class="role">
+      <label class="check"><input type="checkbox" name="role" value="${r.id}" /> <span class="with-icon"><strong>${esc(r.label)}</strong></span></label>
+      <div class="role-details" data-role="${r.id}" hidden>
+        <p class="muted">${esc(r.detail)}</p>
+        <p class="field-label">Which shifts? *</p>
+        <div class="alloc">${S.volunteerShifts
+          .filter((s) => s.role === r.id)
+          .map((s) => `<label class="check"><input type="checkbox" name="shift" data-shift-role="${r.id}" value="${esc(s.label + " — " + s.when)}" /> <span><strong>${esc(s.label)}</strong><br><span class="muted">${esc(s.when)}</span></span></label>`)
+          .join("")}</div>
+      </div></div>`)
     .join("");
+  $("#service-note").textContent = S.serviceHoursNote;
+  function syncRoles() {
+    $$("input[name=role]").forEach((cb) => {
+      $(`[data-role="${cb.value}"]`).hidden = !cb.checked;
+      if (!cb.checked) $$(`[data-shift-role="${cb.value}"]`).forEach((s) => (s.checked = false));
+    });
+    $("[data-candrive]").hidden = !$("input[name=role][value=deliver]").checked;
+    $("[data-school]").hidden = !form.serviceHours.checked;
+  }
+  form.addEventListener("change", (e) => {
+    if (e.target.name === "role" || e.target.name === "serviceHours") syncRoles();
+  });
 
   // validation + submit
   function showError(msg) {
@@ -298,10 +413,11 @@
 
     if (helpType === "items") {
       const p = pickedItems();
-      if (!p.length) return showError("Add at least one item you'll buy.");
+      if (!p.length) return showError("Tick at least one item you'll buy.");
       if (slotSel.value === "other" && !fd.get("dropoffOther").trim()) return showError("Please tell us what drop-off time works for you.");
       if (slotSel.value === "pickup" && !fd.get("pickupDetails").trim()) return showError("Please add a pickup address and the best times.");
       data.items = p.map((x) => ({ id: x.id, qty: x.qty }));
+      data.shopping = p.map((x) => ({ qty: x.qty, name: x.name, brand: x.brand || "", stores: x.stores || [], shops: x.shops || [] }));
       data.itemsSummary = p.map((x) => `${x.qty} × ${x.name} (${x.cat})`).join("\n");
       data.itemCount = p.reduce((s, x) => s + x.qty, 0);
       data.estimatedCost = +p.reduce((s, x) => s + x.qty * x.cost, 0).toFixed(2);
@@ -311,18 +427,31 @@
         : slotSel.value;
       data.wrap = fd.get("wrap");
     } else if (helpType === "money") {
-      const amt = parseFloat(fd.get("amount"));
+      const amt = amountVal();
       if (!(amt > 0)) return showError("Please enter an amount.");
-      const cats = fd.getAll("allocCat");
-      const orgs = fd.getAll("allocOrg");
+      const orgs = form.allocByOrg.checked ? fd.getAll("allocOrg") : [];
+      const picked = form.allocByThings.checked ? chosenThings() : [];
+      if (form.allocByOrg.checked && !orgs.length) return showError("Pick at least one organisation, or untick \"A specific organisation\".");
+      if (form.allocByThings.checked && !picked.length) return showError("Tick at least one thing, or untick \"Specific things\".");
+      const { left } = enforceBudget();
+      const parts = [];
+      if (orgs.length) parts.push("Organisations: " + orgs.join(", "));
+      if (picked.length) parts.push("Things: " + picked.map((x) => `${x.qty} × ${x.label}`).join(", ") + (left >= 0.01 ? `; remaining ${money(left)} wherever needed most` : ""));
       data.amount = amt;
-      data.allocation = fd.get("allocAnywhere") || (!cats.length && !orgs.length) ? "Wherever needed most" : [...cats, ...orgs].join(", ");
+      data.allocation = parts.join(" | ") || "Wherever needed most";
+      data.allocItems = picked.map((x) => ({ qty: x.qty, label: x.label, cost: x.cost }));
     } else if (helpType === "volunteer") {
-      const shifts = fd.getAll("shift");
-      if (!shifts.length) return showError("Pick at least one shift you can do.");
-      data.shifts = shifts.join("\n");
-      data.canDrive = fd.get("canDrive");
+      const roles = fd.getAll("role");
+      if (!roles.length) return showError("Choose wrapping, delivering or both.");
+      for (const r of roles) {
+        if (!$$(`[data-shift-role="${r}"]:checked`).length)
+          return showError(`Pick at least one shift for "${S.volunteerRoles.find((x) => x.id === r).label}".`);
+      }
+      data.roles = roles.map((r) => S.volunteerRoles.find((x) => x.id === r).label).join(", ");
+      data.shifts = fd.getAll("shift").join("\n");
+      data.canDrive = roles.includes("deliver") ? fd.get("canDrive") : "";
       data.groupSize = parseInt(fd.get("groupSize")) || 1;
+      data.serviceHours = fd.get("serviceHours") ? "Yes" + (fd.get("school").trim() ? " — " + fd.get("school").trim() : "") : "No";
     }
 
     if (!S.formEndpoint) {
@@ -342,7 +471,7 @@
       });
       const out = await res.json().catch(() => ({}));
       if (!res.ok || out.ok === false) throw new Error(out.error || "Request failed");
-      showThanks(data);
+      showThanks(data, out.receipt);
       loadProgress();
     } catch (err) {
       console.error(err);
@@ -353,14 +482,16 @@
     }
   });
 
-  function showThanks(d) {
+  function showThanks(d, emailed) {
+    const copy = emailed ? ` We've emailed a copy to ${d.email}.` : "";
     const msg =
       d.type === "items"
-        ? `We've got you down for ${d.itemCount} item${d.itemCount === 1 ? "" : "s"} (about ${money(d.estimatedCost)}), ${d.dropoff.startsWith("PICKUP") ? "and we'll be in touch to arrange a pickup" : d.dropoff.startsWith("Requested") ? "and we'll confirm your requested drop-off time" : "dropping off " + d.dropoff}. ${d.wrap === "I'll wrap them" ? "Thanks for wrapping them!" : "We'll wrap them for you."} We'll email ${d.email} ${d.dropoff.startsWith("PICKUP") ? "to confirm the pickup" : "with the drop-off address"}.`
+        ? `We've got you down for ${d.itemCount} item${d.itemCount === 1 ? "" : "s"} (about ${money(d.estimatedCost)}), ${d.dropoff.startsWith("PICKUP") ? "and we'll be in touch to arrange a pickup" : d.dropoff.startsWith("Requested") ? "and we'll confirm your requested drop-off time" : "dropping off " + d.dropoff}. ${d.wrap === "I'll wrap them" ? "Thanks for wrapping them!" : "We'll wrap them for you."}${copy || ` We'll email ${d.email} with the details.`}`
         : d.type === "money"
-        ? `Thank you for pledging ${money(d.amount)} (${d.allocation}). We'll email ${d.email} with a receipt.`
-        : `You're signed up! We'll email ${d.email} with details for: ${d.shifts.replace(/\n/g, "; ")}.`;
+        ? `Thank you for pledging ${money(d.amount)} (${d.allocation}).${copy || ` We'll email ${d.email} with a receipt.`}`
+        : `You're signed up to ${d.roles.toLowerCase()}! We'll email ${d.email} with the location and details for: ${d.shifts.replace(/\n/g, "; ")}.${d.serviceHours.startsWith("Yes") ? " We'll verify your service hours on the day." : ""}`;
     $("#thanks-msg").textContent = msg;
+    $("#shop-list").innerHTML = d.type === "items" ? shopListHtml(d.shopping) : "";
     const pay = $("#pay-link");
     pay.hidden = !(d.type === "money" && S.paymentLink);
     if (!pay.hidden) {
@@ -372,16 +503,28 @@
     $("#thanks").scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
-  $("#again").addEventListener("click", () => {
+  function resetForm() {
     form.reset();
-    $$("[data-item]").forEach((i) => (i.value = ""));
+    syncQty(picker, "pick");
     updateItemTotal();
     syncAmount();
+    syncAlloc();
+    syncRoles();
     $("[data-other-slot]").hidden = true;
     $("[data-pickup]").hidden = true;
+  }
+  $("#again").addEventListener("click", () => {
+    resetForm();
     $("#thanks").hidden = true;
     form.hidden = false;
   });
+  // apply any choices the browser restored after a reload
+  syncQty(picker, "pick");
+  updateItemTotal();
+  syncAmount();
+  syncAlloc();
+  syncRoles();
+  $("input[name=helpType]:checked")?.dispatchEvent(new Event("change"));
 
   // ---------- live progress (read from Google Sheet) ----------
   const signupClose = S.timeline.find((t) => /sign-ups close/i.test(t.label));

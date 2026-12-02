@@ -303,3 +303,26 @@ summary { cursor: pointer; color: var(--forest); font-weight: 600; margin-bottom
 .supply-card h4 .icon, .supply-card .cat-head .icon { color: var(--sage-text); }
 .note { margin: .4rem 0 0; font-size: .88rem; color: var(--amber-text); }
 .grand { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+
+/* ---------- checklists, can-buy, roles, shopping list ---------- */
+.pick-row { grid-template-columns: 1fr auto 70px; }
+.pick-check { display: flex !important; gap: .6rem; align-items: flex-start; margin: 0 !important; font-weight: 400 !important; cursor: pointer; }
+.pick-check input { margin-top: 5px; flex: none; }
+.pick-row .qty[disabled] { visibility: hidden; }
+.pick-row.over { opacity: .45; }
+.pick-row.over .pick-check { cursor: not-allowed; }
+.can-buy { background: var(--sage-pale); border-radius: 14px; padding: .9rem 1.1rem; margin: .2rem 0 1rem; }
+.can-buy ul { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; margin: .55rem 0; padding: 0; }
+.can-buy li { background: #fff; border: 1px solid var(--sage-light); border-radius: 999px; padding: .2rem .75rem; font-size: .9rem; }
+.alloc-sub { margin: .2rem 0 .8rem 1.7rem; }
+.role { border: 1px solid var(--sand); border-radius: 14px; padding: .6rem 1rem; margin-bottom: .6rem; background: #fff; }
+.role-details { padding: .2rem 0 .3rem 1.7rem; }
+.service-hours { background: var(--sage-pale); border-radius: 14px; padding: .8rem 1.1rem; margin: .4rem 0 1rem; }
+.service-hours p { margin: 0 0 .4rem; }
+.service-hours .icon { color: var(--sage-text); }
+#shop-list { text-align: left; margin: 1rem 0; }
+.shop-list { list-style: none; padding: 0; margin: .5rem 0 0; }
+.shop-list li { border-top: 1px dashed var(--sand); padding: .6rem 0; display: grid; gap: .15rem; }
+.shop-list .muted, .shop-list .links { font-size: .9rem; }
+.shop-list a { color: var(--amber-text); font-weight: 600; }
+#alloc-budget { font-style: normal; font-size: .92rem; color: var(--text-dark); background: var(--sand-light); border-radius: 10px; padding: .55rem .8rem; position: sticky; top: 76px; z-index: 2; }

@@ -16,6 +16,12 @@ A static site for [giftdrive.projectnemo.org](https://giftdrive.projectnemo.org)
 1. Create a new Google Sheet (e.g. "Gift Drive Sign-ups").
 2. In the sheet: **Extensions → Apps Script**. Delete what's there and paste in everything from `google-apps-script/Code.gs`.
    Optionally set `NOTIFY_EMAIL` at the top to get an email for each sign-up.
+   Each person automatically gets an email receipt (item donors get a shopping list with
+   suggested brands and links to buy online or at nearby stores). Turn this off with
+   `SEND_RECEIPTS = false`. Set `PAYMENT_LINK` to include your donation link in money receipts.
+   Google lets a free Gmail account send about 100 of these emails a day. Text-message
+   receipts would need a paid service such as Twilio.
+   When you deploy, Google asks you to allow the script to send email as you; that's for the receipts.
 3. Click **Deploy → New deployment** → gear icon → **Web app**.
    - Execute as: **Me**
    - Who has access: **Anyone**

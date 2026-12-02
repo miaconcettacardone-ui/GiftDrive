@@ -1,13 +1,31 @@
 /**
  * ProjectNEMO Gift Drive — form backend.
- * Saves every sign-up to this Google Sheet (one tab per type) and
- * emails you a notification. Also serves live progress to the website.
+ * Saves every sign-up to this Google Sheet (one tab per type), emails the
+ * person a receipt (with a shopping list for item donors), optionally emails
+ * you a notification, and serves live progress to the website.
  *
  * Setup: see README.md → "Connect the form to a Google Sheet".
  */
 
 // Who gets an email for each new sign-up. Leave "" to turn off.
 const NOTIFY_EMAIL = "";
+
+// Email each person a receipt / shopping list after they sign up.
+// Free Gmail accounts can send about 100 emails a day from Apps Script.
+const SEND_RECEIPTS = true;
+const FROM_NAME = "ProjectNEMO Gift Drive";
+const CONTACT_EMAIL = "inquiry@projectnemo.org"; // replies go here
+const SITE_URL = "https://giftdrive.projectnemo.org";
+const PAYMENT_LINK = ""; // e.g. your Zeffy / PayPal link, included in money receipts
+
+// Online stores for "where to buy" links. Keep in sync with `shops` in config.js.
+const SHOPS = {
+  target: ["Target", "https://www.target.com/s?searchTerm="],
+  walmart: ["Walmart", "https://www.walmart.com/search?q="],
+  amazon: ["Amazon", "https://www.amazon.com/s?k="],
+  chewy: ["Chewy", "https://www.chewy.com/s?query="],
+  tractor: ["Tractor Supply", "https://www.tractorsupply.com/tsc/search/"],
+};
 
 const TABS = {
   items: {
@@ -25,8 +43,8 @@ const TABS = {
   volunteer: {
     name: "Volunteers",
     cols: ["Submitted", "First name", "Last name", "Email", "Phone", "Organization", "Contact pref",
-           "Shifts", "Can drive", "Group size", "Notes", "Status"],
-    row: (d) => [d.shifts, d.canDrive, d.groupSize, d.notes, "Signed up"],
+           "Roles", "Shifts", "Can drive", "Group size", "Service hours", "Notes", "Status"],
+    row: (d) => [d.roles, d.shifts, d.canDrive, d.groupSize, d.serviceHours, d.notes, "Signed up"],
   },
 };
 
@@ -47,7 +65,11 @@ function doPost(e) {
       MailApp.sendEmail(NOTIFY_EMAIL, `New ${tab.name.replace(/s$/, "")}: ${d.firstName} ${d.lastName}`,
         JSON.stringify(d, null, 2));
     }
-    return json({ ok: true });
+    let receipt = false;
+    if (SEND_RECEIPTS) {
+      try { receipt = sendReceipt(d); } catch (err) { console.error("Receipt failed", err); }
+    }
+    return json({ ok: true, receipt: receipt });
   } catch (err) {
     return json({ ok: false, error: String(err) });
   } finally {
@@ -90,6 +112,68 @@ function doGet(e) {
   }
 
   return json(out);
+}
+
+// ---------- receipts ----------
+function h(v) {
+  return String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function link(url, text) {
+  return `<a href="${h(url)}" style="color:#8f5c1c;font-weight:600">${h(text)}</a>`;
+}
+function usd(n) {
+  return "$" + Number(n || 0).toFixed(2);
+}
+
+function sendReceipt(d) {
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email || "")) return false;
+  const first = h(d.firstName);
+  let subject, body;
+
+  if (d.type === "items") {
+    const rows = (d.shopping || []).slice(0, 150).map((it) => {
+      const term = String(it.name || "").replace(/\(.*?\)/g, "").trim();
+      const online = (it.shops || []).filter((k) => SHOPS[k])
+        .map((k) => link(SHOPS[k][1] + encodeURIComponent(term), SHOPS[k][0])).join(" · ");
+      const nearby = (it.stores || []).slice(0, 5)
+        .map((st) => link("https://www.google.com/maps/search/" + encodeURIComponent(st + " near me"), st)).join(" · ");
+      return `<tr><td style="padding:8px;border-top:1px solid #e8dcc8;vertical-align:top"><b>${h(it.qty)} ×</b></td>
+        <td style="padding:8px;border-top:1px solid #e8dcc8"><b>${h(it.name)}</b>
+        ${it.brand ? `<br><span style="color:#56704e">Suggested: ${h(it.brand)}</span>` : ""}
+        ${online ? `<br>Online: ${online}` : ""}${nearby ? `<br>Nearby: ${nearby}` : ""}</td></tr>`;
+    }).join("");
+    const pickup = String(d.dropoff || "").indexOf("PICKUP") === 0;
+    subject = "Your Gift Drive shopping list";
+    body = `<p>Hi ${first},</p>
+      <p>Thank you for pledging to buy gifts for the ProjectNEMO Holiday Gift Drive! Here's your shopping list:
+      <b>${h(d.itemCount)} items, about ${usd(d.estimatedCost)}</b>.</p>
+      <table style="border-collapse:collapse;width:100%;max-width:640px">${rows}</table>
+      <p><b>${pickup ? "Pickup" : "Drop-off"}:</b> ${h(d.dropoff)}<br><b>Wrapping:</b> ${h(d.wrap)}</p>
+      <p>${pickup ? "We'll be in touch to arrange the pickup." : "We'll email you the drop-off address before your time slot."}
+      Please buy new, unused items and keep receipts if you'd like a donation record.</p>`;
+  } else if (d.type === "money") {
+    const things = (d.allocItems || []).slice(0, 80)
+      .map((x) => `<li>${h(x.qty)} × ${h(x.label)} (${usd(x.qty * x.cost)})</li>`).join("");
+    subject = "Your Gift Drive donation pledge";
+    body = `<p>Hi ${first},</p>
+      <p>Thank you for pledging <b>${usd(d.amount)}</b> to the ProjectNEMO Holiday Gift Drive!</p>
+      <p><b>Where it goes:</b> ${h(d.allocation)}</p>
+      ${things ? `<p>Your donation will buy:</p><ul>${things}</ul>` : ""}
+      ${PAYMENT_LINK ? `<p>${link(PAYMENT_LINK, "Complete your donation here")}</p>` : "<p>We'll follow up with how to send your donation.</p>"}`;
+  } else if (d.type === "volunteer") {
+    subject = "You're signed up to volunteer";
+    body = `<p>Hi ${first},</p>
+      <p>Thank you for volunteering with the ProjectNEMO Holiday Gift Drive!</p>
+      <p><b>You'll help:</b> ${h(d.roles)}<br><b>Shifts:</b><br>${h(d.shifts).replace(/\n/g, "<br>")}</p>
+      ${String(d.serviceHours).indexOf("Yes") === 0 ? "<p><b>Service hours:</b> we'll verify your hours. Bring any form that needs signing.</p>" : ""}
+      <p>We'll email the location and details before your first shift. If you can't make it, please let us know at least 48 hours ahead.</p>`;
+  } else return false;
+
+  const html = `<div style="font-family:Arial,sans-serif;color:#1a3c2a;line-height:1.5">${body}
+    <p>Questions? Just reply to this email.</p>
+    <p style="color:#56704e">ProjectNEMO · Educate · Conserve · Protect<br>${link(SITE_URL, SITE_URL.replace("https://", ""))}</p></div>`;
+  MailApp.sendEmail({ to: d.email, subject: subject, htmlBody: html, name: FROM_NAME, replyTo: CONTACT_EMAIL });
+  return true;
 }
 
 function getTab(tab) {

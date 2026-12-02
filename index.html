@@ -149,7 +149,7 @@
           </label>
           <label class="choice">
             <input type="radio" name="helpType" value="volunteer" />
-            <span class="choice-body"><span class="choice-icon" data-icon="volunteer"></span><strong>Volunteer</strong><small>Wrap gifts and help deliver them.</small></span>
+            <span class="choice-body"><span class="choice-icon" data-icon="volunteer"></span><strong>Volunteer</strong><small>Wrap gifts, deliver them, or both. Service hours available.</small></span>
           </label>
         </div>
 
@@ -173,7 +173,7 @@
           <!-- ITEMS -->
           <fieldset data-section="items" hidden>
             <legend>Items you'll buy</legend>
-            <p class="muted">Pick the items and how many of each you'll buy. Use "+1 package" or "+1 bundle" to add a complete set.</p>
+            <p class="muted">Tick the items you'll buy and change the number if you're getting more than one. "+1 package" or "+1 bundle" ticks a complete set. After you sign up, we'll email you a shopping list with suggested brands and links to buy online or nearby.</p>
             <div id="item-picker"></div>
             <div class="pledge-total">Your estimated total: <strong id="item-total">$0.00</strong> · <span id="item-count">0</span> items</div>
 
@@ -201,25 +201,27 @@
             <legend>Your donation</legend>
             <div class="amounts" id="amounts"></div>
             <label>Amount (USD) *<input name="amount" type="number" min="1" step="1" inputmode="numeric" required /></label>
-            <p class="muted" id="amount-hint"></p>
+            <div class="can-buy" id="can-buy" hidden></div>
 
-            <p class="field-label">Where should it go? <span class="muted">(choose any)</span></p>
+            <p class="field-label">Where should it go?</p>
             <label class="check"><input type="checkbox" name="allocAnywhere" value="yes" checked /> Wherever it's needed most</label>
-            <div class="alloc" id="alloc-cats"></div>
-            <details>
-              <summary>Or pick specific organizations</summary>
-              <div class="alloc" id="alloc-orgs"></div>
-            </details>
+            <label class="check"><input type="checkbox" name="allocByOrg" value="yes" /> A specific organisation</label>
+            <div class="alloc alloc-sub" id="alloc-orgs" hidden></div>
+            <label class="check"><input type="checkbox" name="allocByThings" value="yes" /> Specific things</label>
+            <div class="alloc-sub" id="alloc-things-wrap" hidden>
+              <p class="hint" id="alloc-budget">Enter an amount first.</p>
+              <div id="alloc-things"></div>
+            </div>
           </fieldset>
 
           <!-- VOLUNTEER -->
           <fieldset data-section="volunteer" hidden>
             <legend>Volunteer sign-up</legend>
-            <p class="muted">Volunteers wrap every package at our gift-wrapping contest on Monday, December 14, then deliver them to local families and partner organisations Friday–Sunday, December 18–20. Shifts are 3–4 hours. We'll email the location and details after you sign up. Delivery volunteers get a route and the packages for each stop; drivers need a valid licence and room for boxes.</p>
-            <p class="field-label">Which shifts can you do? *</p>
-            <div class="alloc" id="shifts"></div>
+            <p class="muted">Shifts are 3–4 hours. We'll email the location and details after you sign up.</p>
+            <p class="field-label">What would you like to do? *</p>
+            <div id="roles"></div>
             <div class="grid2">
-              <label>Can you drive for deliveries?
+              <label data-candrive hidden>Can you drive for deliveries?
                 <select name="canDrive">
                   <option value="">Choose…</option>
                   <option>Yes, I can drive</option>
@@ -231,6 +233,12 @@
                 <input name="groupSize" type="number" min="1" value="1" />
               </label>
             </div>
+            <div class="service-hours">
+              <p class="with-icon"><span data-icon="check"></span> <strong>Service hours available.</strong> <span id="service-note"></span></p>
+              <label class="check"><input type="checkbox" name="serviceHours" value="yes" /> I'd like my service hours verified</label>
+              <label data-school hidden>School, club or program <span class="muted">(and any form we need to sign)</span><input name="school" /></label>
+            </div>
+            <label class="check"><input type="checkbox" name="showPromise" required /> I promise to show up for the shifts I picked, or let you know at least 48 hours ahead if I can't. *</label>
           </fieldset>
 
           <fieldset>
@@ -246,6 +254,7 @@
           <div class="thanks-icon" data-icon="check"></div>
           <h3 class="h3">Thank you!</h3>
           <p id="thanks-msg"></p>
+          <div id="shop-list"></div>
           <p><a class="btn" id="pay-link" hidden target="_blank" rel="noopener"></a></p>
           <button class="btn btn-ghost" id="again">Submit another response</button>
         </div>
