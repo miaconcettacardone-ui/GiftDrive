@@ -21,13 +21,13 @@ window.SITE = {
 
   mission:
     "We buy and collect gifts — blankets, toys, clothes, socks, hygiene products, books and stationery — " +
-    "wrap them at a friendly gift-wrapping contest, and deliver them to people and animals in need " +
-    "across Pinellas County: homeless shelters, foster youth, families escaping domestic violence, " +
-    "hospitals, seniors, and animal shelters & rescues.",
+    "and deliver them to people and animals in need across Pinellas County: homeless shelters, foster youth, " +
+    "families escaping domestic violence, seniors, hospitals, and animal shelters & rescues. " +
+    "Before delivery, we bring volunteers together for a fun gift-wrapping event, where teams compete to create the most creative packages.",
 
   missionExtra:
-    "Every gift is packed as a care package of about $15, built for one person or animal. " +
-    "Some supplies are bought in bulk to stretch every dollar further.",
+    "Each individual care package has an estimated value of about $15–20 and is designed around the needs of its recipient. " +
+    "In addition, we collect larger quantities of essential supplies for animal shelters, wildlife rehabilitation centers and farm sanctuaries.",
 
   // Key dates (dateLabel overrides how the date is shown)
   timeline: [
@@ -54,159 +54,244 @@ window.SITE = {
   ],
 
   /* -------------------------------------------------------------------
-     CARE PACKAGES
-     packages = how many of this package we plan to build (PLACEHOLDER)
-     cost     = estimated bulk price per unit, in USD (ESTIMATE)
-     perPackage = units of that item in one package
+     CARE PACKAGES & SHELTER BUNDLES
+     kind:     "person" = a care package for one person
+               "animal" = a supply bundle for a shelter (shared by many animals)
+     packages: how many to build (PLANNING TARGET)
+     cost:     estimated bulk price per unit, USD (ESTIMATE — verify before buying)
+     Every package/bundle gets one of each item listed.
      ------------------------------------------------------------------- */
   categories: [
     {
-      id: "adults",
-      name: "Adults",
-      icon: "adults",
-      blurb: "Comfort package for adults in shelters and the foster-care system.",
-      packages: 30,
+      id: "adults", kind: "person", name: "Adults", icon: "adults", packages: 30,
+      blurb: "Hygiene and comfort package for adults in shelters, outreach programs and family-support programs.",
       goesTo: ["hep", "pinellas-hope", "safe-harbor", "jfcs", "casa"],
       items: [
         { id: "adult-blanket", name: "Fleece blanket", cost: 4.0 },
         { id: "adult-socks", name: "Pack of socks", cost: 2.0 },
         { id: "adult-oral", name: "Toothbrush & toothpaste", cost: 1.25 },
-        { id: "adult-wash", name: "Shampoo & body wash", cost: 2.0 },
+        { id: "adult-shampoo", name: "Travel-size shampoo", cost: 0.75 },
+        { id: "adult-bodywash", name: "Travel-size body wash", cost: 0.75 },
+        { id: "adult-soap", name: "Bar soap", cost: 0.5 },
         { id: "adult-deo", name: "Deodorant", cost: 1.5 },
         { id: "adult-lip", name: "Lip balm", cost: 0.75 },
         { id: "adult-comb", name: "Comb", cost: 0.25 },
+        { id: "adult-washcloth", name: "Washcloth", cost: 0.75 },
+        { id: "adult-tissues", name: "Pocket tissues", cost: 0.5 },
+        { id: "adult-poncho", name: "Rain poncho", cost: 1.0 },
         { id: "adult-bottle", name: "Reusable water bottle", cost: 2.0 },
         { id: "adult-notebook", name: "Notebook & pen", cost: 1.25 },
       ],
     },
     {
-      id: "children",
-      name: "Children",
-      icon: "children",
-      blurb: "For kids in foster care, shelters, children's homes and hospitals.",
-      packages: 25,
-      goesTo: ["jfcs", "casa", "chn", "hope-home", "jh-allchildrens", "st-josephs"],
+      id: "kids-0-3", kind: "person", name: "Kids 0–3", icon: "baby", packages: 8,
+      blurb: "For babies and toddlers in foster care and family shelters.",
+      goesTo: ["jfcs", "casa", "chn", "hope-home"],
       items: [
-        { id: "kid-plush", name: "Stuffed animal", cost: 3.0 },
-        { id: "kid-coloring", name: "Coloring book", cost: 1.5 },
-        { id: "kid-crayons", name: "Crayons or colored pencils", cost: 1.0 },
-        { id: "kid-book", name: "Children's book", cost: 2.5 },
-        { id: "kid-puzzle", name: "Small puzzle / blocks", cost: 2.0 },
-        { id: "kid-stickers", name: "Stickers", cost: 0.5 },
-        { id: "kid-socks", name: "Cozy socks", cost: 1.5 },
-        { id: "kid-blanket", name: "Small blanket", cost: 3.0 },
+        { id: "k03-toy", name: "Age-appropriate toy (0–3)", cost: 4.0 },
+        { id: "k03-book", name: "Board book", cost: 3.0 },
+        { id: "k03-blanket", name: "Baby blanket", cost: 4.0 },
+        { id: "k03-socks", name: "Baby socks", cost: 1.5 },
       ],
     },
     {
-      id: "teens",
-      name: "Teens",
-      icon: "teens",
-      blurb: "For older foster youth and teens in care.",
-      packages: 15,
+      id: "kids-4-8", kind: "person", name: "Kids 4–8", icon: "children", packages: 10,
+      blurb: "For young children in foster care, children's homes and family shelters.",
+      note: "Hospitals: plush toys only if the Child Life team approves.",
+      goesTo: ["jfcs", "casa", "chn", "hope-home", "jh-allchildrens", "st-josephs", "morton"],
+      items: [
+        { id: "k48-plush", name: "Stuffed animal", cost: 3.0 },
+        { id: "k48-coloring", name: "Coloring book", cost: 1.5 },
+        { id: "k48-crayons", name: "Crayons", cost: 1.0 },
+        { id: "k48-book", name: "Picture book", cost: 2.5 },
+        { id: "k48-toy", name: "Small toy (blocks, toy car or doll)", cost: 3.0 },
+        { id: "k48-stickers", name: "Stickers", cost: 0.5 },
+        { id: "k48-socks", name: "Cozy socks", cost: 1.5 },
+      ],
+    },
+    {
+      id: "kids-9-12", kind: "person", name: "Kids 9–12", icon: "children", packages: 7,
+      blurb: "For older children in foster care, children's homes and hospitals.",
+      goesTo: ["jfcs", "casa", "chn", "hope-home", "jh-allchildrens", "st-josephs", "morton"],
+      items: [
+        { id: "k912-journal", name: "Journal", cost: 2.0 },
+        { id: "k912-pencils", name: "Colored pencils", cost: 1.5 },
+        { id: "k912-book", name: "Chapter book", cost: 3.0 },
+        { id: "k912-puzzle", name: "Puzzle or card game", cost: 3.0 },
+        { id: "k912-craft", name: "Craft kit", cost: 4.0 },
+        { id: "k912-socks", name: "Cozy socks", cost: 1.5 },
+      ],
+    },
+    {
+      id: "teens", kind: "person", name: "Teens", icon: "teens", packages: 15,
+      blurb: "Practical gifts for teens and older foster youth — the group most often overlooked.",
       goesTo: ["camelot", "jfcs", "chn"],
       items: [
-        { id: "teen-journal", name: "Journal", cost: 2.0 },
-        { id: "teen-pens", name: "Pens / pencils", cost: 0.75 },
-        { id: "teen-sketch", name: "Sketchbook", cost: 2.0 },
-        { id: "teen-art", name: "Art supplies", cost: 2.0 },
-        { id: "teen-socks", name: "Socks (or hoodie)", cost: 1.5 },
-        { id: "teen-skincare", name: "Toiletry / skincare set", cost: 3.0 },
+        { id: "teen-journal", name: "Journal & pens", cost: 2.75 },
+        { id: "teen-art", name: "Art or craft kit", cost: 3.0 },
+        { id: "teen-socks", name: "Socks", cost: 1.5 },
+        { id: "teen-deo", name: "Deodorant", cost: 1.5 },
+        { id: "teen-skin", name: "Unscented moisturizer & lip balm", cost: 2.0 },
         { id: "teen-book", name: "Book", cost: 2.5 },
-        { id: "teen-game", name: "Small game or gift card", cost: 1.25 },
+        { id: "teen-cards", name: "Card game", cost: 1.5 },
+        { id: "teen-gift", name: "$5 gift card", cost: 5.0 },
       ],
     },
     {
-      id: "seniors",
-      name: "Seniors",
-      icon: "seniors",
-      blurb: "For residents of elder-care homes and older adults in need.",
-      packages: 20,
+      id: "seniors", kind: "person", name: "Seniors", icon: "seniors", packages: 20,
+      blurb: "Comfort and activity package for elder-care residents.",
+      note: "We'll check each facility's rules on socks, blankets and allergies first.",
       goesTo: ["oaks", "gulfside", "jfcs"],
       items: [
-        { id: "sen-blanket", name: "Blanket", cost: 4.0 },
+        { id: "sen-blanket", name: "Lap blanket", cost: 4.0 },
         { id: "sen-socks", name: "Non-slip socks", cost: 2.0 },
-        { id: "sen-puzzle", name: "Large-print puzzle book", cost: 2.0 },
+        { id: "sen-puzzle", name: "Large-print puzzle or word-search book", cost: 2.0 },
         { id: "sen-cards", name: "Playing cards", cost: 1.0 },
         { id: "sen-lotion", name: "Hand lotion", cost: 1.5 },
+        { id: "sen-lip", name: "Lip balm", cost: 0.75 },
+        { id: "sen-tissues", name: "Tissues", cost: 0.5 },
         { id: "sen-book", name: "Large-print book", cost: 3.0 },
         { id: "sen-stationery", name: "Stationery & greeting cards", cost: 1.5 },
       ],
     },
     {
-      id: "cats",
-      name: "Cats",
-      icon: "cats",
-      blurb: "Enrichment and comfort for shelter cats.",
-      packages: 15,
+      id: "cats", kind: "animal", name: "Cat shelter bundle", icon: "cats", packages: 15,
+      blurb: "A supply bundle shared by the cats at a shelter, not a gift for one cat.",
       goesTo: ["humane", "spca", "suncoast"],
       items: [
         { id: "cat-wand", name: "Wand toy", cost: 2.0 },
-        { id: "cat-scratch", name: "Scratch pad", cost: 3.0 },
+        { id: "cat-scratch", name: "Cardboard scratcher", cost: 3.0 },
         { id: "cat-crinkle", name: "Crinkle balls", cost: 1.0 },
+        { id: "cat-toy", name: "Durable cat toy", cost: 1.5 },
         { id: "cat-blanket", name: "Washable blanket", cost: 4.0 },
-        { id: "cat-litter", name: "Litter", cost: 5.0 },
+        { id: "cat-bowl", name: "Stainless-steel bowl", cost: 2.0 },
       ],
     },
     {
-      id: "dogs",
-      name: "Dogs",
-      icon: "dogs",
-      blurb: "Toys and comfort for shelter dogs.",
-      packages: 15,
+      id: "dogs", kind: "animal", name: "Dog shelter bundle", icon: "dogs", packages: 15,
+      blurb: "A supply bundle shared by the dogs at a shelter. Mix of toy sizes and chew strengths.",
       goesTo: ["humane", "spca", "suncoast"],
       items: [
-        { id: "dog-chew", name: "Chew toy", cost: 2.5 },
+        { id: "dog-kong", name: "Durable rubber / KONG-style toy", cost: 6.0 },
         { id: "dog-rope", name: "Rope toy", cost: 2.0 },
         { id: "dog-blanket", name: "Washable blanket", cost: 4.0 },
-        { id: "dog-plush", name: "Plush toy or ball", cost: 2.5 },
-        { id: "dog-pads", name: "Puppy pads", cost: 2.5 },
-        { id: "dog-brush", name: "Brush", cost: 1.5 },
+        { id: "dog-bowl", name: "Stainless-steel bowl", cost: 2.5 },
+        { id: "dog-lead", name: "Slip lead", cost: 2.0 },
+      ],
+    },
+  ],
+
+  /* -------------------------------------------------------------------
+     SUPPLY WISHLISTS — bought in bulk for organisations, not per package.
+     qty = total needed (PLANNING QUANTITY), cost = per unit (ESTIMATE).
+     Animal lists must be checked against each organisation's own wishlist
+     and preferred brands before buying.
+     ------------------------------------------------------------------- */
+  supplies: [
+    {
+      id: "wrap", name: "Wrapping & event supplies", icon: "scissors",
+      blurb: "Everything we need to sort, wrap and label packages at the gift-wrapping event.",
+      goesTo: "The gift-wrapping event",
+      items: [
+        { id: "wrap-paper", name: "Wrapping paper (rolls)", qty: 25, cost: 3.0 },
+        { id: "wrap-bags", name: "Gift bags", qty: 40, cost: 1.0 },
+        { id: "wrap-boxes", name: "Gift boxes", qty: 90, cost: 0.75 },
+        { id: "wrap-tissue", name: "Tissue paper (packs)", qty: 20, cost: 1.5 },
+        { id: "wrap-tape", name: "Tape (rolls)", qty: 18, cost: 1.5 },
+        { id: "wrap-ribbon", name: "Ribbon & bows (packs)", qty: 12, cost: 2.0 },
+        { id: "wrap-tags", name: "Gift tags (packs of 50)", qty: 3, cost: 4.0 },
+        { id: "wrap-labels", name: "Labels (packs of 50)", qty: 4, cost: 3.0 },
+        { id: "wrap-scissors", name: "Scissors", qty: 8, cost: 3.0 },
+        { id: "wrap-markers", name: "Permanent markers", qty: 10, cost: 1.0 },
+        { id: "wrap-sorting", name: "Large sorting boxes", qty: 15, cost: 2.0 },
       ],
     },
     {
-      id: "wildlife",
-      name: "Wildlife & farm animals",
-      icon: "wildlife",
-      blurb: "Care supplies for wildlife rehab and farm sanctuaries.",
-      packages: 10,
-      goesTo: ["tb-wildlife", "ladybug", "birds"],
+      id: "people", name: "Extras for people", icon: "backpack",
+      blurb: "Spare essentials and bags so shelters can hand out more than the packages alone.",
+      goesTo: ["hep", "pinellas-hope", "safe-harbor", "casa"],
       items: [
-        { id: "wild-cleaning", name: "Cleaning materials", cost: 2.0 },
-        { id: "wild-syringes", name: "Feeding syringes", cost: 1.0 },
-        { id: "wild-detergent", name: "Fragrance-free laundry detergent", cost: 2.0 },
-        { id: "wild-towels", name: "Towels & blankets", cost: 3.0 },
-        { id: "wild-gloves", name: "Sanitary gloves", cost: 1.0 },
-        { id: "wild-pads", name: "Puppy pads", cost: 1.5 },
-        { id: "wild-hay", name: "Hay", cost: 2.0 },
-        { id: "wild-combs", name: "Combs", cost: 0.75 },
-        { id: "wild-flymask", name: "Fly mask", cost: 1.75 },
+        { id: "ppl-bags", name: "Reusable shopping bags", qty: 50, cost: 1.0 },
+        { id: "ppl-backpacks", name: "Backpacks", qty: 15, cost: 8.0 },
+        { id: "ppl-sanitizer", name: "Hand sanitizer (if accepted)", qty: 20, cost: 1.0 },
+        { id: "ppl-socks", name: "Extra socks (pairs)", qty: 40, cost: 1.5 },
+        { id: "ppl-oral", name: "Extra toothbrush & toothpaste", qty: 40, cost: 1.25 },
+      ],
+    },
+    {
+      id: "shelter", name: "Animal shelter supplies", icon: "bulk",
+      blurb: "Everyday supplies dog and cat shelters go through fastest.",
+      note: "We'll confirm brands (especially litter) with each shelter before buying.",
+      goesTo: ["humane", "spca", "suncoast"],
+      items: [
+        { id: "sh-litter", name: "Cat litter (bags, brand TBC)", qty: 8, cost: 8.0 },
+        { id: "sh-pads", name: "Puppy pads", qty: 150, cost: 0.25 },
+        { id: "sh-towels", name: "Washable towels", qty: 20, cost: 3.0 },
+        { id: "sh-gloves", name: "Nitrile gloves (boxes)", qty: 4, cost: 8.0 },
+        { id: "sh-papertowels", name: "Paper towels (rolls)", qty: 20, cost: 1.0 },
+        { id: "sh-trash", name: "Trash bags (boxes)", qty: 2, cost: 8.0 },
+        { id: "sh-detergent", name: "Unscented laundry detergent", qty: 3, cost: 10.0 },
+        { id: "sh-cloths", name: "Cleaning cloths", qty: 40, cost: 0.5 },
+        { id: "sh-brushes", name: "Scrub brushes", qty: 6, cost: 2.0 },
+        { id: "sh-spray", name: "Spray bottles", qty: 4, cost: 1.5 },
+      ],
+    },
+    {
+      id: "wildlife", name: "Wildlife rehabilitation", icon: "leaf",
+      blurb: "Supplies for wildlife rehab. Species-specific and feeding equipment are left to the rehabbers.",
+      note: "Items are emailed to Tampa Bay Wildlife Rehab for approval before buying.",
+      goesTo: ["tb-wildlife"],
+      items: [
+        { id: "wl-towels", name: "Towels", qty: 20, cost: 3.0 },
+        { id: "wl-fleece", name: "Fleece blankets", qty: 10, cost: 4.0 },
+        { id: "wl-gloves", name: "Nitrile gloves (boxes)", qty: 3, cost: 8.0 },
+        { id: "wl-detergent", name: "Fragrance-free laundry detergent", qty: 3, cost: 10.0 },
+        { id: "wl-papertowels", name: "Paper towels (rolls)", qty: 20, cost: 1.0 },
+        { id: "wl-cloths", name: "Cleaning cloths", qty: 50, cost: 0.5 },
+      ],
+    },
+    {
+      id: "birds", name: "Bird rescue", icon: "feather",
+      blurb: "Supplies for bird and wildlife rescue, matched to their wishlist.",
+      goesTo: ["birds"],
+      items: [
+        { id: "bd-towels", name: "Towels", qty: 20, cost: 3.0 },
+        { id: "bd-enrich", name: "Bird-safe enrichment toys", qty: 15, cost: 3.0 },
+        { id: "bd-gloves", name: "Nitrile gloves (boxes)", qty: 2, cost: 8.0 },
+        { id: "bd-papertowels", name: "Paper towels (rolls)", qty: 10, cost: 1.0 },
+      ],
+    },
+    {
+      id: "farm", name: "Farm sanctuary", icon: "barn",
+      blurb: "Care and barn tools for farm animals. Hay and feed only once the sanctuary confirms type and delivery.",
+      goesTo: ["ladybug"],
+      items: [
+        { id: "fm-feedbucket", name: "Feed buckets", qty: 6, cost: 8.0 },
+        { id: "fm-waterbucket", name: "Water buckets", qty: 6, cost: 8.0 },
+        { id: "fm-brushes", name: "Grooming brushes", qty: 6, cost: 4.0 },
+        { id: "fm-curry", name: "Curry combs", qty: 5, cost: 3.0 },
+        { id: "fm-hoof", name: "Hoof picks", qty: 5, cost: 2.0 },
+        { id: "fm-scoops", name: "Feed scoops", qty: 4, cost: 3.0 },
+        { id: "fm-fork", name: "Manure forks", qty: 1, cost: 20.0 },
+        { id: "fm-brooms", name: "Brooms", qty: 2, cost: 10.0 },
+        { id: "fm-shovels", name: "Shovels", qty: 1, cost: 15.0 },
+        { id: "fm-rakes", name: "Rakes", qty: 2, cost: 12.0 },
       ],
     },
   ],
 
   /* -------------------------------------------------------------------
-     BULK ITEMS — bought once for the whole drive (not per package)
-     qty = total needed (PLACEHOLDER), cost = per unit (ESTIMATE)
-     ------------------------------------------------------------------- */
-  bulk: [
-    { id: "bulk-paper", name: "Wrapping paper (rolls)", qty: 20, cost: 3.0, goesTo: "All packages" },
-    { id: "bulk-tape", name: "Tape", qty: 12, cost: 1.5, goesTo: "All packages" },
-    { id: "bulk-ribbon", name: "Ribbon & bows (packs)", qty: 10, cost: 2.0, goesTo: "All packages" },
-    { id: "bulk-tags", name: "Gift tags (packs)", qty: 6, cost: 2.0, goesTo: "All packages" },
-    { id: "bulk-boxes", name: "Gift boxes / bags", qty: 130, cost: 0.75, goesTo: "All packages" },
-    { id: "bulk-rakes", name: "Rakes", qty: 2, cost: 12.0, goesTo: "Farm sanctuaries" },
-  ],
-
-  /* -------------------------------------------------------------------
-     PARTNER ORGANIZATIONS
-     status: "confirmed" (said they're interested) or "contacting"
+     PARTNER ORGANISATIONS
+     status: "confirmed"  = agreed to receive donations and confirmed what they need
+             "interested" = said yes in principle; finalizing what they need
+             "contacting" = reached out / waiting to hear back
      ------------------------------------------------------------------- */
   orgs: [
-    { id: "jfcs", name: "Gulf Coast JFCS", type: "Foster care & older adults", city: "Clearwater", status: "confirmed" },
-    { id: "casa", name: "CASA Pinellas", type: "Domestic-violence family protection", city: "St. Petersburg", status: "confirmed" },
-    { id: "humane", name: "Humane Society of Tampa Bay (Pinellas)", type: "Animal shelter", city: "Clearwater", status: "confirmed", link: "https://hstb.org/wishlist" },
-    { id: "tb-wildlife", name: "Tampa Bay Wildlife Rehab", type: "Animal rescue", city: "Pinellas", status: "confirmed" },
-    { id: "ladybug", name: "Ladybug Farm Sanctuary", type: "Farm animal rescue", city: "Pinellas", status: "confirmed" },
+    { id: "jfcs", name: "Gulf Coast JFCS", type: "Foster care & older adults", city: "Clearwater", status: "interested" },
+    { id: "casa", name: "CASA Pinellas", type: "Domestic-violence family protection", city: "St. Petersburg", status: "interested" },
+    { id: "humane", name: "Humane Society of Tampa Bay (Pinellas)", type: "Animal shelter", city: "Clearwater", status: "interested", link: "https://hstb.org/wishlist" },
+    { id: "tb-wildlife", name: "Tampa Bay Wildlife Rehab", type: "Wildlife rehabilitation", city: "Pinellas", status: "interested" },
+    { id: "ladybug", name: "Ladybug Farm Sanctuary", type: "Farm animal sanctuary", city: "Pinellas", status: "interested" },
     { id: "hep", name: "Homeless Empowerment Program", type: "Homeless shelter", city: "Clearwater", status: "contacting" },
     { id: "pinellas-hope", name: "Pinellas Hope", type: "Emergency shelter for adults", city: "Clearwater", status: "contacting" },
     { id: "safe-harbor", name: "Pinellas Safe Harbor", type: "Homeless shelter", city: "Clearwater", status: "contacting" },
@@ -215,10 +300,11 @@ window.SITE = {
     { id: "hope-home", name: "Hope Children's Home", type: "Children's home", city: "Tampa Bay", status: "contacting" },
     { id: "spca", name: "SPCA Tampa Bay", type: "Animal shelter", city: "Largo", status: "contacting", link: "https://spcatampabay.org/donate/" },
     { id: "suncoast", name: "Suncoast Animal League", type: "Animal shelter", city: "Palm Harbor", status: "contacting" },
-    { id: "jh-allchildrens", name: "Johns Hopkins All Children's Hospital", type: "Children's hospital", city: "St. Petersburg", status: "contacting" },
-    { id: "st-josephs", name: "BayCare St. Joseph's Children's Hospital", type: "Children's hospital", city: "Tampa", status: "contacting" },
+    { id: "birds", name: "Birds in Helping Hands", type: "Bird & wildlife rescue", city: "Pinellas", status: "contacting" },
     { id: "oaks", name: "The Oaks of Clearwater", type: "Elder care", city: "Clearwater", status: "contacting" },
     { id: "gulfside", name: "Gulfside Health & Rehab", type: "Elder care", city: "Pinellas", status: "contacting" },
-    { id: "birds", name: "Birds in Helping Hands", type: "Bird & wildlife rescue", city: "Pinellas", status: "contacting" },
+    { id: "jh-allchildrens", name: "Johns Hopkins All Children's Hospital", type: "Children's hospital · pending Child Life approval", city: "St. Petersburg", status: "contacting" },
+    { id: "st-josephs", name: "BayCare St. Joseph's Children's Hospital", type: "Children's hospital · pending Child Life approval", city: "Tampa", status: "contacting" },
+    { id: "morton", name: "Morton Plant Hospital", type: "Hospital · pending approval", city: "Clearwater", status: "contacting" },
   ],
 };

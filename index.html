@@ -71,13 +71,13 @@
       <div class="wrap">
         <p class="section-label">The List</p>
         <h2>What We Need</h2>
-        <p class="section-lead">Each care package is built for one person or animal. People packages and animal-care packages are both estimated at about $15 each, based on bulk prices. Here's every item, how many we need, how many are still needed, and where it goes.</p>
+        <p class="section-lead">Care packages are built for one person, with an estimated value of about $12–20 depending on the recipient. Shelter bundles are shared supplies for the animals at a shelter. Here's every item, how many we need, how many are still needed, and where it goes.</p>
         <div class="cat-tabs" id="cat-tabs" role="tablist"></div>
         <div id="cat-panels"></div>
 
-        <h3 class="h3 mt">Bulk Supplies</h3>
-        <p class="muted">Bought once for the whole drive.</p>
-        <div class="table-wrap"><table class="items" id="bulk-table"></table></div>
+        <h3 class="h3 mt">Supply Wishlists</h3>
+        <p class="muted">Bought in bulk for organisations rather than per package. Animal lists are checked against each organisation's own wishlist and preferred brands before we buy.</p>
+        <div id="supply-lists"></div>
 
         <div class="grand" id="grand"></div>
         <p class="fineprint">Prices are estimated bulk costs and may change. Quantities are our current goal and update as pledges come in.</p>
@@ -90,11 +90,16 @@
         <p class="section-label">Our Partners</p>
         <h2>Who It Helps</h2>
         <p class="section-lead">Every donated item — and every dollar pledged, which we spend only on supplies from this list — goes to local organisations across Pinellas County and Tampa Bay.</p>
-        <h3 class="h3">Confirmed Donation Partners</h3>
-        <p class="muted">These organisations have told us they'd welcome the donations.</p>
-        <div class="orgs" id="orgs-confirmed"></div>
+        <div id="confirmed-block">
+          <h3 class="h3">Confirmed Partners</h3>
+          <p class="muted">Agreed to receive donations and confirmed what they need.</p>
+          <div class="orgs" id="orgs-confirmed"></div>
+        </div>
+        <h3 class="h3 mt">Interested — Finalising Details</h3>
+        <p class="muted">Told us they'd welcome donations; we're confirming exactly what they need and how to deliver.</p>
+        <div class="orgs" id="orgs-interested"></div>
         <h3 class="h3 mt">Organisations We're Contacting</h3>
-        <p class="muted">We're still confirming with these. If one can't accept donations, its packages go to a confirmed partner serving the same group.</p>
+        <p class="muted">We've reached out and are waiting to hear back. Hospitals are pending Child Life approval. We won't promise anyone a set number of packages until they confirm; if an organisation can't accept, its packages go to a partner serving the same group.</p>
         <div class="orgs" id="orgs-contacting"></div>
       </div>
     </section>
@@ -134,7 +139,7 @@
         <div class="choices" role="radiogroup" aria-label="How would you like to help?">
           <label class="choice">
             <input type="radio" name="helpType" value="items" />
-            <span class="choice-body"><span class="choice-icon" data-icon="gift"></span><strong>Donate items</strong><small>Buy items from the list and drop them off.</small></span>
+            <span class="choice-body"><span class="choice-icon" data-icon="gift"></span><strong>Donate items</strong><small>Buy items from the list and drop them off, or request a pickup.</small></span>
           </label>
           <label class="choice">
             <input type="radio" name="helpType" value="money" />
@@ -166,7 +171,7 @@
           <!-- ITEMS -->
           <fieldset data-section="items" hidden>
             <legend>Items you'll buy</legend>
-            <p class="muted">Pick the items and how many of each you'll buy. Use "+1 package" to add a complete care package.</p>
+            <p class="muted">Pick the items and how many of each you'll buy. Use "+1 package" or "+1 bundle" to add a complete set.</p>
             <div id="item-picker"></div>
             <div class="pledge-total">Your estimated total: <strong id="item-total">$0.00</strong> · <span id="item-count">0</span> items</div>
 

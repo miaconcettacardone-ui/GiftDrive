@@ -15,9 +15,21 @@
     c.total = c.pkgCost * c.packages;
     c.items.forEach((i) => (allItems[i.id] = { ...i, need: c.packages, cat: c.name }));
   });
-  S.bulk.forEach((b) => (allItems[b.id] = { ...b, need: b.qty, cat: "Bulk supplies" }));
-  const pkgTotal = S.categories.reduce((s, c) => s + c.total, 0);
-  const bulkTotal = S.bulk.reduce((s, b) => s + b.qty * b.cost, 0);
+  S.supplies.forEach((g) => {
+    g.total = g.items.reduce((s, i) => s + i.qty * i.cost, 0);
+    g.items.forEach((i) => (allItems[i.id] = { ...i, need: i.qty, cat: g.name }));
+  });
+  const people = S.categories.filter((c) => c.kind === "person");
+  const animals = S.categories.filter((c) => c.kind !== "person");
+  const peoplePackages = people.reduce((s, c) => s + c.packages, 0);
+  const animalBundles = animals.reduce((s, c) => s + c.packages, 0);
+  const peopleTotal = people.reduce((s, c) => s + c.total, 0);
+  const animalTotal = animals.reduce((s, c) => s + c.total, 0);
+  const pkgTotal = peopleTotal + animalTotal;
+  const bulkTotal = S.supplies.reduce((s, g) => s + g.total, 0);
+  const isPartner = (o) => o && (o.status === "confirmed" || o.status === "interested");
+  const unitWord = (c, n) => (c.kind === "person" ? "package" : "bundle") + (n === 1 ? "" : "s");
+  const orgNames = (goesTo) => (Array.isArray(goesTo) ? goesTo : []).map((id) => orgById[id]).filter(Boolean);
   const grandTotal = pkgTotal + bulkTotal;
   const totalPackages = S.categories.reduce((s, c) => s + c.packages, 0);
   const totalUnits = Object.values(allItems).reduce((s, i) => s + i.need, 0);
@@ -35,10 +47,10 @@
 
   const deadline = S.timeline.find((t) => /drop-off/i.test(t.label)) || S.timeline[0];
   $("#stats").innerHTML = `
-    <div class="stat"><b>${totalPackages}</b><span>care packages</span></div>
-    <div class="stat"><b>${S.orgs.length}</b><span>local organizations</span></div>
+    <div class="stat"><b>${peoplePackages}</b><span>care packages for people</span></div>
+    <div class="stat"><b>${animalBundles}</b><span>shelter supply bundles</span></div>
     <div class="stat"><b>${totalUnits.toLocaleString()}</b><span>items to collect</span></div>
-    <div class="stat"><b>~$15</b><span>per package</span></div>
+    <div class="stat"><b>${S.orgs.length}</b><span>local organisations</span></div>
     <div class="stat wide"><b>${money0(grandTotal)}</b><span>total goal · items due ${fmtDate(deadline.date)}</span></div>`;
 
   // ---------- needs: tabs + tables ----------
@@ -52,16 +64,17 @@
     const tabs = $("#cat-tabs");
     const panels = $("#cat-panels");
     const current = $(".cat-tab[aria-selected=true]")?.dataset.id || S.categories[0].id;
-    tabs.innerHTML = S.categories
-      .map((c) => `<button class="cat-tab" role="tab" data-id="${c.id}" aria-selected="${c.id === current}">${icon(c.icon)} ${esc(c.name)}</button>`)
-      .join("");
+    const tabBtn = (c) => `<button class="cat-tab" role="tab" data-id="${c.id}" aria-selected="${c.id === current}">${icon(c.icon)} ${esc(c.name)}</button>`;
+    tabs.innerHTML =
+      `<span class="tab-group">For people</span>${people.map(tabBtn).join("")}` +
+      `<span class="tab-group">For shelters</span>${animals.map(tabBtn).join("")}`;
     panels.innerHTML = S.categories
       .map((c) => `
       <div class="cat-panel" role="tabpanel" data-id="${c.id}" ${c.id === current ? "" : "hidden"}>
         <div class="cat-head">
-          <div><h3 class="h3 with-icon">${icon(c.icon)} ${esc(c.name)} Package</h3><p class="muted" style="margin:0">${esc(c.blurb)}</p></div>
+          <div><h3 class="h3 with-icon">${icon(c.icon)} ${esc(c.name)}${c.kind === "person" ? " Package" : ""}</h3><p class="muted" style="margin:0">${esc(c.blurb)}</p>${c.note ? `<p class="note">${esc(c.note)}</p>` : ""}</div>
           <div class="cat-meta">
-            <span>Packages needed: <b>${c.packages}</b></span>
+            <span>${c.kind === "person" ? "Packages" : "Bundles"} needed: <b>${c.packages}</b></span>
             <span>Cost each: <b>${money(c.pkgCost)}</b></span>
             <span>Subtotal: <b>${money(c.total)}</b></span>
           </div>
@@ -73,7 +86,7 @@
             .join("")}</tbody>
           <tfoot><tr><td>Total</td><td class="num">${c.packages * c.items.length}</td><td class="num">${money(c.pkgCost)}</td><td class="num">${money(c.total)}</td>${showLeft ? "<td></td>" : ""}</tr></tfoot>
         </table></div>
-        <p class="goes">Goes to: ${c.goesTo.map((id) => `<span class="pill ${orgById[id]?.status === "confirmed" ? "ok" : ""}">${esc(orgById[id]?.name || id)}</span>`).join("")}</p>
+        <p class="goes">Goes to: ${orgNames(c.goesTo).map((o) => `<span class="pill ${isPartner(o) ? "ok" : ""}">${esc(o.name)}</span>`).join("")}</p>
       </div>`)
       .join("");
     tabs.onclick = (e) => {
@@ -83,35 +96,49 @@
       $$(".cat-panel").forEach((p) => (p.hidden = p.dataset.id !== b.dataset.id));
     };
 
-    $("#bulk-table").innerHTML = `
-      <thead><tr><th>Item</th><th>Goes to</th><th class="num">Qty</th><th class="num">Cost each</th><th class="num">Total</th>${showLeft ? '<th class="num">Still needed</th>' : ""}</tr></thead>
-      <tbody>${S.bulk
-        .map((b) => `<tr><td>${esc(b.name)}</td><td>${esc(b.goesTo)}</td><td class="num">${b.qty}</td><td class="num">${money(b.cost)}</td><td class="num">${money(b.qty * b.cost)}</td>${showLeft ? remainingCell(b.id, b.qty) : ""}</tr>`)
-        .join("")}</tbody>
-      <tfoot><tr><td colspan="4">Bulk total</td><td class="num">${money(bulkTotal)}</td>${showLeft ? "<td></td>" : ""}</tr></tfoot>`;
+    $("#supply-lists").innerHTML = S.supplies
+      .map((g) => {
+        const orgs = orgNames(g.goesTo);
+        return `<div class="supply-card">
+        <div class="cat-head">
+          <div><h4 class="h3 with-icon">${icon(g.icon)} ${esc(g.name)}</h4><p class="muted" style="margin:0">${esc(g.blurb)}</p>${g.note ? `<p class="note">${esc(g.note)}</p>` : ""}</div>
+          <div class="cat-meta"><span>Subtotal: <b>${money(g.total)}</b></span></div>
+        </div>
+        <div class="table-wrap"><table class="items">
+          <thead><tr><th>Item</th><th class="num">Qty needed</th><th class="num">Cost each</th><th class="num">Total</th><th class="num">Still needed</th></tr></thead>
+          <tbody>${g.items.map((i) => `<tr><td>${esc(i.name)}</td><td class="num">${i.qty}</td><td class="num">${money(i.cost)}</td><td class="num">${money(i.qty * i.cost)}</td>${remainingCell(i.id, i.qty)}</tr>`).join("")}</tbody>
+        </table></div>
+        <p class="goes">Goes to: ${orgs.length ? orgs.map((o) => `<span class="pill ${isPartner(o) ? "ok" : ""}">${esc(o.name)}</span>`).join("") : `<span class="pill">${esc(g.goesTo)}</span>`}</p>
+      </div>`;
+      })
+      .join("");
 
     $("#grand").innerHTML = `
-      <div><span>Care packages</span><b>${money0(pkgTotal)}</b></div>
-      <div><span>Bulk supplies</span><b>${money0(bulkTotal)}</b></div>
+      <div><span>Care packages for people</span><b>${money0(peopleTotal)}</b></div>
+      <div><span>Shelter bundles</span><b>${money0(animalTotal)}</b></div>
+      <div><span>Supply wishlists</span><b>${money0(bulkTotal)}</b></div>
       <div><span>Total goal</span><b>${money0(grandTotal)}</b></div>`;
   }
   renderNeeds();
 
   // ---------- partners ----------
   const orgCard = (o) => {
-      const cats = S.categories.filter((c) => c.goesTo.includes(o.id)).map((c) => c.name);
+      const cats = [...S.categories, ...S.supplies].filter((c) => Array.isArray(c.goesTo) && c.goesTo.includes(o.id)).map((c) => c.name);
       return `<div class="org">
         <h4>${esc(o.name)}</h4>
         <p>${esc(o.type)} · ${esc(o.city)}</p>
         ${cats.length ? `<p>Receives: ${esc(cats.join(", "))}</p>` : ""}
         <div class="row">
-          <span class="pill ${o.status === "confirmed" ? "ok" : ""}">${o.status === "confirmed" ? "Confirmed" : "Contacting"}</span>
+          <span class="pill ${isPartner(o) ? "ok" : ""}">${{ confirmed: "Confirmed", interested: "Interested" }[o.status] || "Contacting"}</span>
           ${o.link ? `<a href="${esc(o.link)}" target="_blank" rel="noopener">Website ↗</a>` : ""}
         </div>
       </div>`;
   };
-  $("#orgs-confirmed").innerHTML = S.orgs.filter((o) => o.status === "confirmed").map(orgCard).join("");
-  $("#orgs-contacting").innerHTML = S.orgs.filter((o) => o.status !== "confirmed").map(orgCard).join("");
+  const confirmed = S.orgs.filter((o) => o.status === "confirmed");
+  $("#orgs-confirmed").innerHTML = confirmed.map(orgCard).join("");
+  $("#confirmed-block").hidden = !confirmed.length;
+  $("#orgs-interested").innerHTML = S.orgs.filter((o) => o.status === "interested").map(orgCard).join("");
+  $("#orgs-contacting").innerHTML = S.orgs.filter((o) => o.status !== "confirmed" && o.status !== "interested").map(orgCard).join("");
 
   // ---------- timeline ----------
   $("#timeline-list").innerHTML = S.timeline
@@ -143,17 +170,19 @@
     S.categories
       .map((c) => `
       <details class="picker-cat">
-        <summary><span class="with-icon">${icon(c.icon)} ${esc(c.name)} <span class="muted">· ${money(c.pkgCost)}/package</span></span>
-          <button type="button" class="add-pkg" data-cat="${c.id}">+1 package</button></summary>
+        <summary><span class="with-icon">${icon(c.icon)} ${esc(c.name)} <span class="muted">· ${money(c.pkgCost)}/${unitWord(c, 1)}</span></span>
+          <button type="button" class="add-pkg" data-cat="${c.id}">+1 ${unitWord(c, 1)}</button></summary>
         <div class="picker-body">
           ${c.items.map((i) => pickRow(i, c.packages)).join("")}
         </div>
       </details>`)
       .join("") +
-    `<details class="picker-cat">
-        <summary><span class="with-icon">${icon("bulk")} Bulk supplies</span></summary>
-        <div class="picker-body">${S.bulk.map((b) => pickRow(b, b.qty)).join("")}</div>
-      </details>`;
+    S.supplies
+      .map((g) => `<details class="picker-cat">
+        <summary><span class="with-icon">${icon(g.icon)} ${esc(g.name)}</span></summary>
+        <div class="picker-body">${g.items.map((b) => pickRow(b, b.qty)).join("")}</div>
+      </details>`)
+      .join("");
 
   function pickRow(i, need) {
     return `<div class="pick-row"><label for="q-${i.id}" style="margin:0;font-weight:400">${esc(i.name)}<small data-need="${i.id}">Need ${need}</small></label>
@@ -207,12 +236,12 @@
   function syncAmount() {
     const v = parseFloat(form.amount.value) || 0;
     $$(".amount-btn").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.amt === v)));
-    const pk = Math.floor(v / 15);
+    const pk = Math.floor(v / 17);
     $("#amount-hint").textContent = v >= 15 ? `That's about ${pk} care package${pk === 1 ? "" : "s"}.` : "";
   }
   $("#alloc-cats").innerHTML = S.categories
-    .map((c) => `<label class="check"><input type="checkbox" name="allocCat" value="${esc(c.name)}" /> ${esc(c.name)} packages</label>`)
-    .join("") + `<label class="check"><input type="checkbox" name="allocCat" value="Bulk supplies" /> Bulk supplies</label>`;
+    .map((c) => `<label class="check"><input type="checkbox" name="allocCat" value="${esc(c.name)}" /> ${esc(c.name)}${c.kind === "person" ? " packages" : "s"}</label>`)
+    .join("") + S.supplies.map((g) => `<label class="check"><input type="checkbox" name="allocCat" value="${esc(g.name)}" /> ${esc(g.name)}</label>`).join("");
   $("#alloc-orgs").innerHTML = S.orgs.map((o) => `<label class="check"><input type="checkbox" name="allocOrg" value="${esc(o.name)}" /> ${esc(o.name)}</label>`).join("");
   form.addEventListener("change", (e) => {
     if (e.target.name === "allocCat" || e.target.name === "allocOrg") {
@@ -378,7 +407,7 @@
       (raised > 0 || p.volunteers ? "Updated live as people sign up. " : "No pledges yet — be the first! ") + daysLeft + (signupClose ? ` (closes ${fmtDate(signupClose.date)}).` : "");
 
     $("#progress-stats").innerHTML = `
-      <div class="pstat"><b>${pkgsDone}<small> / ${totalPackages}</small></b><span>care packages fully covered</span></div>
+      <div class="pstat"><b>${pkgsDone}<small> / ${totalPackages}</small></b><span>packages &amp; bundles fully covered</span></div>
       <div class="pstat"><b>${unitsPledged.toLocaleString()}<small> / ${totalUnits.toLocaleString()}</small></b><span>items pledged</span></div>
       <div class="pstat"><b>${money0(moneyPledged)}</b><span>money pledged</span></div>
       <div class="pstat"><b>${p.volunteers || 0}</b><span>volunteers signed up</span></div>`;
@@ -387,11 +416,13 @@
       const need = c.packages * c.items.length;
       const have = c.items.reduce((s, i) => s + got(i.id), 0);
       const done = Math.min(...c.items.map((i) => got(i.id)));
-      return { icon: c.icon, label: c.name, have, need, sub: `${done} of ${c.packages} packages complete` };
+      return { icon: c.icon, label: c.name, have, need, sub: `${done} of ${c.packages} ${unitWord(c, c.packages)} complete` };
     });
-    const bNeed = S.bulk.reduce((s, b) => s + b.qty, 0);
-    const bHave = S.bulk.reduce((s, b) => s + got(b.id), 0);
-    groups.push({ icon: "bulk", label: "Bulk supplies", have: bHave, need: bNeed, sub: `${S.bulk.filter((b) => got(b.id) >= b.qty).length} of ${S.bulk.length} supplies covered` });
+    S.supplies.forEach((g) => {
+      const need = g.items.reduce((s, b) => s + b.qty, 0);
+      const have = g.items.reduce((s, b) => s + got(b.id), 0);
+      groups.push({ icon: g.icon, label: g.name, have, need, sub: `${g.items.filter((b) => got(b.id) >= b.qty).length} of ${g.items.length} supplies covered` });
+    });
     $("#cat-progress").innerHTML = groups
       .map((g) => {
         const gp = g.need ? Math.round((g.have / g.need) * 100) : 0;
