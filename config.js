@@ -10,7 +10,7 @@ window.SITE = {
 
   // Paste your Google Apps Script web-app URL here (see README.md).
   // Until this is set, the form will not submit.
-  formEndpoint: "",
+  formEndpoint: "https://script.google.com/macros/s/AKfycbwxRp3rcP1gz-IlgK7W7p2DRkutAYijXMqk5crE0O-JrHszsC7bMU9t2Dof4P4gHoZBuw/exec",
 
   // Optional: where people actually send money (PayPal, Venmo, Zeffy, GoFundMe...).
   // Shown after someone pledges money. Leave "" to hide.
