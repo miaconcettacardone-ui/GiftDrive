@@ -1,6 +1,6 @@
 # Land2Sea Holiday Gift Drive
 
-A static site for [land2sea.org](https://land2sea.org). It explains the drive (mission, what's needed, costs, who it helps, timeline) and collects sign-ups for **item donations**, **money pledges**, and **volunteers**. Responses go to a Google Sheet.
+A static site for [giftdrive.land2sea.org](https://giftdrive.land2sea.org). It explains the drive (mission, what's needed, costs, who it helps, timeline) and collects sign-ups for **item donations**, **money pledges**, and **volunteers**. Responses go to a Google Sheet.
 
 ## Files
 
@@ -9,7 +9,7 @@ A static site for [land2sea.org](https://land2sea.org). It explains the drive (m
 | `config.js` | **Edit this.** Mission, dates, items, prices, quantities, partner orgs, drop-off slots, volunteer shifts, form URL. |
 | `index.html`, `styles.css`, `app.js` | The page. You shouldn't need to touch these. |
 | `google-apps-script/Code.gs` | Backend that saves sign-ups to a Google Sheet. |
-| `CNAME` | Tells GitHub Pages to serve the site at `land2sea.org`. |
+| `CNAME` | Tells GitHub Pages to serve the site at `giftdrive.land2sea.org`. |
 
 ## 1. Connect the form to a Google Sheet (about 5 minutes)
 
@@ -30,21 +30,17 @@ Tabs (`Item Donations`, `Money Pledges`, `Volunteers`) are created automatically
 
 1. Create a repo on GitHub (e.g. `land2sea-gift-drive`) and push these files to the `main` branch.
 2. Repo **Settings → Pages** → Source: **Deploy from a branch**, Branch: `main` / `(root)`.
-3. Under **Custom domain**, enter `land2sea.org` and save. Tick **Enforce HTTPS** once it's available.
+3. Under **Custom domain**, enter `giftdrive.land2sea.org` and save. Tick **Enforce HTTPS** once it's available.
 
-## 3. Point land2sea.org at GitHub (GoDaddy DNS)
+## 3. Point giftdrive.land2sea.org at GitHub (Squarespace Domains DNS)
 
-In GoDaddy: **My Products → land2sea.org → DNS**. Remove any existing `A` records for `@` (and GoDaddy "Parked"/Website Builder forwarding), then add:
+land2sea.org is registered with Squarespace Domains. In Squarespace: **Domains → land2sea.org → DNS → Custom records**, add:
 
-| Type | Name | Value |
+| Type | Host | Data |
 |---|---|---|
-| A | @ | 185.199.108.153 |
-| A | @ | 185.199.109.153 |
-| A | @ | 185.199.110.153 |
-| A | @ | 185.199.111.153 |
-| CNAME | www | `YOUR-GITHUB-USERNAME.github.io` |
+| CNAME | giftdrive | `miaconcettacardone-ui.github.io` |
 
-DNS can take up to a few hours. If the domain is currently connected to GoDaddy's Website Builder, disconnect it there first or the records will be overwritten.
+This leaves the main land2sea.org site untouched. DNS usually updates within an hour; then tick **Enforce HTTPS** in the repo's Settings → Pages.
 
 ## Preview locally
 
