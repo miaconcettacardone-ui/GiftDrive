@@ -25,6 +25,7 @@
         <a href="#needs">What We Need</a>
         <a href="#partners">Who It Helps</a>
         <a href="#timeline">Timeline</a>
+        <a href="#drive-bys">Need Help?</a>
         <a href="#help" class="nav-cta">Get Involved</a>
       </nav>
     </div>
@@ -195,6 +196,7 @@
               <label><input type="radio" name="wrap" value="Please wrap them for me" /> No, please wrap them for me</label>
             </div>
             <label class="check"><input type="checkbox" name="itemPromise" required /> I promise to buy these items and drop them off (or have them ready for pickup) as arranged above. *</label>
+            <label class="check"><input type="checkbox" name="thankPublicly" value="Yes" /> You can thank me by name (for example on social media or our thank-you list).</label>
           </fieldset>
 
           <!-- MONEY -->
@@ -214,6 +216,7 @@
               <p class="hint" id="alloc-budget">Enter an amount first.</p>
               <div id="alloc-things"></div>
             </div>
+            <label class="check"><input type="checkbox" name="thankPublicly" value="Yes" /> You can thank me by name (for example on social media or our thank-you list).</label>
           </fieldset>
 
           <!-- VOLUNTEER -->
@@ -263,6 +266,72 @@
         </div>
       </div>
     </section>
+
+    <!-- DRIVE-BYS + HELP REQUESTS -->
+    <section id="drive-bys" class="section">
+      <div class="wrap narrow">
+        <p class="section-label">Drive-Bys</p>
+        <h2>Know Someone Who Needs Help?</h2>
+        <p class="section-lead">On delivery days, volunteer teams drive care packages straight to neighbors experiencing homelessness and to families we know are struggling. Everyone gets to choose a package. You can ask for help for yourself, or tell us about someone who could use it.</p>
+
+        <div class="emergency" role="note">
+          <p><strong>In an emergency, call 911.</strong> If someone is in danger, hurt or seriously ill, call 911 first.</p>
+          <p>Need shelter, food or other services now? Call or text <strong>211</strong> (2-1-1 Tampa Bay Cares). Mental health crisis: call or text <strong>988</strong>.</p>
+          <p>We're a volunteer gift drive. We can't provide medical care, emergency help, shelter or money, and we can't promise to reach every request.</p>
+        </div>
+
+        <form id="help-form" class="card" novalidate>
+          <fieldset>
+            <legend>Who is this for? *</legend>
+            <label class="check"><input type="radio" name="forWho" value="Myself / my family" required /> Myself or my family</label>
+            <label class="check"><input type="radio" name="forWho" value="Someone I know" /> A person or family I know</label>
+            <label class="check"><input type="radio" name="forWho" value="Someone I've seen who may be homeless" /> Someone I've seen who may be homeless</label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Your details</legend>
+            <p class="hint">So we can follow up. Give us a phone number or an email (or both).</p>
+            <div class="grid2">
+              <label>First name *<input name="firstName" required autocomplete="given-name" /></label>
+              <label>Last name <span class="muted">(optional)</span><input name="lastName" autocomplete="family-name" /></label>
+              <label>Phone<input name="phone" type="tel" autocomplete="tel" /></label>
+              <label>Email<input name="email" type="email" autocomplete="email" /></label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Where and who</legend>
+            <label>General area *
+              <span class="hint">Neighborhood, cross streets or a landmark. For someone else, please don't share their exact home address.</span>
+              <input name="area" required placeholder="e.g. near Clearwater Main Library, or Largo near Ulmerton & Seminole" />
+            </label>
+            <div class="grid3">
+              <label>Adults<input name="adults" type="number" min="0" inputmode="numeric" /></label>
+              <label>Kids<input name="kids" type="number" min="0" inputmode="numeric" /></label>
+              <label>Kids' ages<input name="kidsAges" placeholder="e.g. 2, 7, 15" /></label>
+            </div>
+            <p class="field-label">What would help most?</p>
+            <div class="alloc" id="help-needs"></div>
+            <label>Anything else? <span class="muted">(sizes, allergies, best time or place to find them)</span><textarea name="notes" rows="3"></textarea></label>
+            <label class="check"><input type="checkbox" name="understand" required /> I understand this isn't an emergency service, that volunteers may follow up, and that ProjectNEMO can't provide medical care. *</label>
+            <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off" /></label>
+          </fieldset>
+
+          <p class="form-error" id="help-error" role="alert" hidden></p>
+          <button type="submit" class="btn btn-block" id="help-submit">Send request</button>
+          <p class="hint privacy-note">Requests are private. Only the drive organisers see them, and we never share or publish anyone's details.</p>
+        </form>
+
+        <div class="card thanks" id="help-thanks" hidden>
+          <div class="thanks-icon" data-icon="check"></div>
+          <h3 class="h3">Thank you for reaching out</h3>
+          <p id="help-thanks-msg"></p>
+          <p class="hint">Emergency? Call 911. Shelter, food or other services: call or text 211.</p>
+          <button class="btn btn-ghost" id="help-again" type="button">Send another request</button>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <footer class="footer">
@@ -274,6 +343,7 @@
           <a href="#partners">Who It Helps</a>
           <a href="#timeline">Timeline</a>
           <a href="#help">Get Involved</a>
+          <a href="#drive-bys">Request help</a>
         </div>
         <div>
           <h4>Contact &amp; Support</h4>

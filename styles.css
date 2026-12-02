@@ -344,3 +344,11 @@ html.loading #stats:empty::after, html.loading #cat-panels:empty::after { conten
 .tax-note { margin-top: -.3rem; }
 .privacy-note { text-align: center; margin-top: .6rem; }
 .footer-note p { margin: 0 0 1rem; font-size: .85rem; opacity: .7; }
+
+/* drive-bys / help requests */
+.emergency { background: #fbeae8; border-left: 5px solid #b3261e; border-radius: 12px; padding: 1rem 1.2rem; margin: 0 0 1.4rem; }
+.emergency p { margin: .3rem 0; }
+.emergency strong { color: #8c1d18; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 0 1rem; }
+@media (max-width: 560px) { .grid3 { grid-template-columns: 1fr 1fr; } }
+#help-form fieldset legend { margin-bottom: .4rem; }

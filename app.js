@@ -428,6 +428,7 @@ window.giftDriveApp = function (initialProgress) {
         : slotSel.value === "pickup" ? "PICKUP: " + fd.get("pickupDetails").trim()
         : slotSel.value;
       data.wrap = fd.get("wrap");
+      data.thankPublicly = fd.get("thankPublicly") ? "Yes" : "No";
     } else if (helpType === "money") {
       const amt = amountVal();
       if (!(amt > 0)) return showError("Please enter an amount.");
@@ -442,6 +443,7 @@ window.giftDriveApp = function (initialProgress) {
       data.amount = amt;
       data.allocation = parts.join(" | ") || "Wherever needed most";
       data.allocItems = picked.map((x) => ({ qty: x.qty, label: x.label, cost: x.cost }));
+      data.thankPublicly = fd.get("thankPublicly") ? "Yes" : "No";
     } else if (helpType === "volunteer") {
       const roles = fd.getAll("role");
       if (!roles.length) return showError("Choose wrapping, delivering or both.");
@@ -541,6 +543,76 @@ window.giftDriveApp = function (initialProgress) {
   syncAlloc();
   syncRoles();
   $("input[name=helpType]:checked")?.dispatchEvent(new Event("change"));
+
+  // ---------- help requests (drive-bys) ----------
+  const helpForm = $("#help-form");
+  $("#help-needs").innerHTML = (S.helpNeeds || [])
+    .map((n) => `<label class="check"><input type="checkbox" name="need" value="${esc(n)}" /> ${esc(n)}</label>`)
+    .join("");
+  const helpErr = (msg) => {
+    const e = $("#help-error");
+    e.textContent = msg;
+    e.hidden = !msg;
+    if (msg) e.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+  helpForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    helpErr("");
+    $$("[aria-invalid]", helpForm).forEach((x) => x.removeAttribute("aria-invalid"));
+    const bad = $$("input[required]", helpForm).filter((i) => !i.checkValidity());
+    bad.forEach((i) => i.setAttribute("aria-invalid", "true"));
+    if (bad.length) {
+      bad[0].focus();
+      return helpErr("Please fill in the required fields marked with *.");
+    }
+    const fd = new FormData(helpForm);
+    if (fd.get("website")) return;
+    const email = (fd.get("email") || "").trim();
+    const phone = (fd.get("phone") || "").trim();
+    if (!email && !phone) return helpErr("Please give us a phone number or an email so we can follow up.");
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return helpErr("That email doesn't look right.");
+    const data = {
+      type: "help",
+      firstName: fd.get("firstName").trim(),
+      lastName: (fd.get("lastName") || "").trim(),
+      email, phone,
+      organization: "",
+      contactPref: phone && !email ? "Phone" : "Email",
+      forWho: fd.get("forWho"),
+      area: fd.get("area").trim(),
+      adults: parseInt(fd.get("adults")) || "",
+      kids: parseInt(fd.get("kids")) || "",
+      kidsAges: (fd.get("kidsAges") || "").trim(),
+      needs: fd.getAll("need").join(", "),
+      notes: (fd.get("notes") || "").trim(),
+    };
+    if (!S.formEndpoint) return helpErr("Requests aren't connected yet. Please email " + S.contactEmail + ".");
+    const btn = $("#help-submit");
+    btn.disabled = true;
+    btn.textContent = "Sending…";
+    try {
+      const res = await fetch(S.formEndpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(data) });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok || out.ok === false) throw new Error(out.error || "Request failed");
+      $("#help-thanks-msg").textContent =
+        `We've received your request${data.forWho === "Myself / my family" ? "" : " about someone who could use help"}. A volunteer will ` +
+        `follow up ${email ? "by email" : "by phone"} if we can help during our drive-bys (${(S.timeline.find((t) => /deliver/i.test(t.label)) || {}).dateLabel || "on delivery days"}).`;
+      helpForm.hidden = true;
+      $("#help-thanks").hidden = false;
+      $("#help-thanks").scrollIntoView({ behavior: "smooth", block: "center" });
+    } catch (err) {
+      console.error(err);
+      helpErr("Something went wrong sending your request. Please try again, or email " + S.contactEmail + ".");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Send request";
+    }
+  });
+  $("#help-again").addEventListener("click", () => {
+    helpForm.reset();
+    helpForm.hidden = false;
+    $("#help-thanks").hidden = true;
+  });
 
   // ---------- live progress (read from Google Sheet) ----------
   const signupClose = S.timeline.find((t) => /sign-ups close/i.test(t.label));

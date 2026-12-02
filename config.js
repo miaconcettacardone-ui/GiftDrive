@@ -78,6 +78,9 @@ window.SITE = {
       detail: "Take packages to local families and partner organisations. You get a route and the packages for each stop. Drivers need a valid licence and room for boxes; riders help carry and hand off." },
   ],
 
+  // "What would help most?" options on the help request form
+  helpNeeds: ["Hygiene kit", "Blanket", "Warm clothes or socks", "Kids' gifts", "Baby items", "Pet supplies", "Other (say below)"],
+
   // Shown on the volunteer form
   serviceHoursNote: "Students and groups can earn community service hours. We'll verify your hours and sign your school or program form.",
 
@@ -353,8 +356,8 @@ window.SITE = {
              "direct"     = we deliver ourselves, no organisation in between
      ------------------------------------------------------------------- */
   orgs: [
-    { id: "families", name: "Local families in need", type: "Delivered directly by our volunteers", city: "Pinellas County", status: "direct",
-      about: "Some packages go straight to families in our community who need support this season. We never publish or share their names or details." },
+    { id: "families", name: "Neighbors & local families in need", type: "Drive-bys by our volunteers", city: "Pinellas County", status: "direct",
+      about: "On drive-bys, our volunteers bring packages straight to neighbors experiencing homelessness and families we know are struggling. We never publish or share their names or details." },
     { id: "jfcs", name: "Gulf Coast JFCS", type: "Foster care & older adults", city: "Clearwater", status: "interested",
       about: "Foster care kids and older adults (40–60). Their wishlist: toiletries, blankets, pens, books, socks, pajamas, toys, underwear and oral hygiene." },
     { id: "casa", name: "CASA Pinellas", type: "Domestic-violence family protection", city: "St. Petersburg", status: "interested" },

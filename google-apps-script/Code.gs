@@ -10,6 +10,10 @@
 // Who gets an email for each new sign-up. Leave "" to turn off.
 const NOTIFY_EMAIL = "";
 
+// Who gets an email for each help request. Leave "" to send them to the
+// Google account that owns this script (you).
+const HELP_ALERT_EMAIL = "";
+
 // Email each person a receipt / shopping list after they sign up.
 // Free Gmail accounts can send about 100 emails a day from Apps Script.
 const SEND_RECEIPTS = true;
@@ -34,21 +38,29 @@ const TABS = {
     name: "Item Donations",
     cols: ["Submitted", "First name", "Last name", "Email", "Phone", "Organization", "Contact pref",
            "Items", "Item count", "Est. cost", "Drop-off", "Wrapping", "Notes", "Items JSON", "Status",
-           "Dropped off on", "Thank-you sent"],
-    row: (d) => [d.itemsSummary, d.itemCount, d.estimatedCost, d.dropoff, d.wrap, d.notes, JSON.stringify(d.items || []), "Pledged"],
+           "Dropped off on", "Thank-you sent", "OK to thank by name"],
+    row: (d) => [d.itemsSummary, d.itemCount, d.estimatedCost, d.dropoff, d.wrap, d.notes, JSON.stringify(d.items || []), "Pledged",
+                 "", "", d.thankPublicly],
   },
   money: {
     name: "Money Pledges",
     cols: ["Submitted", "First name", "Last name", "Email", "Phone", "Organization", "Contact pref",
            "Amount", "Allocation", "Notes", "Status",
-           "Pledge code", "Received amount", "Received on", "Method", "Receipt no.", "Receipt sent"],
-    row: (d) => [d.amount, d.allocation, d.notes, "Pledged", d.code],
+           "Pledge code", "Received amount", "Received on", "Method", "Receipt no.", "Receipt sent", "OK to thank by name"],
+    row: (d) => [d.amount, d.allocation, d.notes, "Pledged", d.code, "", "", "", "", "", d.thankPublicly],
   },
   volunteer: {
     name: "Volunteers",
     cols: ["Submitted", "First name", "Last name", "Email", "Phone", "Organization", "Contact pref",
            "Roles", "Shifts", "Can drive", "Group size", "Service hours", "Notes", "Status"],
     row: (d) => [d.roles, d.shifts, d.canDrive, d.groupSize, d.serviceHours, d.notes, "Signed up"],
+  },
+  // Private: never shown on the site or counted in progress.
+  help: {
+    name: "Help Requests",
+    cols: ["Submitted", "First name", "Last name", "Email", "Phone", "Organization", "Contact pref",
+           "For", "Area", "Adults", "Kids", "Kids' ages", "Needs", "Notes", "Status", "Volunteer notes"],
+    row: (d) => [d.forWho, d.area, d.adults, d.kids, d.kidsAges, d.needs, d.notes, "New"],
   },
 };
 
@@ -59,7 +71,11 @@ function doPost(e) {
     const d = JSON.parse(e.postData.contents);
     const tab = TABS[d.type];
     if (!tab) return json({ ok: false, error: "Unknown type" });
-    if (!d.email || !d.firstName) return json({ ok: false, error: "Missing name or email" });
+    if (d.type === "help") {
+      if (!d.firstName || (!d.email && !d.phone) || !d.area) return json({ ok: false, error: "Missing name, contact or area" });
+    } else if (!d.email || !d.firstName) {
+      return json({ ok: false, error: "Missing name or email" });
+    }
 
     const sheet = getTab(tab);
     if (d.type === "money") d.code = newPledgeCode(sheet);
@@ -68,7 +84,9 @@ function doPost(e) {
     const base = [new Date(), d.firstName, d.lastName, d.email, phone, d.organization, d.contactPref];
     sheet.appendRow(base.concat(tab.row(d)).map(clean));
 
-    if (NOTIFY_EMAIL) {
+    if (d.type === "help") {
+      try { alertHelpRequest(d); } catch (err) { console.error("Help alert failed", err); }
+    } else if (NOTIFY_EMAIL) {
       MailApp.sendEmail(NOTIFY_EMAIL, `New ${tab.name.replace(/s$/, "")}: ${d.firstName} ${d.lastName}`,
         JSON.stringify(d, null, 2));
     }
@@ -224,6 +242,13 @@ function sendReceipt(d) {
       ${payOptionsHtml(d.amount, d.code, d.firstName + " " + d.lastName, paymentLink)}
       <p style="color:#56704e">${h(setting("taxNote", TAX_NOTE))}</p>
       <p>Once your payment arrives, we'll email you a receipt.</p>`;
+  } else if (d.type === "help") {
+    subject = "We received your request";
+    body = `<p>Hi ${first},</p>
+      <p>Thank you for reaching out to the ProjectNEMO Holiday Gift Drive. A volunteer will follow up if we can help during our drive-bys.</p>
+      <p style="background:#fbeae8;padding:10px 12px;border-radius:8px"><b>In an emergency, call 911.</b> For shelter, food or other services, call or text <b>211</b>.
+      Mental health crisis: call or text <b>988</b>. We're a volunteer gift drive: we can't provide medical care, emergency help, shelter or money,
+      and we can't promise to reach every request.</p>`;
   } else if (d.type === "volunteer") {
     subject = "You're signed up to volunteer";
     body = `<p>Hi ${first},</p>
@@ -238,6 +263,21 @@ function sendReceipt(d) {
     <p style="color:#56704e">ProjectNEMO · Educate · Conserve · Protect<br>${link(SITE_URL, SITE_URL.replace("https://", ""))}</p></div>`;
   MailApp.sendEmail({ to: d.email, subject: subject, htmlBody: html, name: FROM_NAME, replyTo: contactEmail });
   return true;
+}
+
+// ---------- help requests ----------
+// Emails the request to you (plain text; only goes to your own inbox).
+function alertHelpRequest(d) {
+  const to = HELP_ALERT_EMAIL || NOTIFY_EMAIL || Session.getEffectiveUser().getEmail();
+  if (!to) return;
+  const lines = [
+    `For: ${d.forWho || ""}`, `Area: ${d.area || ""}`,
+    `Adults: ${d.adults || "-"}   Kids: ${d.kids || "-"}   Kids' ages: ${d.kidsAges || "-"}`,
+    `Needs: ${d.needs || "-"}`, `Notes: ${d.notes || "-"}`, "",
+    `Contact: ${d.firstName} ${d.lastName || ""}  ${d.phone || ""}  ${d.email || ""}`, "",
+    "Saved on the Help Requests tab of your Gift Drive sheet.",
+  ];
+  MailApp.sendEmail(to, `Gift Drive help request: ${String(d.area || "").slice(0, 60)}`, lines.join("\n"));
 }
 
 // ---------- how to pay ----------
