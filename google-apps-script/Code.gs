@@ -17,6 +17,8 @@ const FROM_NAME = "ProjectNEMO Gift Drive";
 const CONTACT_EMAIL = "inquiry@projectnemo.org"; // replies go here
 const SITE_URL = "https://giftdrive.projectnemo.org";
 const PAYMENT_LINK = ""; // fallback only: set paymentLink on the "Site: Settings" tab instead
+const TAX_NOTE = "ProjectNEMO is not a registered 501(c)(3) nonprofit, so donations are not tax-deductible."; // fallback for taxNote
+const RECEIPT_PREFIX = "GD26-"; // receipt numbers: GD26-0001, GD26-0002...
 
 // Online stores for "where to buy" links. Keep in sync with `shops` in config.js.
 const SHOPS = {
@@ -31,14 +33,16 @@ const TABS = {
   items: {
     name: "Item Donations",
     cols: ["Submitted", "First name", "Last name", "Email", "Phone", "Organization", "Contact pref",
-           "Items", "Item count", "Est. cost", "Drop-off", "Wrapping", "Notes", "Items JSON", "Status"],
+           "Items", "Item count", "Est. cost", "Drop-off", "Wrapping", "Notes", "Items JSON", "Status",
+           "Dropped off on", "Thank-you sent"],
     row: (d) => [d.itemsSummary, d.itemCount, d.estimatedCost, d.dropoff, d.wrap, d.notes, JSON.stringify(d.items || []), "Pledged"],
   },
   money: {
     name: "Money Pledges",
     cols: ["Submitted", "First name", "Last name", "Email", "Phone", "Organization", "Contact pref",
-           "Amount", "Allocation", "Notes", "Status"],
-    row: (d) => [d.amount, d.allocation, d.notes, "Pledged"],
+           "Amount", "Allocation", "Notes", "Status",
+           "Pledge code", "Received amount", "Received on", "Method", "Receipt no.", "Receipt sent"],
+    row: (d) => [d.amount, d.allocation, d.notes, "Pledged", d.code],
   },
   volunteer: {
     name: "Volunteers",
@@ -58,6 +62,7 @@ function doPost(e) {
     if (!d.email || !d.firstName) return json({ ok: false, error: "Missing name or email" });
 
     const sheet = getTab(tab);
+    if (d.type === "money") d.code = newPledgeCode(sheet);
     // Phone is saved as text (leading ' ) so the sheet keeps it exactly as typed.
     const phone = d.phone ? "'" + String(d.phone) : "";
     const base = [new Date(), d.firstName, d.lastName, d.email, phone, d.organization, d.contactPref];
@@ -71,7 +76,7 @@ function doPost(e) {
     if (SEND_RECEIPTS) {
       try { receipt = sendReceipt(d); } catch (err) { console.error("Receipt failed", err); }
     }
-    return json({ ok: true, receipt: receipt });
+    return json({ ok: true, receipt: receipt, code: d.code || "" });
   } catch (err) {
     return json({ ok: false, error: String(err) });
   } finally {
@@ -128,7 +133,7 @@ function setting(key, fallback) {
 }
 
 function progress() {
-  const out = { ok: true, items: {}, money: 0, volunteers: 0 };
+  const out = { ok: true, items: {}, money: 0, received: 0, spent: 0, volunteers: 0 };
 
   const itemSheet = SpreadsheetApp.getActive().getSheetByName(TABS.items.name);
   if (itemSheet && itemSheet.getLastRow() > 1) {
@@ -142,15 +147,20 @@ function progress() {
     });
   }
 
-  const moneySheet = SpreadsheetApp.getActive().getSheetByName(TABS.money.name);
-  if (moneySheet && moneySheet.getLastRow() > 1) {
-    const amtCol = TABS.money.cols.indexOf("Amount");
-    const statusCol = TABS.money.cols.indexOf("Status");
-    moneySheet.getRange(2, 1, moneySheet.getLastRow() - 1, TABS.money.cols.length).getValues().forEach((r) => {
-      if (String(r[statusCol]).toLowerCase() === "cancelled") return;
-      out.money += Number(r[amtCol]) || 0;
-    });
-  }
+  const money = readTab(TABS.money.name);
+  money.rows.forEach((r) => {
+    const status = String(money.get(r, "Status")).toLowerCase();
+    if (status === "cancelled") return;
+    out.money += Number(money.get(r, "Amount")) || 0;
+    const got = Number(money.get(r, "Received amount")) || 0;
+    out.received += got || (status === "received" ? Number(money.get(r, "Amount")) || 0 : 0);
+  });
+
+  const spending = readTab("Spending");
+  spending.rows.forEach((r) => (out.spent += Number(spending.get(r, "Amount")) || 0));
+  out.money = Math.round(out.money * 100) / 100;
+  out.received = Math.round(out.received * 100) / 100;
+  out.spent = Math.round(out.spent * 100) / 100;
 
   const volSheet = SpreadsheetApp.getActive().getSheetByName(TABS.volunteer.name);
   if (volSheet && volSheet.getLastRow() > 1) {
@@ -201,7 +211,8 @@ function sendReceipt(d) {
       <table style="border-collapse:collapse;width:100%;max-width:640px">${rows}</table>
       <p><b>${pickup ? "Pickup" : "Drop-off"}:</b> ${h(d.dropoff)}<br><b>Wrapping:</b> ${h(d.wrap)}</p>
       <p>${pickup ? "We'll be in touch to arrange the pickup." : "We'll email you the drop-off address before your time slot."}
-      Please buy new, unused items and keep receipts if you'd like a donation record.</p>`;
+      Please buy new, unused items. When we receive them, we'll email you a thank-you listing what you gave.</p>
+      <p style="color:#56704e">${h(setting("taxNote", TAX_NOTE))}</p>`;
   } else if (d.type === "money") {
     const things = (d.allocItems || []).slice(0, 80)
       .map((x) => `<li>${h(x.qty)} × ${h(x.label)} (${usd(x.qty * x.cost)})</li>`).join("");
@@ -210,7 +221,9 @@ function sendReceipt(d) {
       <p>Thank you for pledging <b>${usd(d.amount)}</b> to the ProjectNEMO Holiday Gift Drive!</p>
       <p><b>Where it goes:</b> ${h(d.allocation)}</p>
       ${things ? `<p>Your donation will buy:</p><ul>${things}</ul>` : ""}
-      ${/^https?:\/\//.test(paymentLink) ? `<p>${link(paymentLink, setting("paymentLabel", "Complete your donation here"))}</p>` : "<p>We'll follow up with how to send your donation.</p>"}`;
+      ${payOptionsHtml(d.amount, d.code, d.firstName + " " + d.lastName, paymentLink)}
+      <p style="color:#56704e">${h(setting("taxNote", TAX_NOTE))}</p>
+      <p>Once your payment arrives, we'll email you a receipt.</p>`;
   } else if (d.type === "volunteer") {
     subject = "You're signed up to volunteer";
     body = `<p>Hi ${first},</p>
@@ -225,6 +238,154 @@ function sendReceipt(d) {
     <p style="color:#56704e">ProjectNEMO · Educate · Conserve · Protect<br>${link(SITE_URL, SITE_URL.replace("https://", ""))}</p></div>`;
   MailApp.sendEmail({ to: d.email, subject: subject, htmlBody: html, name: FROM_NAME, replyTo: contactEmail });
   return true;
+}
+
+// ---------- how to pay ----------
+function payOptionsHtml(amount, code, name, paymentLink) {
+  const amt = Number(amount || 0).toFixed(2);
+  const note = encodeURIComponent(`Gift Drive ${code || ""}`.trim());
+  const venmo = setting("venmo", "").replace(/^@/, "");
+  const paypal = setting("paypalMe", "").replace(/^.*paypal\.me\//i, "");
+  const zelle = setting("zelle", "");
+  const opts = [];
+  if (/^[A-Za-z0-9_-]{2,40}$/.test(venmo)) opts.push(`<li><b>Venmo:</b> ${link(`https://venmo.com/${venmo}?txn=pay&amount=${amt}&note=${note}`, "@" + venmo)}</li>`);
+  if (/^[A-Za-z0-9]{2,40}$/.test(paypal)) opts.push(`<li><b>PayPal:</b> ${link(`https://paypal.me/${paypal}/${amt}`, "paypal.me/" + paypal)} (choose "Friends and Family" if you can)</li>`);
+  if (zelle && zelle.length < 80) opts.push(`<li><b>Zelle:</b> ${h(zelle)}</li>`);
+  if (/^https?:\/\//.test(paymentLink || "")) opts.push(`<li>${link(paymentLink, setting("paymentLabel", "Pay online"))}</li>`);
+  if (!opts.length) return "<p>We'll email you how to send your donation.</p>";
+  return `<p><b>How to send ${usd(amount)}:</b></p><ul>${opts.join("")}</ul>
+    ${code ? `<p>Your pledge code is <b>${h(code)}</b>. ${h(setting("payNote", "Please put it in the payment note so we can match it to you."))}</p>` : ""}`;
+}
+
+function newPledgeCode(sheet) {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const used = new Set(readTab(sheet.getName()).rows.map((r) => String(r[TABS.money.cols.indexOf("Pledge code")])));
+  let code;
+  do {
+    code = "GD-" + Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+  } while (used.has(code));
+  return code;
+}
+
+// Reads a tab by its header names: { rows, get(row, header), col(header) }
+function readTab(name) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(name);
+  if (!sh || sh.getLastRow() < 2) return { sheet: sh, head: [], rows: [], get: () => "", col: () => -1 };
+  const values = sh.getRange(1, 1, sh.getLastRow(), sh.getLastColumn()).getValues();
+  const head = values[0].map((x) => String(x).trim());
+  return {
+    sheet: sh, head: head, rows: values.slice(1),
+    col: (hd) => head.indexOf(hd),
+    get: (r, hd) => (head.indexOf(hd) >= 0 ? r[head.indexOf(hd)] : ""),
+  };
+}
+
+// ---------- sheet menu: receipts & thank-yous ----------
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu("Gift Drive")
+    .addItem("Send receipts for received money", "sendDonationReceipts")
+    .addItem("Send thank-yous for dropped-off items", "sendItemThankYous")
+    .addToUi();
+}
+
+const isEmail = (s) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(s || "").trim());
+function fmtDate(d) {
+  return Utilities.formatDate(d instanceof Date ? d : new Date(), Session.getScriptTimeZone(), "MMMM d, yyyy");
+}
+function emailWrap(body) {
+  return `<div style="font-family:Arial,sans-serif;color:#1a3c2a;line-height:1.5">${body}
+    <p>Questions? Just reply to this email.</p>
+    <p style="color:#56704e">ProjectNEMO · Educate · Conserve · Protect<br>${link(SITE_URL, SITE_URL.replace("https://", ""))}</p></div>`;
+}
+function replyTo() {
+  const e = setting("contactEmail", CONTACT_EMAIL);
+  return isEmail(e) ? e : CONTACT_EMAIL;
+}
+
+// Emails a receipt for every row marked Received (or with a Received amount)
+// that hasn't had one yet, then fills in Receipt no. and Receipt sent.
+function sendDonationReceipts() {
+  const ui = SpreadsheetApp.getUi();
+  const t = readTab(TABS.money.name);
+  const need = ["Email", "Amount", "Status", "Received amount", "Received on", "Method", "Receipt no.", "Receipt sent"];
+  const missing = need.filter((x) => t.col(x) < 0);
+  if (!t.rows.length) return ui.alert("No donations yet.");
+  if (missing.length) return ui.alert("These columns are missing from Money Pledges: " + missing.join(", "));
+
+  let next = 1 + Math.max(0, ...t.rows.map((r) => Number(String(t.get(r, "Receipt no.")).replace(RECEIPT_PREFIX, "")) || 0));
+  const todo = [];
+  t.rows.forEach((r, i) => {
+    const status = String(t.get(r, "Status")).toLowerCase();
+    const got = Number(t.get(r, "Received amount")) || 0;
+    if (status === "cancelled" || t.get(r, "Receipt sent")) return;
+    if (status !== "received" && !got) return;
+    todo.push({ r, row: i + 2, amount: got || Number(t.get(r, "Amount")) || 0 });
+  });
+  if (!todo.length) return ui.alert("Nothing to send. Mark a donation's Status as Received (or fill in Received amount) first.");
+  const noEmail = todo.filter((x) => !isEmail(t.get(x.r, "Email"))).length;
+  const ok = ui.alert(`Send ${todo.length - noEmail} receipt(s)?` + (noEmail ? ` (${noEmail} skipped: no valid email)` : ""), ui.ButtonSet.YES_NO);
+  if (ok !== ui.Button.YES) return;
+  if (MailApp.getRemainingDailyQuota() < todo.length) return ui.alert("Not enough email quota left today. Try again tomorrow.");
+
+  const tax = setting("taxNote", TAX_NOTE);
+  let sent = 0;
+  todo.forEach((x) => {
+    const email = String(t.get(x.r, "Email")).trim();
+    if (!isEmail(email) || !(x.amount > 0)) return;
+    const on = t.get(x.r, "Received on") instanceof Date ? t.get(x.r, "Received on") : new Date();
+    const no = RECEIPT_PREFIX + String(next++).padStart(4, "0");
+    const name = `${t.get(x.r, "First name")} ${t.get(x.r, "Last name")}`.trim();
+    const method = t.get(x.r, "Method") || "—";
+    const cell = (label, v) => `<tr><td style="padding:6px 12px 6px 0;color:#56704e">${label}</td><td style="padding:6px 0"><b>${h(v)}</b></td></tr>`;
+    const body = `<p>Hi ${h(t.get(x.r, "First name"))},</p>
+      <p>We received your donation to the ProjectNEMO Holiday Gift Drive. Thank you!</p>
+      <table style="border-collapse:collapse">${cell("Receipt no.", no)}${cell("Date received", fmtDate(on))}${cell("Amount", usd(x.amount))}
+        ${cell("Payment method", method)}${cell("Donor", name)}${cell("Designated for", t.get(x.r, "Allocation") || "Wherever needed most")}
+        ${cell("Pledge code", t.get(x.r, "Pledge code") || "—")}</table>
+      <p>No goods or services were given in exchange for this donation.</p>
+      <p style="color:#56704e">${h(tax)}</p>
+      <p>Please keep this email as your receipt. After the drive, we'll share what we bought and where it went.</p>`;
+    MailApp.sendEmail({ to: email, subject: `Receipt ${no}: your Gift Drive donation`, htmlBody: emailWrap(body), name: FROM_NAME, replyTo: replyTo() });
+    const sh = t.sheet;
+    sh.getRange(x.row, t.col("Status") + 1).setValue("Received");
+    sh.getRange(x.row, t.col("Received amount") + 1).setValue(x.amount);
+    sh.getRange(x.row, t.col("Received on") + 1).setValue(on);
+    sh.getRange(x.row, t.col("Receipt no.") + 1).setValue(no);
+    sh.getRange(x.row, t.col("Receipt sent") + 1).setValue(new Date());
+    sent++;
+  });
+  ui.alert(`Sent ${sent} receipt(s).`);
+}
+
+// Emails a thank-you for every item pledge marked "Dropped off" that hasn't had one yet.
+function sendItemThankYous() {
+  const ui = SpreadsheetApp.getUi();
+  const t = readTab(TABS.items.name);
+  const missing = ["Email", "Items", "Status", "Dropped off on", "Thank-you sent"].filter((x) => t.col(x) < 0);
+  if (!t.rows.length) return ui.alert("No item pledges yet.");
+  if (missing.length) return ui.alert("These columns are missing from Item Donations: " + missing.join(", "));
+  const todo = [];
+  t.rows.forEach((r, i) => {
+    if (String(t.get(r, "Status")).toLowerCase() !== "dropped off" || t.get(r, "Thank-you sent")) return;
+    if (isEmail(t.get(r, "Email"))) todo.push({ r, row: i + 2 });
+  });
+  if (!todo.length) return ui.alert('Nothing to send. Set an item pledge\'s Status to "Dropped off" first.');
+  if (ui.alert(`Send ${todo.length} thank-you email(s)?`, ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+  const tax = setting("taxNote", TAX_NOTE);
+  todo.forEach((x) => {
+    const on = t.get(x.r, "Dropped off on") instanceof Date ? t.get(x.r, "Dropped off on") : new Date();
+    const items = h(t.get(x.r, "Items")).replace(/\n/g, "<br>");
+    const body = `<p>Hi ${h(t.get(x.r, "First name"))},</p>
+      <p>We received your gifts for the ProjectNEMO Holiday Gift Drive on ${fmtDate(on)}. Thank you!</p>
+      <p><b>You gave:</b><br>${items}</p>
+      <p>No goods or services were given in exchange for this donation.</p>
+      <p style="color:#56704e">${h(tax)}</p>
+      <p>Please keep this email for your records. After the drive, we'll share where everything went.</p>`;
+    MailApp.sendEmail({ to: String(t.get(x.r, "Email")).trim(), subject: "Thank you: we received your gifts", htmlBody: emailWrap(body), name: FROM_NAME, replyTo: replyTo() });
+    t.sheet.getRange(x.row, t.col("Dropped off on") + 1).setValue(on);
+    t.sheet.getRange(x.row, t.col("Thank-you sent") + 1).setValue(new Date());
+  });
+  ui.alert(`Sent ${todo.length} thank-you email(s).`);
 }
 
 function getTab(tab) {

@@ -49,11 +49,20 @@
       const k = String(r[0] || "").trim();
       if (k) settings[k] = String(r[1] == null ? "" : r[1]).trim();
     });
-    ["driveName", "mission", "missionExtra", "paymentLabel", "serviceHoursNote"].forEach((k) => {
+    ["driveName", "mission", "missionExtra", "paymentLabel", "serviceHoursNote", "payNote", "taxNote"].forEach((k) => {
       if (settings[k]) out[k] = settings[k];
     });
     if (isEmail(settings.contactEmail || "")) out.contactEmail = settings.contactEmail;
     if ("paymentLink" in settings) out.paymentLink = isUrl(settings.paymentLink) ? settings.paymentLink : "";
+    if ("venmo" in settings) {
+      const v = settings.venmo.replace(/^@/, "");
+      out.venmo = /^[A-Za-z0-9_-]{2,40}$/.test(v) ? v : "";
+    }
+    if ("paypalMe" in settings) {
+      const pp = settings.paypalMe.replace(/^.*paypal\.me\//i, "").replace(/\/.*$/, "");
+      out.paypalMe = /^[A-Za-z0-9]{2,40}$/.test(pp) ? pp : "";
+    }
+    if ("zelle" in settings) out.zelle = settings.zelle.length < 80 ? settings.zelle : "";
     if (settings.wrapRoleDetail || settings.deliverRoleDetail) {
       out.volunteerRoles = S.volunteerRoles.map((r) => ({ ...r, detail: settings[r.id + "RoleDetail"] || r.detail }));
     }

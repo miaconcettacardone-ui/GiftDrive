@@ -41,6 +41,7 @@ window.giftDriveApp = function (initialProgress) {
   $$("[data-drive]").forEach((e) => (e.textContent = S.driveName));
   $("#mission").textContent = S.mission;
   $("#mission-extra").textContent = S.missionExtra;
+  $$("[data-tax-note]").forEach((e) => (e.textContent = S.taxNote || ""));
   $("#year").textContent = new Date().getFullYear();
   const cl = $("#contact-link");
   cl.textContent = S.contactEmail;
@@ -472,6 +473,7 @@ window.giftDriveApp = function (initialProgress) {
       });
       const out = await res.json().catch(() => ({}));
       if (!res.ok || out.ok === false) throw new Error(out.error || "Request failed");
+      data.code = out.code || "";
       showThanks(data, out.receipt);
       loadProgress();
     } catch (err) {
@@ -483,6 +485,22 @@ window.giftDriveApp = function (initialProgress) {
     }
   });
 
+  // Venmo / PayPal / Zelle buttons, pre-filled with the amount and pledge code
+  function payOptionsHtml(amount, code) {
+    const amt = Number(amount).toFixed(2);
+    const note = encodeURIComponent(`Gift Drive ${code || ""}`.trim());
+    const btns = [];
+    if (S.venmo) btns.push(`<a class="btn" target="_blank" rel="noopener" href="https://venmo.com/${encodeURIComponent(S.venmo)}?txn=pay&amount=${amt}&note=${note}">Pay ${money(amount)} with Venmo</a>`);
+    if (S.paypalMe) btns.push(`<a class="btn" target="_blank" rel="noopener" href="https://paypal.me/${encodeURIComponent(S.paypalMe)}/${amt}">Pay with PayPal</a>`);
+    if (S.paymentLink) btns.push(`<a class="btn" target="_blank" rel="noopener" href="${esc(S.paymentLink)}">${esc(S.paymentLabel)}</a>`);
+    const zelle = S.zelle ? `<p>Zelle: send ${money(amount)} to <strong>${esc(S.zelle)}</strong></p>` : "";
+    if (!btns.length && !zelle) return `<p class="muted">We'll email you how to send your donation.</p>`;
+    return `<div class="pay-box">
+      ${code ? `<p class="pledge-code">Your pledge code: <strong>${esc(code)}</strong></p><p class="muted">${esc(S.payNote || "")}</p>` : ""}
+      <div class="pay-btns">${btns.join("")}</div>${zelle}
+      <p class="hint">We'll email you a receipt once your payment arrives.</p></div>`;
+  }
+
   function showThanks(d, emailed) {
     const copy = emailed ? ` We've emailed a copy to ${d.email}.` : "";
     const msg =
@@ -493,12 +511,9 @@ window.giftDriveApp = function (initialProgress) {
         : `You're signed up to ${d.roles.toLowerCase()}! We'll email ${d.email} with the location and details for: ${d.shifts.replace(/\n/g, "; ")}.${d.serviceHours.startsWith("Yes") ? " We'll verify your service hours on the day." : ""}`;
     $("#thanks-msg").textContent = msg;
     $("#shop-list").innerHTML = d.type === "items" ? shopListHtml(d.shopping) : "";
-    const pay = $("#pay-link");
-    pay.hidden = !(d.type === "money" && S.paymentLink);
-    if (!pay.hidden) {
-      pay.href = S.paymentLink;
-      pay.textContent = S.paymentLabel;
-    }
+    const pay = $("#pay-options");
+    pay.innerHTML = d.type === "money" ? payOptionsHtml(d.amount, d.code) : "";
+    pay.hidden = !pay.innerHTML;
     form.hidden = true;
     $("#thanks").hidden = false;
     $("#thanks").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -552,6 +567,14 @@ window.giftDriveApp = function (initialProgress) {
     $("#progress-lead").textContent =
       (raised > 0 || p.volunteers ? "Updated live as people sign up. " : "No pledges yet — be the first! ") + daysLeft + (signupClose ? ` (closes ${fmtDate(signupClose.date)}).` : "");
 
+    const received = p.received || 0;
+    const spent = p.spent || 0;
+    $("#money-ledger").innerHTML = `
+      <div><span>Money pledged</span><b>${money0(moneyPledged)}</b></div>
+      <div><span>Received so far</span><b>${money0(received)}</b></div>
+      <div><span>Spent on gifts &amp; supplies</span><b>${money0(spent)}</b></div>
+      <div><span>On hand</span><b>${money0(Math.max(0, received - spent))}</b></div>
+      <p class="hint">Updated from our records as payments arrive and receipts come in. ${esc(S.taxNote || "")}</p>`;
     $("#progress-stats").innerHTML = `
       <div class="pstat"><b>${pkgsDone}<small> / ${totalPackages}</small></b><span>packages &amp; bundles fully covered</span></div>
       <div class="pstat"><b>${unitsPledged.toLocaleString()}<small> / ${totalUnits.toLocaleString()}</small></b><span>items pledged</span></div>

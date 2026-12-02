@@ -329,3 +329,18 @@ summary { cursor: pointer; color: var(--forest); font-weight: 600; margin-bottom
 
 /* while the sheet content loads */
 html.loading #stats:empty::after, html.loading #cat-panels:empty::after { content: "Loading…"; opacity: .6; font-style: italic; }
+
+/* money: pay options, ledger, notes */
+.pay-box { background: var(--sage-pale); border-radius: 14px; padding: 1rem 1.2rem; margin: 1rem 0; }
+.pay-box p { margin: .3rem 0; }
+.pledge-code strong { font-size: 1.15rem; letter-spacing: .05em; color: var(--forest); }
+.pay-btns { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; margin: .7rem 0; }
+.money-ledger { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; margin: 1.2rem 0; padding: 1rem 1.2rem; }
+.money-ledger div { display: grid; gap: .1rem; }
+.money-ledger span { font-size: .85rem; color: var(--text-muted); }
+.money-ledger b { font: 700 1.4rem var(--display); color: var(--forest); }
+.money-ledger .hint { grid-column: 1 / -1; margin: 0; }
+@media (max-width: 640px) { .money-ledger { grid-template-columns: 1fr 1fr; } }
+.tax-note { margin-top: -.3rem; }
+.privacy-note { text-align: center; margin-top: .6rem; }
+.footer-note p { margin: 0 0 1rem; font-size: .85rem; opacity: .7; }

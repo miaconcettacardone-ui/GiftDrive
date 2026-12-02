@@ -17,6 +17,13 @@ window.SITE = {
   paymentLink: "",
   paymentLabel: "Complete your donation",
 
+  // How people send money. Leave any blank to hide it. (Editable on the sheet's Settings tab.)
+  venmo: "",    // Venmo username, no @
+  paypalMe: "", // PayPal.me name
+  zelle: "",    // Zelle email or phone
+  payNote: "Please put your pledge code in the payment note so we can match it to you.",
+  taxNote: "ProjectNEMO is not a registered 501(c)(3) nonprofit, so donations are not tax-deductible. Every dollar goes to the Holiday Gift Drive, and we publish what we spend.",
+
   contactEmail: "inquiry@projectnemo.org",
 
   // Online stores used for "where to buy" links (search pages for each item).

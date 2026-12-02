@@ -62,6 +62,7 @@
           </div>
           <div class="progress-stats" id="progress-stats"></div>
         </div>
+        <div class="money-ledger card" id="money-ledger"></div>
         <div class="cat-progress" id="cat-progress"></div>
       </div>
     </section>
@@ -199,6 +200,7 @@
           <!-- MONEY -->
           <fieldset data-section="money" hidden>
             <legend>Your donation</legend>
+            <p class="hint tax-note" data-tax-note></p>
             <div class="amounts" id="amounts"></div>
             <label>Amount (USD) *<input name="amount" type="number" min="1" step="1" inputmode="numeric" required /></label>
             <div class="can-buy" id="can-buy" hidden></div>
@@ -248,6 +250,7 @@
 
           <p class="form-error" id="form-error" role="alert" hidden></p>
           <button type="submit" class="btn btn-block" id="submit-btn">Submit</button>
+          <p class="hint privacy-note">We only use your details to run this drive. We never share or sell them, and we never publish donors' names without asking.</p>
         </form>
 
         <div class="card thanks" id="thanks" hidden>
@@ -255,7 +258,7 @@
           <h3 class="h3">Thank you!</h3>
           <p id="thanks-msg"></p>
           <div id="shop-list"></div>
-          <p><a class="btn" id="pay-link" hidden target="_blank" rel="noopener"></a></p>
+          <div id="pay-options" hidden></div>
           <button class="btn btn-ghost" id="again">Submit another response</button>
         </div>
       </div>
@@ -279,6 +282,7 @@
       </div>
       <img src="images/nemo-logo-round-white-640.png" alt="Project NEMO" class="footer-logo" width="640" height="640" loading="lazy" />
     </div>
+    <div class="wrap footer-note"><p data-tax-note></p></div>
     <div class="wrap footer-bottom">
       <span>© <span id="year"></span> ProjectNEMO. All rights reserved.</span>
       <span>Educate · Conserve · Protect</span>
