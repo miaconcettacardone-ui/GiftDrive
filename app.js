@@ -46,10 +46,9 @@
     const left = Math.max(0, need - (claimed[id] || 0));
     return `<td class="num">${left === 0 ? "✓ covered" : left}</td>`;
   }
-  let progressLoaded = false;
 
   function renderNeeds() {
-    const showLeft = progressLoaded;
+    const showLeft = true;
     const tabs = $("#cat-tabs");
     const panels = $("#cat-panels");
     const current = $(".cat-tab[aria-selected=true]")?.dataset.id || S.categories[0].id;
@@ -99,25 +98,24 @@
   renderNeeds();
 
   // ---------- partners ----------
-  const sortedOrgs = [...S.orgs].sort((a, b) => (a.status === b.status ? 0 : a.status === "confirmed" ? -1 : 1));
-  $("#orgs").innerHTML = sortedOrgs
-    .map((o) => {
+  const orgCard = (o) => {
       const cats = S.categories.filter((c) => c.goesTo.includes(o.id)).map((c) => c.icon + " " + c.name);
       return `<div class="org">
         <h4>${esc(o.name)}</h4>
         <p>${esc(o.type)} · ${esc(o.city)}</p>
         ${cats.length ? `<p>Receives: ${esc(cats.join(", "))}</p>` : ""}
         <div class="row">
-          <span class="pill ${o.status === "confirmed" ? "ok" : ""}">${o.status === "confirmed" ? "Confirmed partner" : "Reaching out"}</span>
+          <span class="pill ${o.status === "confirmed" ? "ok" : ""}">${o.status === "confirmed" ? "Confirmed" : "Contacting"}</span>
           ${o.link ? `<a href="${esc(o.link)}" target="_blank" rel="noopener">Website ↗</a>` : ""}
         </div>
       </div>`;
-    })
-    .join("");
+  };
+  $("#orgs-confirmed").innerHTML = S.orgs.filter((o) => o.status === "confirmed").map(orgCard).join("");
+  $("#orgs-contacting").innerHTML = S.orgs.filter((o) => o.status !== "confirmed").map(orgCard).join("");
 
   // ---------- timeline ----------
   $("#timeline-list").innerHTML = S.timeline
-    .map((t) => `<li><time datetime="${t.date}">${fmtDate(t.date)}</time><h4>${esc(t.label)}</h4><p>${esc(t.detail)}</p></li>`)
+    .map((t) => `<li><time datetime="${t.date}">${esc(t.dateLabel || fmtDate(t.date))}</time><h4>${esc(t.label)}</h4><p>${esc(t.detail)}</p></li>`)
     .join("");
 
   // ---------- form ----------
@@ -190,8 +188,11 @@
   }
 
   const slotSel = form.dropoffSlot;
-  slotSel.innerHTML = `<option value="">Choose a time…</option>` + S.dropoffSlots.map((s) => `<option>${esc(s)}</option>`).join("") + `<option value="other">None of these work — suggest another</option>`;
-  slotSel.addEventListener("change", () => ($("[data-other-slot]").hidden = slotSel.value !== "other"));
+  slotSel.innerHTML = `<option value="">Choose a time…</option>` + S.dropoffSlots.map((s) => `<option>${esc(s)}</option>`).join("") + `<option value="other">None of these work — request another time</option><option value="pickup">I can't drop off — please arrange a pickup</option>`;
+  slotSel.addEventListener("change", () => {
+    $("[data-other-slot]").hidden = slotSel.value !== "other";
+    $("[data-pickup]").hidden = slotSel.value !== "pickup";
+  });
 
   // money
   const presets = [15, 30, 50, 100, 250];
@@ -267,12 +268,16 @@
     if (helpType === "items") {
       const p = pickedItems();
       if (!p.length) return showError("Add at least one item you'll buy.");
-      if (slotSel.value === "other" && !fd.get("dropoffOther").trim()) return showError("Please suggest a drop-off time that works for you.");
+      if (slotSel.value === "other" && !fd.get("dropoffOther").trim()) return showError("Please tell us what drop-off time works for you.");
+      if (slotSel.value === "pickup" && !fd.get("pickupDetails").trim()) return showError("Please add a pickup address and the best times.");
       data.items = p.map((x) => ({ id: x.id, qty: x.qty }));
       data.itemsSummary = p.map((x) => `${x.qty} × ${x.name} (${x.cat})`).join("\n");
       data.itemCount = p.reduce((s, x) => s + x.qty, 0);
       data.estimatedCost = +p.reduce((s, x) => s + x.qty * x.cost, 0).toFixed(2);
-      data.dropoff = slotSel.value === "other" ? "Other: " + fd.get("dropoffOther").trim() : slotSel.value;
+      data.dropoff =
+        slotSel.value === "other" ? "Requested time: " + fd.get("dropoffOther").trim()
+        : slotSel.value === "pickup" ? "PICKUP: " + fd.get("pickupDetails").trim()
+        : slotSel.value;
       data.wrap = fd.get("wrap");
     } else if (helpType === "money") {
       const amt = parseFloat(fd.get("amount"));
@@ -320,7 +325,7 @@
   function showThanks(d) {
     const msg =
       d.type === "items"
-        ? `We've got you down for ${d.itemCount} item${d.itemCount === 1 ? "" : "s"} (about ${money(d.estimatedCost)}), dropping off ${d.dropoff}. ${d.wrap === "I'll wrap them" ? "Thanks for wrapping them!" : "We'll wrap them for you."} We'll email ${d.email} with the drop-off address.`
+        ? `We've got you down for ${d.itemCount} item${d.itemCount === 1 ? "" : "s"} (about ${money(d.estimatedCost)}), ${d.dropoff.startsWith("PICKUP") ? "and we'll be in touch to arrange a pickup" : d.dropoff.startsWith("Requested") ? "and we'll confirm your requested drop-off time" : "dropping off " + d.dropoff}. ${d.wrap === "I'll wrap them" ? "Thanks for wrapping them!" : "We'll wrap them for you."} We'll email ${d.email} ${d.dropoff.startsWith("PICKUP") ? "to confirm the pickup" : "with the drop-off address"}.`
         : d.type === "money"
         ? `Thank you for pledging ${money(d.amount)} (${d.allocation}). We'll email ${d.email} with a receipt.`
         : `You're signed up! We'll email ${d.email} with details for: ${d.shifts.replace(/\n/g, "; ")}.`;
@@ -342,33 +347,77 @@
     updateItemTotal();
     syncAmount();
     $("[data-other-slot]").hidden = true;
+    $("[data-pickup]").hidden = true;
     $("#thanks").hidden = true;
     form.hidden = false;
   });
 
   // ---------- live progress (read from Google Sheet) ----------
+  const signupClose = S.timeline.find((t) => /sign-ups close/i.test(t.label));
+  function renderProgress(p) {
+    claimed = p.items || {};
+    const got = (id) => Math.min(claimed[id] || 0, allItems[id] ? allItems[id].need : 0);
+    const itemValue = Object.keys(allItems).reduce((s, id) => s + got(id) * allItems[id].cost, 0);
+    const unitsPledged = Object.keys(allItems).reduce((s, id) => s + got(id), 0);
+    const moneyPledged = p.money || 0;
+    const raised = itemValue + moneyPledged;
+    const pct = Math.min(100, (raised / grandTotal) * 100);
+    const pkgsDone = S.categories.reduce((s, c) => s + Math.min(...c.items.map((i) => got(i.id))), 0);
+
+    $("#progress-amount").textContent = `${money0(raised)} pledged`;
+    $("#progress-pct").textContent = `${Math.round(pct)}% of ${money0(grandTotal)}`;
+    $("#progress-fill").style.width = pct.toFixed(1) + "%";
+    $("#progress-label").textContent = `${money0(itemValue)} in items · ${money0(moneyPledged)} in money pledges`;
+
+    let daysLeft = "";
+    if (signupClose) {
+      const d = Math.ceil((new Date(signupClose.date + "T23:59:59") - new Date()) / 86400000);
+      daysLeft = d > 1 ? `${d} days left to sign up` : d === 1 ? "Last day to sign up" : "Sign-ups are closed";
+    }
+    $("#progress-lead").textContent =
+      (raised > 0 || p.volunteers ? "Updated live as people sign up. " : "No pledges yet — be the first! ") + daysLeft + (signupClose ? ` (closes ${fmtDate(signupClose.date)}).` : "");
+
+    $("#progress-stats").innerHTML = `
+      <div class="pstat"><b>${pkgsDone}<small> / ${totalPackages}</small></b><span>care packages fully covered</span></div>
+      <div class="pstat"><b>${unitsPledged.toLocaleString()}<small> / ${totalUnits.toLocaleString()}</small></b><span>items pledged</span></div>
+      <div class="pstat"><b>${money0(moneyPledged)}</b><span>money pledged</span></div>
+      <div class="pstat"><b>${p.volunteers || 0}</b><span>volunteers signed up</span></div>`;
+
+    const groups = S.categories.map((c) => {
+      const need = c.packages * c.items.length;
+      const have = c.items.reduce((s, i) => s + got(i.id), 0);
+      const done = Math.min(...c.items.map((i) => got(i.id)));
+      return { label: `${c.icon} ${c.name}`, have, need, sub: `${done} of ${c.packages} packages complete` };
+    });
+    const bNeed = S.bulk.reduce((s, b) => s + b.qty, 0);
+    const bHave = S.bulk.reduce((s, b) => s + got(b.id), 0);
+    groups.push({ label: "📦 Bulk supplies", have: bHave, need: bNeed, sub: `${S.bulk.filter((b) => got(b.id) >= b.qty).length} of ${S.bulk.length} supplies covered` });
+    $("#cat-progress").innerHTML = groups
+      .map((g) => {
+        const gp = g.need ? Math.round((g.have / g.need) * 100) : 0;
+        return `<div class="cp"><div class="cp-head"><strong>${esc(g.label)}</strong><span>${gp}%</span></div>
+          <div class="bar"><span style="width:${gp}%"></span></div>
+          <small>${g.have} of ${g.need} items · ${esc(g.sub)}</small></div>`;
+      })
+      .join("");
+
+    renderNeeds();
+    Object.entries(allItems).forEach(([id, it]) => {
+      const el = document.querySelector(`[data-need="${id}"]`);
+      if (el) {
+        const left = Math.max(0, it.need - (claimed[id] || 0));
+        el.textContent = left ? `Still need ${left}` : "Covered — extras welcome";
+      }
+    });
+  }
+  renderProgress({});
+
   async function loadProgress() {
     if (!S.formEndpoint) return;
     try {
       const res = await fetch(S.formEndpoint + (S.formEndpoint.includes("?") ? "&" : "?") + "progress=1");
       const p = await res.json();
-      if (!p || !p.ok) return;
-      claimed = p.items || {};
-      progressLoaded = true;
-      const itemValue = Object.entries(claimed).reduce((s, [id, q]) => s + (allItems[id] ? Math.min(q, allItems[id].need) * allItems[id].cost : 0), 0);
-      const raised = itemValue + (p.money || 0);
-      const pct = Math.min(100, (raised / grandTotal) * 100);
-      $("#progress-block").hidden = false;
-      $("#progress-fill").style.width = pct.toFixed(1) + "%";
-      $("#progress-label").textContent = `${money0(raised)} of ${money0(grandTotal)} pledged · ${p.volunteers || 0} volunteers signed up`;
-      renderNeeds();
-      Object.entries(allItems).forEach(([id, it]) => {
-        const el = document.querySelector(`[data-need="${id}"]`);
-        if (el) {
-          const left = Math.max(0, it.need - (claimed[id] || 0));
-          el.textContent = left ? `Still need ${left}` : "Covered — extras welcome";
-        }
-      });
+      if (p && p.ok) renderProgress(p);
     } catch (e) {
       console.warn("Could not load progress", e);
     }

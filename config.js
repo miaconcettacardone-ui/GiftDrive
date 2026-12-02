@@ -21,7 +21,7 @@ window.SITE = {
 
   mission:
     "We buy and collect gifts — blankets, toys, clothes, socks, hygiene products, books and stationery — " +
-    "wrap them in a friendly gift-wrapping competition, and deliver them to people and animals in need " +
+    "wrap them at a friendly gift-wrapping contest, and deliver them to people and animals in need " +
     "across Pinellas County: homeless shelters, foster youth, families escaping domestic violence, " +
     "hospitals, seniors, and animal shelters & rescues.",
 
@@ -29,28 +29,28 @@ window.SITE = {
     "Every gift is packed as a care package of about $15, built for one person or animal. " +
     "Some supplies are bought in bulk to stretch every dollar further.",
 
-  // Key dates (PLACEHOLDERS)
+  // Key dates (dateLabel overrides how the date is shown)
   timeline: [
-    { date: "2026-12-14", label: "Sign-ups close", detail: "Last day to pledge items or sign up to volunteer." },
-    { date: "2026-12-18", label: "Item drop-off deadline", detail: "All purchased items dropped off (wrapped or unwrapped)." },
-    { date: "2026-12-20", label: "Gift-wrapping competition", detail: "Volunteers wrap every package — best wrap wins bragging rights." },
-    { date: "2026-12-21", label: "Delivery days", detail: "Dec 21–23: packages delivered to partner organizations." },
+    { date: "2026-12-06", label: "Sign-ups close", detail: "Last day to pledge items, pledge money or sign up to volunteer." },
+    { date: "2026-12-13", label: "Item drop-off deadline", detail: "All purchased items dropped off (wrapped or unwrapped)." },
+    { date: "2026-12-14", label: "Gift-wrapping contest", detail: "Volunteers wrap every package — best wrap wins bragging rights." },
+    { date: "2026-12-18", dateLabel: "Fri–Sun, December 18–20", label: "Delivery days", detail: "Packages delivered to our partner organisations." },
   ],
 
-  // Drop-off windows item donors can choose from (PLACEHOLDERS)
+  // Drop-off windows item donors can choose from (times are PLACEHOLDERS)
   dropoffSlots: [
-    "Sat Dec 13 · 10am–1pm",
-    "Sun Dec 14 · 1pm–4pm",
-    "Tue Dec 16 · 5pm–7pm",
-    "Thu Dec 18 · 5pm–7pm",
+    "Tue Dec 8 · 5pm–7pm",
+    "Thu Dec 10 · 5pm–7pm",
+    "Sat Dec 12 · 10am–1pm",
+    "Sun Dec 13 · 1pm–4pm",
   ],
 
-  // Volunteer shifts (PLACEHOLDERS)
+  // Volunteer shifts (times are PLACEHOLDERS)
   volunteerShifts: [
-    { id: "wrap", label: "Gift-wrapping competition", when: "Sat Dec 20 · 1pm–4pm" },
-    { id: "deliver-21", label: "Delivery run", when: "Sun Dec 21 · 10am–2pm" },
-    { id: "deliver-22", label: "Delivery run", when: "Mon Dec 22 · 3pm–6pm" },
-    { id: "deliver-23", label: "Delivery run", when: "Tue Dec 23 · 10am–2pm" },
+    { id: "wrap", label: "Gift-wrapping contest", when: "Mon Dec 14 · 5pm–8pm" },
+    { id: "deliver-18", label: "Delivery run", when: "Fri Dec 18 · 3pm–6pm" },
+    { id: "deliver-19", label: "Delivery run", when: "Sat Dec 19 · 10am–2pm" },
+    { id: "deliver-20", label: "Delivery run", when: "Sun Dec 20 · 10am–2pm" },
   ],
 
   /* -------------------------------------------------------------------

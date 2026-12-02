@@ -21,6 +21,7 @@
         <img src="images/nemo-logo-round-white-640.png" alt="Project NEMO" class="brand-round" width="640" height="640" />
       </a>
       <nav>
+        <a href="#progress">Progress</a>
         <a href="#needs">What We Need</a>
         <a href="#partners">Who It Helps</a>
         <a href="#timeline">Timeline</a>
@@ -48,12 +49,21 @@
     </section>
 
     <!-- PROGRESS -->
-    <section class="wrap progress-block" id="progress-block" hidden>
-      <div class="progress-head">
-        <h2 class="h3">Progress so far</h2>
-        <span class="muted" id="progress-label"></span>
+    <section id="progress" class="section progress-section">
+      <div class="wrap">
+        <p class="section-label">Live Progress</p>
+        <h2>Where We Are</h2>
+        <p class="section-lead" id="progress-lead"></p>
+        <div class="progress-top">
+          <div class="progress-main card">
+            <div class="progress-head"><b id="progress-amount">$0</b><span id="progress-pct">0%</span></div>
+            <div class="bar big"><span id="progress-fill"></span></div>
+            <p class="muted" id="progress-label"></p>
+          </div>
+          <div class="progress-stats" id="progress-stats"></div>
+        </div>
+        <div class="cat-progress" id="cat-progress"></div>
       </div>
-      <div class="bar"><span id="progress-fill"></span></div>
     </section>
 
     <!-- NEEDS -->
@@ -61,7 +71,7 @@
       <div class="wrap">
         <p class="section-label">The List</p>
         <h2>What We Need</h2>
-        <p class="section-lead">Each care package is built for one person or animal and costs about $15. Here's every item, how many we need, what it costs, and where it goes.</p>
+        <p class="section-lead">Each care package is built for one person or animal. People packages and animal-care packages are both estimated at about $15 each, based on bulk prices. Here's every item, how many we need, how many are still needed, and where it goes.</p>
         <div class="cat-tabs" id="cat-tabs" role="tablist"></div>
         <div id="cat-panels"></div>
 
@@ -70,17 +80,22 @@
         <div class="table-wrap"><table class="items" id="bulk-table"></table></div>
 
         <div class="grand" id="grand"></div>
-        <p class="fineprint">Prices are estimated bulk costs and may change. Quantities are our current goal.</p>
+        <p class="fineprint">Prices are estimated bulk costs and may change. Quantities are our current goal and update as pledges come in.</p>
       </div>
     </section>
 
     <!-- PARTNERS -->
     <section id="partners" class="section alt">
       <div class="wrap">
-        <p class="section-label">Every Gift Has a Home</p>
+        <p class="section-label">Our Partners</p>
         <h2>Who It Helps</h2>
-        <p class="section-lead">One hundred percent of what you give goes to these organisations. Local organizations across Pinellas County and Tampa Bay. Confirmed partners have told us they'd love the donations; we're still reaching out to the others.</p>
-        <div class="orgs" id="orgs"></div>
+        <p class="section-lead">Every donated item — and every dollar pledged, which we spend only on supplies from this list — goes to local organisations across Pinellas County and Tampa Bay.</p>
+        <h3 class="h3">Confirmed Donation Partners</h3>
+        <p class="muted">These organisations have told us they'd welcome the donations.</p>
+        <div class="orgs" id="orgs-confirmed"></div>
+        <h3 class="h3 mt">Organisations We're Contacting</h3>
+        <p class="muted">We're still confirming with these. If one can't accept donations, its packages go to a confirmed partner serving the same group.</p>
+        <div class="orgs" id="orgs-contacting"></div>
       </div>
     </section>
 
@@ -90,6 +105,22 @@
         <p class="section-label">Key Dates</p>
         <h2>Timeline</h2>
         <ol class="timeline" id="timeline-list"></ol>
+      </div>
+    </section>
+
+    <!-- GUIDELINES -->
+    <section id="guidelines" class="section">
+      <div class="wrap narrow">
+        <p class="section-label">Before You Shop</p>
+        <h2>Donation Guidelines</h2>
+        <ul class="guide-list">
+          <li><strong>New and unused only.</strong> Keep items in their original packaging where possible.</li>
+          <li><strong>Stick to the list.</strong> Shelters and rescues asked for these specific items. If you'd like to swap something, email us first.</li>
+          <li><strong>Wrapping is optional.</strong> Unwrapped is fine; we'll wrap at the contest. If you wrap, label the outside with the package type (e.g. "Children – Blanket").</li>
+          <li><strong>Hospitals and some shelters inspect donations.</strong> We confirm each partner's policy (for example on plush toys and blankets) before delivery.</li>
+          <li><strong>Drop off or pickup.</strong> Choose a scheduled drop-off window, or request another time or a pickup. We'll email you the address and confirm.</li>
+          <li><strong>Money pledges</strong> are spent only on supplies from this list, for the packages or organisations you choose.</li>
+        </ul>
       </div>
     </section>
 
@@ -139,19 +170,23 @@
             <div id="item-picker"></div>
             <div class="pledge-total">Your estimated total: <strong id="item-total">$0.00</strong> · <span id="item-count">0</span> items</div>
 
-            <label>Preferred drop-off time *
+            <label>Drop-off window *
+              <span class="hint">Pick a scheduled window. If none work, request another time or a pickup and we'll confirm by email.</span>
               <select name="dropoffSlot" required></select>
             </label>
-            <label data-other-slot hidden>Suggest a time that works for you
-              <input name="dropoffOther" placeholder="e.g. Wed Dec 17 after 6pm" />
+            <label data-other-slot hidden>What time works for you? *
+              <input name="dropoffOther" placeholder="e.g. Wed Dec 9 after 6pm" />
+            </label>
+            <label data-pickup hidden>Pickup address and best times *
+              <input name="pickupDetails" placeholder="Street, city · e.g. weekday evenings" autocomplete="street-address" />
             </label>
 
             <div class="radio-row">
-              <span>Will you wrap the gifts? *</span>
+              <span>Would you like to wrap them? *</span>
               <label><input type="radio" name="wrap" value="I'll wrap them" required /> Yes, I'll wrap them</label>
               <label><input type="radio" name="wrap" value="Please wrap them for me" /> No, please wrap them for me</label>
             </div>
-            <label class="check"><input type="checkbox" name="itemPromise" required /> I promise to buy these items and drop them off at the time above. *</label>
+            <label class="check"><input type="checkbox" name="itemPromise" required /> I promise to buy these items and drop them off (or have them ready for pickup) as arranged above. *</label>
           </fieldset>
 
           <!-- MONEY -->
@@ -173,7 +208,7 @@
           <!-- VOLUNTEER -->
           <fieldset data-section="volunteer" hidden>
             <legend>Volunteer sign-up</legend>
-            <p class="muted">Volunteers wrap the gifts at our competition and deliver them to partner organizations.</p>
+            <p class="muted">Volunteers wrap every package at our gift-wrapping contest on Monday, December 14, then deliver them to partner organisations Friday–Sunday, December 18–20. Shifts are 3–4 hours. We'll email the location and details after you sign up. Delivery volunteers get a route and the packages for each stop; drivers need a valid licence and room for boxes.</p>
             <p class="field-label">Which shifts can you do? *</p>
             <div class="alloc" id="shifts"></div>
             <div class="grid2">

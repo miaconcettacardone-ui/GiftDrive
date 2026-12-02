@@ -114,8 +114,29 @@ nav a:not(.nav-cta):hover::after { width: 100%; }
 .stat.wide b, .stat.wide span { color: var(--forest-deep); }
 
 /* ---------- progress ---------- */
-.progress-block { padding-top: 2rem; }
-.progress-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.progress-section { padding-bottom: 2rem; }
+.progress-top { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1rem; align-items: stretch; }
+@media (max-width: 860px) { .progress-top { grid-template-columns: 1fr; } }
+.progress-main { display: flex; flex-direction: column; justify-content: center; }
+.progress-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: .6rem; }
+.progress-head b { font: 900 2rem var(--display); color: var(--forest-deep); }
+.progress-head span { font-weight: 700; color: var(--amber-text); }
+.progress-main .muted { margin: .6rem 0 0; font-size: .92rem; }
+.bar.big { height: 14px; border-radius: 7px; }
+.progress-stats { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.pstat { background: var(--card); border: 1px solid var(--sand); border-radius: 16px; padding: 1rem 1.1rem; }
+.pstat b { display: block; font: 900 1.6rem var(--display); color: var(--forest-deep); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.pstat b small { font: 600 .95rem var(--body); color: var(--text-muted); }
+.pstat span { font-size: .85rem; color: var(--text-muted); }
+.cat-progress { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .8rem; margin-top: 1rem; }
+.cp { background: var(--card); border: 1px solid var(--sand); border-radius: 14px; padding: .9rem 1rem; }
+.cp-head { display: flex; justify-content: space-between; margin-bottom: .45rem; font-size: .95rem; }
+.cp-head span { font-weight: 700; color: var(--sage-text); }
+.cp small { display: block; margin-top: .45rem; color: var(--text-muted); font-size: .8rem; }
+.guide-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .7rem; }
+.guide-list li { background: var(--card); border: 1px solid var(--sand); border-left: 4px solid var(--sage); border-radius: 12px; padding: .8rem 1.1rem; line-height: 1.55; }
+.guide-list strong { color: var(--forest-deep); }
+.hint { display: block; font-weight: 400; font-size: .88rem; color: var(--text-muted); }
 .bar { height: 8px; background: var(--sand); border-radius: 4px; overflow: hidden; }
 .bar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--sage), var(--forest)); transition: width .6s ease; }
 
