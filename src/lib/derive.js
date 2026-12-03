@@ -32,7 +32,10 @@ export function derive(S, progress) {
     { key: "animals", label: "Animal bundles & supplies", value: animalTotal + sumKind("animals") },
     { key: "event", label: "Wrapping event", value: sumKind("event") },
   ];
-  const grandTotal = sum(parts, (p) => p.value);
+  // What everything on the list costs, and the goal: that rounded up to the next $1,000
+  // (a little room for price changes and tax).
+  const listTotal = sum(parts, (p) => p.value);
+  const grandTotal = Math.ceil(listTotal / 1000) * 1000;
 
   // pledges
   const p = progress || {};
@@ -47,7 +50,7 @@ export function derive(S, progress) {
   const pkgsDone = (c) => Math.min(...c.items.map((i) => got(i.id)));
 
   return {
-    S, orgById, orgNames, isPartner, categories, supplies, people, animals, allItems, parts, grandTotal,
+    S, orgById, orgNames, isPartner, categories, supplies, people, animals, allItems, parts, listTotal, grandTotal,
     totalPackages: sum(categories, (c) => c.packages), totalUnits,
     claimed, got, stillNeed, itemValue, unitsPledged, moneyPledged, raised,
     left: Math.max(0, grandTotal - raised),

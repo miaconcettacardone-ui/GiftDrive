@@ -8,11 +8,11 @@ import { money, money0, num } from "../lib/format.js";
 const L = ({ long, short }) => <><span className="long">{long}</span><span className="short">{short}</span></>;
 
 const AMOUNTS = [10, 25, 50, 100, 250, 500];
-const DEFAULT_MIX = { 10: 120, 25: 100, 50: 60, 100: 37, 250: 6, 500: 2 };
+const DEFAULT_MIX = { 10: 120, 25: 100, 50: 60, 100: 38, 250: 6, 500: 2 };
 
 export default function TheMath() {
   const d = useSite();
-  const { S, parts, grandTotal, raised, left, categories, supplies, pkgsDone } = d;
+  const { S, parts, listTotal, grandTotal, raised, left, categories, supplies, pkgsDone } = d;
   const [mix, setMix] = useState(DEFAULT_MIX);
   const mixPeople = AMOUNTS.reduce((s, a) => s + (mix[a] || 0), 0);
   const mixTotal = AMOUNTS.reduce((s, a) => s + (mix[a] || 0) * a, 0);
@@ -39,8 +39,10 @@ export default function TheMath() {
               <span className="eq-part"><b>{money0(p.value)}</b><small>{p.label}</small></span>
             </span>
           ))}
-          <span className="eq-wrap"><span className="eq-op">=</span><span className="eq-part eq-total"><b>{money0(grandTotal)}</b><small>Total goal</small></span></span>
+          <span className="eq-wrap"><span className="eq-op">=</span><span className="eq-part"><b>{money0(listTotal)}</b><small>Everything on the list</small></span></span>
+          <span className="eq-wrap"><span className="eq-op">&#8594;</span><span className="eq-part eq-total"><b>{money0(grandTotal)}</b><small>Our goal, rounded up</small></span></span>
         </p>
+        <p className="goal-note"><strong>{money0(grandTotal)} would complete the wishlists of every organisation we're supporting:</strong> all {num(d.people.reduce((s, c) => s + c.packages, 0))} care packages, every partner wishlist, the animal shelter, wildlife, bird and farm supplies, and the wrapping event. We rounded the {money0(listTotal)} list up to {money0(grandTotal)} to leave a little room for price changes and tax.</p>
       </Section>
 
       <Section className="alt" label="What it would take" title="How Many People at Each Amount"

@@ -51,7 +51,9 @@ export function fromSheet(c, S) {
     if (settings[k]) out[k] = settings[k];
   });
   if (isEmail(settings.contactEmail || "")) out.contactEmail = settings.contactEmail;
-  if ("paymentLink" in settings) out.paymentLink = isUrl(settings.paymentLink) ? settings.paymentLink : "";
+  // Only well-known payment sites are allowed, so a wrong or unsafe link can't appear on the site.
+  const trustedPay = /^https:\/\/([a-z0-9-]+\.)*(zeffy\.com|paypal\.com|paypal\.me|venmo\.com|givebutter\.com|gofundme\.com|donorbox\.org|givelively\.org|square\.link|squareup\.com|stripe\.com)(\/|$)/i;
+  if ("paymentLink" in settings) out.paymentLink = trustedPay.test(settings.paymentLink) ? settings.paymentLink : "";
   if ("venmo" in settings) {
     const v = settings.venmo.replace(/^@/, "");
     out.venmo = /^[A-Za-z0-9_-]{2,40}$/.test(v) ? v : "";

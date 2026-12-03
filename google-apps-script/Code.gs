@@ -338,7 +338,7 @@ function payOptionsHtml(amount, code, name, paymentLink) {
   if (/^[A-Za-z0-9]{2,40}$/.test(paypal)) opts.push(`<li><b>PayPal:</b> ${link(`https://paypal.me/${paypal}/${amt}`, "paypal.me/" + paypal)} (choose "Friends and Family" if you can)</li>`);
   if (zelle && zelle.length < 80) opts.push(`<li><b>Zelle:</b> ${h(zelle)}</li>`);
   if (ZELLE_QR_URL) opts.push(`<li><b>Zelle:</b> open your bank's app, choose Zelle and scan this code (put your pledge code in the memo):<br><img src="${ZELLE_QR_URL}" alt="Zelle QR code" width="200" style="margin-top:8px"></li>`);
-  if (/^https?:\/\//.test(paymentLink || "")) opts.push(`<li>${link(paymentLink, setting("paymentLabel", "Pay online"))}</li>`);
+  if (isTrustedPayLink(paymentLink)) opts.push(`<li>${link(paymentLink, setting("paymentLabel", "Pay online"))}</li>`);
   if (!opts.length) return "<p>We'll email you how to send your donation.</p>";
   return `<p><b>How to send ${usd(amount)}:</b></p><ul>${opts.join("")}</ul>
     ${code ? `<p>Your pledge code is <b>${h(code)}</b>. ${h(setting("payNote", "Please put it in the payment note so we can match it to you."))}</p>` : ""}`;
@@ -393,13 +393,17 @@ function replyTo() {
 
 // Emails a receipt for every row marked Received (or with a Received amount)
 // that hasn't had one yet, then fills in Receipt no. and Receipt sent.
-function sendDonationReceipts() {
-  const ui = SpreadsheetApp.getUi();
+function sendDonationReceipts() { return sendReceiptsNow(true); }
+
+// interactive = run from the sheet menu (asks first); false = automatic (no pop-ups).
+function sendReceiptsNow(interactive) {
+  const ui = interactive ? SpreadsheetApp.getUi() : null;
+  const say = (m) => (ui ? ui.alert(m) : console.log(m));
   const t = readTab(TABS.money.name);
   const need = ["Email", "Amount", "Status", "Received amount", "Received on", "Method", "Receipt no.", "Receipt sent"];
   const missing = need.filter((x) => t.col(x) < 0);
-  if (!t.rows.length) return ui.alert("No donations yet.");
-  if (missing.length) return ui.alert("These columns are missing from Money Pledges: " + missing.join(", "));
+  if (!t.rows.length) return say("No donations yet.");
+  if (missing.length) return say("These columns are missing from Money Pledges: " + missing.join(", "));
 
   let next = 1 + Math.max(0, ...t.rows.map((r) => Number(String(t.get(r, "Receipt no.")).replace(RECEIPT_PREFIX, "")) || 0));
   const todo = [];
@@ -410,11 +414,13 @@ function sendDonationReceipts() {
     if (status !== "received" && !got) return;
     todo.push({ r, row: i + 2, amount: got || Number(t.get(r, "Amount")) || 0 });
   });
-  if (!todo.length) return ui.alert("Nothing to send. Mark a donation's Status as Received (or fill in Received amount) first.");
+  if (!todo.length) return ui ? say("Nothing to send. Mark a donation's Status as Received (or fill in Received amount) first.") : 0;
   const noEmail = todo.filter((x) => !isEmail(t.get(x.r, "Email"))).length;
-  const ok = ui.alert(`Send ${todo.length - noEmail} receipt(s)?` + (noEmail ? ` (${noEmail} skipped: no valid email)` : ""), ui.ButtonSet.YES_NO);
-  if (ok !== ui.Button.YES) return;
-  if (MailApp.getRemainingDailyQuota() < todo.length) return ui.alert("Not enough email quota left today. Try again tomorrow.");
+  if (ui) {
+    const ok = ui.alert(`Send ${todo.length - noEmail} receipt(s)?` + (noEmail ? ` (${noEmail} skipped: no valid email)` : ""), ui.ButtonSet.YES_NO);
+    if (ok !== ui.Button.YES) return;
+  }
+  if (MailApp.getRemainingDailyQuota() < todo.length) return say("Not enough email quota left today. Try again tomorrow.");
 
   const tax = setting("taxNote", TAX_NOTE);
   let sent = 0;
@@ -443,7 +449,8 @@ function sendDonationReceipts() {
     sh.getRange(x.row, t.col("Receipt sent") + 1).setValue(new Date());
     sent++;
   });
-  ui.alert(`Sent ${sent} receipt(s).`);
+  if (ui) ui.alert(`Sent ${sent} receipt(s).`);
+  return sent;
 }
 
 // Emails a thank-you for every item pledge marked "Dropped off" that hasn't had one yet.
@@ -486,6 +493,135 @@ function teamEmail() {
   try { return Session.getEffectiveUser().getEmail(); } catch (err) {
     throw new Error('No team email yet. In the sheet, run Gift Drive > "Send me a test email" once and approve the permission.');
   }
+}
+
+// ===== AUTOMATIC ZELLE MATCHING (Bank of America alerts in your Gmail) =====
+// Run setupZelleMatching once from the editor. Every 10 minutes it reads new
+// "you received money with Zelle" alerts, matches each payment to its form
+// (pledge code, then email in the memo, then name + amount), marks it Received
+// and emails the receipt. A payment with no form gets its own row. Every alert
+// it reads is listed on the "Zelle Log" tab.
+const ZELLE_ALERT_QUERY = 'from:bankofamerica.com zelle newer_than:30d';
+
+function setupZelleMatching() {
+  ScriptApp.getProjectTriggers()
+    .filter((t) => t.getHandlerFunction() === "checkZellePayments")
+    .forEach((t) => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger("checkZellePayments").timeBased().everyMinutes(10).create();
+  const n = checkZellePayments();
+  console.log("Zelle matching is on and checks every 10 minutes. Alerts read just now: " + n);
+}
+
+function stopZelleMatching() {
+  ScriptApp.getProjectTriggers()
+    .filter((t) => t.getHandlerFunction() === "checkZellePayments")
+    .forEach((t) => ScriptApp.deleteTrigger(t));
+  console.log("Zelle matching is off.");
+}
+
+function checkZellePayments() {
+  const props = PropertiesService.getScriptProperties();
+  const done = new Set(JSON.parse(props.getProperty("ZELLE_DONE") || "[]"));
+  const fresh = [];
+  GmailApp.search(ZELLE_ALERT_QUERY, 0, 50).forEach((th) =>
+    th.getMessages().forEach((m) => { if (!done.has(m.getId())) fresh.push(m); }));
+  if (!fresh.length) return 0;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const log = getTab({ name: "Zelle Log", cols: ["Checked", "Alert date", "Subject", "From (Zelle name)", "Amount", "Memo", "Result"] });
+    fresh.forEach((m) => {
+      const p = parseZelleAlert(m);
+      let result;
+      try {
+        result = p ? recordZellePayment(p) : "Skipped: not a payment you received";
+      } catch (err) {
+        result = "ERROR: " + String(err && err.message || err);
+      }
+      log.appendRow([new Date(), m.getDate(), m.getSubject(), p ? p.name : "", p ? p.amount : "", p ? p.memo : "", result].map(clean));
+      done.add(m.getId());
+    });
+    props.setProperty("ZELLE_DONE", JSON.stringify([...done].slice(-800)));
+    sendReceiptsNow(false);
+  } finally {
+    lock.releaseLock();
+  }
+  return fresh.length;
+}
+
+// Pulls the sender, amount and memo out of a "you received money" alert.
+function parseZelleAlert(m) {
+  const subject = m.getSubject() || "";
+  const text = (m.getPlainBody() || m.getBody().replace(/<[^>]+>/g, " ")).replace(/\u00a0/g, " ");
+  const all = subject + "\n" + text;
+  if (!/zelle/i.test(all)) return null;
+  if (!/(sent you|you received|you've received|you have received|received \$|deposited|money is waiting)/i.test(all)) return null;
+  if (/\byou sent\b|payment (to|was sent to)\b/i.test(subject)) return null;
+  const amt = all.match(/\$\s?([\d,]+\.\d{2})/);
+  if (!amt) return null;
+  const amount = Number(amt[1].replace(/,/g, ""));
+  const nameRx = [
+    /([A-Za-z][A-Za-z.'\- ]{1,60}?) sent you \$/,
+    /received \$\s?[\d,]+\.\d{2}(?: with Zelle)? from ([A-Za-z][A-Za-z.'\- ]{1,60})/i,
+    /\bfrom:?\s+([A-Z][A-Za-z.'\- ]{1,60}?)\s*(?:\n|$|\.|,| on | via | with )/,
+    /\bsender:?\s*([A-Za-z][A-Za-z.'\- ]{1,60})/i,
+  ];
+  let name = "";
+  for (const rx of nameRx) {
+    const x = all.match(rx);
+    if (x && !/bank of america|zelle/i.test(x[1])) { name = x[1].replace(/[\s.,]+$/, "").trim(); break; }
+  }
+  const memoM = text.match(/\b(?:memo|message|note)\s*[:\-]?\s*\n?\s*([^\n]{1,200})/i);
+  const memo = memoM ? memoM[1].trim() : "";
+  return { amount: amount, name: name, memo: memo, text: all, date: m.getDate() };
+}
+
+function recordZellePayment(p) {
+  const t = readTab(TABS.money.name);
+  const sheet = t.sheet || getTab(TABS.money);
+  const open = t.rows.map((r, i) => ({ r: r, row: i + 2 })).filter((x) => {
+    const st = String(t.get(x.r, "Status")).toLowerCase();
+    return st !== "received" && st !== "cancelled" && !t.get(x.r, "Received amount");
+  });
+  const norm = (v) => String(v || "").toLowerCase().replace(/[^a-z ]/g, "").replace(/\s+/g, " ").trim();
+  const newest = (list) => list.length ? list[list.length - 1] : null;
+  const code = (p.memo + " " + p.text).toUpperCase().match(/GD-[A-Z0-9]{4}/);
+  const email = ((p.memo + " " + p.text).match(/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/g) || [])
+    .filter((e) => !/bankofamerica|zellepay|zelle\.com|example/i.test(e))[0] || "";
+  let hit = null, how = "";
+  if (code) { hit = open.find((x) => String(t.get(x.r, "Pledge code")).toUpperCase() === code[0]); how = "pledge code " + code[0]; }
+  if (!hit && email) { hit = newest(open.filter((x) => String(t.get(x.r, "Email")).toLowerCase() === email.toLowerCase())); how = "email in the memo"; }
+  if (!hit && p.name) {
+    hit = newest(open.filter((x) => norm(t.get(x.r, "First name") + " " + t.get(x.r, "Last name")) === norm(p.name)
+      && Math.abs((Number(t.get(x.r, "Amount")) || 0) - p.amount) < 0.01));
+    how = "name and amount";
+  }
+  if (hit) {
+    sheet.getRange(hit.row, t.col("Status") + 1).setValue("Received");
+    sheet.getRange(hit.row, t.col("Received amount") + 1).setValue(p.amount);
+    sheet.getRange(hit.row, t.col("Received on") + 1).setValue(p.date);
+    sheet.getRange(hit.row, t.col("Method") + 1).setValue("Zelle");
+    return "Matched by " + how + " (Money Pledges row " + hit.row + ")";
+  }
+  // No open form: add the payment so it still counts and can be thanked.
+  const title = (w) => w.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase());
+  const parts = (p.name || "Unknown").trim().split(/\s+/);
+  // A second payment with an already-paid pledge code: reuse that donor's name and email.
+  const prev = code ? t.rows.find((r) => String(t.get(r, "Pledge code")).toUpperCase() === code[0]) : null;
+  const first = prev ? t.get(prev, "First name") : title(parts[0]);
+  const last = prev ? t.get(prev, "Last name") : title(parts.slice(1).join(" "));
+  const mail = email || (prev ? t.get(prev, "Email") : "");
+  const note = prev ? "Another Zelle payment for " + code[0] : "Zelle payment with no form";
+  const row = [new Date(), first, last, mail, "", "", "",
+    p.amount, prev ? t.get(prev, "Allocation") : "Wherever needed most", note + (p.memo ? " (memo: " + p.memo + ")" : ""), "Received",
+    newPledgeCode(sheet), p.amount, p.date, "Zelle", "", "", "No"];
+  sheet.appendRow(row.map(clean));
+  return prev ? "Extra payment for " + code[0] + ", added as a new row" : "No matching form, so a new row was added" + (mail ? "" : " (no email in the memo, so no receipt)");
+}
+
+// Payment links are only shown for well-known payment sites.
+function isTrustedPayLink(u) {
+  return /^https:\/\/([a-z0-9-]+\.)*(zeffy\.com|paypal\.com|paypal\.me|venmo\.com|givebutter\.com|gofundme\.com|donorbox\.org|givelively\.org|square\.link|squareup\.com|stripe\.com)(\/|$)/i.test(String(u || ""));
 }
 
 // Writes `value` into the named column of the newest row (adds the column if needed).
