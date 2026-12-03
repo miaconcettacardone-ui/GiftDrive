@@ -136,7 +136,7 @@ window.SITE = {
       ],
     },
     {
-      id: "kids-0-3", kind: "person", name: "Kids 0–3", icon: "baby", packages: 69,
+      id: "kids-0-3", kind: "person", name: "Kids 0–3", icon: "baby", packages: 74,
       stores: ["Target", "Walmart", "Five Below"], shops: ["target", "walmart", "amazon"],
       blurb: "For babies and toddlers in foster care and family shelters.",
       goesTo: ["families", "jh-allchildrens", "jfcs", "casa", "chn", "hope-home"],
@@ -148,7 +148,7 @@ window.SITE = {
       ],
     },
     {
-      id: "kids-4-8", kind: "person", name: "Kids 4–8", icon: "children", packages: 72,
+      id: "kids-4-8", kind: "person", name: "Kids 4–8", icon: "children", packages: 81,
       stores: ["Dollar Tree", "Five Below", "Target", "Walmart"], shops: ["target", "walmart", "amazon"],
       blurb: "For young children in foster care, children's homes and family shelters.",
       note: "Hospitals: plush toys only if the Child Life team approves.",
@@ -164,7 +164,7 @@ window.SITE = {
       ],
     },
     {
-      id: "kids-9-12", kind: "person", name: "Kids 9–12", icon: "children", packages: 68,
+      id: "kids-9-12", kind: "person", name: "Kids 9–12", icon: "children", packages: 79,
       stores: ["Five Below", "Target", "Walmart"], shops: ["target", "walmart", "amazon"],
       blurb: "For older children in foster care, children's homes and hospitals.",
       goesTo: ["families", "jfcs", "casa", "chn", "hope-home", "jh-allchildrens", "st-josephs"],
@@ -178,10 +178,10 @@ window.SITE = {
       ],
     },
     {
-      id: "teens", kind: "person", name: "Teens 13+", icon: "teens", packages: 77,
+      id: "teens", kind: "person", name: "Teens 13+", icon: "teens", packages: 94,
       stores: ["Five Below", "Target", "Walmart"], shops: ["target", "walmart", "amazon"],
       blurb: "Practical gifts for teens 13 and up, including older foster youth and hospital patients up to 21 — the group most often overlooked.",
-      goesTo: ["families", "jh-allchildrens", "camelot", "jfcs", "chn"],
+      goesTo: ["families", "jh-allchildrens", "hope-home", "camelot", "jfcs", "chn"],
       items: [
         { id: "teen-journal", name: "Journal & pens", cost: 2.75, brand: "Lined journal + gel pens" },
         { id: "teen-art", name: "Art or craft kit", cost: 3.0, brand: "Sketch kit, bracelet kit or paint-by-numbers" },
@@ -434,7 +434,8 @@ window.SITE = {
       about: "260+ adult residents, men and women (no children)." },
     { id: "chn", name: "Children's Home Network", type: "Foster care", city: "Tampa Bay", status: "contacting" },
     { id: "camelot", name: "Camelot Community Care", type: "Older foster youth", city: "Clearwater", status: "contacting" },
-    { id: "hope-home", name: "Hope Children's Home", type: "Children's home", city: "Tampa Bay", status: "confirmed" },
+    { id: "hope-home", name: "Hope Children's Home", type: "Children's home", city: "Tampa Bay", status: "confirmed",
+      about: "42 children: 5 aged 0–3, 9 aged 4–8, 11 aged 9–12 and 17 aged 13+. They'd like gifts unwrapped so they can match each gift to the right child, so we won't wrap their packages." },
     { id: "spca", name: "SPCA Tampa Bay", type: "Animal shelter", city: "Largo", status: "confirmed", link: "https://spcatampabay.org/wish-list/" },
     { id: "suncoast", name: "Suncoast Animal League", type: "Animal shelter", city: "Palm Harbor", status: "contacting" },
     { id: "birds", name: "Birds in Helping Hands", type: "Bird & wildlife rescue", city: "Pinellas", status: "confirmed",
