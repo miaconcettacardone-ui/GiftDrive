@@ -7,6 +7,18 @@
  * Setup: see README.md > "Connect the form to a Google Sheet".
  */
 
+// ===== ONE-TIME SETUP: run this once =====
+// In the Apps Script editor, pick "setupEmail" in the function box at the top,
+// click Run, and allow the permissions Google asks for. It saves your email so
+// contact-form messages and help requests can be forwarded to you, and sends
+// you a test email. Check the "Execution log" at the bottom for the result.
+function setupEmail() {
+  const to = HELP_ALERT_EMAIL || NOTIFY_EMAIL || Session.getEffectiveUser().getEmail();
+  PropertiesService.getScriptProperties().setProperty("TEAM_EMAIL", to);
+  MailApp.sendEmail({ to: to, subject: "Gift Drive test email", body: "It works. Contact-form messages and help requests from the gift drive site will be emailed to this address.", name: "Gift Drive contact form" });
+  console.log("Saved " + to + " and sent a test email. Emails left today: " + MailApp.getRemainingDailyQuota());
+}
+
 // Who gets an email for each new sign-up. Leave "" to turn off.
 const NOTIFY_EMAIL = "";
 
