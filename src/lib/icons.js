@@ -1,5 +1,5 @@
 /* Line icons (24px grid, 1.75 stroke, currentColor), in the style of the ProjectNEMO site's UI icons. */
-window.ICONS = {
+export const ICONS = {
   adults: '<circle cx="12" cy="7" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>',
   children: '<circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01"/><path d="M9.5 15a3.5 3.5 0 0 0 5 0"/><path d="M12 3a2 2 0 0 0 0 4"/>',
   teens: '<rect x="4" y="13" width="5" height="7" rx="2"/><rect x="15" y="13" width="5" height="7" rx="2"/><path d="M4 15v-3a8 8 0 0 1 16 0v3"/>',
@@ -20,9 +20,3 @@ window.ICONS = {
   check: '<circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/>',
   heart: '<path d="M19.5 12.57 12 20l-7.5-7.43A5 5 0 1 1 12 6.01a5 5 0 1 1 7.5 6.57"/>',
 };
-window.icon = function (name, cls) {
-  const body = window.ICONS[name];
-  if (!body) return "";
-  return '<svg class="icon ' + (cls || "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + "</svg>";
-};
-document.querySelectorAll("[data-icon]").forEach(function (el) { el.innerHTML = window.icon(el.dataset.icon); });

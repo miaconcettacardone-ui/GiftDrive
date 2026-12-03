@@ -1,0 +1,18 @@
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import { resolve } from "path";
+
+// One HTML page per address, so giftdrive.projectnemo.org/the-math.html etc. keep working.
+export default defineConfig({
+  plugins: [react()],
+  build: {
+    rollupOptions: {
+      input: {
+        main: resolve(__dirname, "index.html"),
+        math: resolve(__dirname, "the-math.html"),
+        contact: resolve(__dirname, "contact.html"),
+        packing: resolve(__dirname, "packing.html"),
+      },
+    },
+  },
+});

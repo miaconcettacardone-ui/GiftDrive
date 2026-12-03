@@ -1,15 +1,20 @@
 # ProjectNEMO Holiday Gift Drive
 
-A static site for [giftdrive.projectnemo.org](https://giftdrive.projectnemo.org). It explains the drive (mission, what's needed, costs, who it helps, timeline) and collects sign-ups for **item donations**, **money pledges**, and **volunteers**. Responses go to a Google Sheet.
+A React site for [giftdrive.projectnemo.org](https://giftdrive.projectnemo.org). It explains the drive (mission, what's needed, costs, who it helps, timeline) and collects sign-ups for **item donations**, **money pledges**, **volunteers**, **help requests** and **contact messages**. Responses go to a Google Sheet, and the site's content is read from the same sheet.
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `config.js` | **Edit this.** Mission, dates, items, prices, quantities, partner orgs, drop-off slots, volunteer shifts, form URL. |
-| `index.html`, `styles.css`, `app.js` | The page. You shouldn't need to touch these. |
-| `google-apps-script/Code.gs` | Backend that saves sign-ups to a Google Sheet. |
-| `CNAME` | Tells GitHub Pages to serve the site at `giftdrive.projectnemo.org`. |
+| `src/data/config.js` | Built-in copy of the content (used only if the sheet can't be read) and the form URL. |
+| `src/pages/` | The pages: `Home.jsx` (with its sections in `home/`), `TheMath.jsx`, `Contact.jsx`, `Packing.jsx`. |
+| `src/components/Layout.jsx` | Header, phone menu and footer. Every link on the site is listed here. |
+| `src/lib/derive.js` | All the totals and progress math, shared by every page. |
+| `src/styles.css` | ProjectNEMO brand styles (palette and fonts from the Master Brand Book). |
+| `index.html`, `the-math.html`, `contact.html`, `packing.html` | One file per page address. |
+| `public/` | Images, `CNAME` (the custom domain) and the old `numbers.html` redirect. |
+| `.github/workflows/deploy.yml` | Builds the site and publishes it to GitHub Pages on every push to `main`. |
+| `google-apps-script/Code.gs` | Backend that saves sign-ups to the Google Sheet and serves the content. |
 
 ## 1. Connect the form to a Google Sheet (about 5 minutes)
 
@@ -34,9 +39,9 @@ Tabs (`Item Donations`, `Money Pledges`, `Volunteers`) are created automatically
 
 ## 2. Put it on GitHub Pages
 
-1. Create a repo on GitHub (this one is `GiftDrive`) and push these files to the `main` branch.
-2. Repo **Settings → Pages** → Source: **Deploy from a branch**, Branch: `main` / `(root)`.
-3. Under **Custom domain**, enter `giftdrive.projectnemo.org` and save. Tick **Enforce HTTPS** once it's available.
+1. Push to the `main` branch of the `GiftDrive` repo.
+2. Repo **Settings → Pages** → Source: **GitHub Actions**. The workflow in `.github/workflows/deploy.yml` builds and publishes the site on every push (it takes about a minute).
+3. Under **Custom domain**, keep `giftdrive.projectnemo.org`, with **Enforce HTTPS** ticked.
 
 ## 3. Point giftdrive.projectnemo.org at GitHub (GoDaddy DNS)
 
@@ -50,10 +55,13 @@ The main projectnemo.org site is untouched. DNS usually updates within an hour; 
 
 ## Preview locally
 
+Needs Node.js 18 or newer.
+
 ```bash
-python3 -m http.server 8000
+npm install
+npm run dev
 ```
-Then open http://localhost:8000.
+Then open http://localhost:5173. `npm run build` makes the finished site in `dist/`.
 
 ## Editing the content (no code)
 
@@ -62,4 +70,4 @@ prices, quantities, brands, stores and organisations) comes from the green
 "Site:" tabs in the sign-ups Google Sheet. Edit a cell, reload the site, done.
 The sheet's "Read me" tab explains each tab.
 
-`config.js` is the built-in fallback, used only if the sheet can't be read.
+`src/data/config.js` is the built-in fallback, used only if the sheet can't be read.

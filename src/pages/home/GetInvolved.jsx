@@ -1,0 +1,567 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useSite } from "../../data/SiteContext.jsx";
+import Icon from "../../components/Icon.jsx";
+import { buyLinks, mapsLink } from "../../lib/derive.js";
+import { fmtDate, money, money0, plural } from "../../lib/format.js";
+import { send } from "../../lib/api.js";
+
+const EMPTY = {
+  firstName: "", lastName: "", email: "", phone: "", organization: "", contactPref: "Email", notes: "", website: "",
+  handoff: "", dropoffSlot: "", dropoffOther: "", pickupStreet: "", pickupCity: "", pickupZip: "", pickupTimes: "",
+  pickupInPinellas: false, pickupContact: false, wrap: "", itemPromise: false, thankPublicly: false,
+  amount: "", allocAnywhere: true, allocByOrg: false, allocByThings: false,
+  canDrive: "", groupSize: "1", timeOffered: "", serviceHours: false, school: "", showPromise: false,
+};
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+function Qty({ value, onChange, max, label }) {
+  return (
+    <input className="qty" type="number" min="1" step="1" inputMode="numeric" value={value} max={max}
+      aria-label={`How many ${label}`}
+      onChange={(e) => onChange(Math.max(1, Math.min(max || Infinity, parseInt(e.target.value) || 1)))} />
+  );
+}
+
+// One tick-box row: name, price, quantity
+function PickRow({ id, label, sub, cost, qty, onToggle, onQty, disabled, max }) {
+  const checked = qty > 0;
+  return (
+    <div className={`pick-row ${disabled ? "over" : ""}`}>
+      <label className="pick-check">
+        <input type="checkbox" checked={checked} disabled={disabled && !checked} onChange={(e) => onToggle(id, e.target.checked)} />
+        <span>{label}{sub && <small>{sub}</small>}</span>
+      </label>
+      <span className="price">{money(cost)} ea</span>
+      {checked ? <Qty value={qty} max={max} label={label} onChange={(n) => onQty(id, n)} /> : <span />}
+    </div>
+  );
+}
+
+export default function GetInvolved() {
+  const site = useSite();
+  const { S, categories, supplies, allItems, stillNeed, unitWord, refreshProgress } = site;
+  const [type, setType] = useState(null);
+  const [f, setF] = useState(EMPTY);
+  const [picks, setPicks] = useState({}); // item id -> qty
+  const [openGroups, setOpenGroups] = useState(() => new Set());
+  const [things, setThings] = useState({}); // money: thing id -> qty
+  const [allocOrgs, setAllocOrgs] = useState([]);
+  const [roles, setRoles] = useState([]);
+  const [shifts, setShifts] = useState([]);
+  const [invalid, setInvalid] = useState(new Set());
+  const [error, setError] = useState("");
+  const [sending, setSending] = useState(false);
+  const [done, setDone] = useState(null);
+  const errRef = useRef(null);
+  const formRef = useRef(null);
+  const set = (k) => (e) => setF((s) => ({ ...s, [k]: e && e.target ? (e.target.type === "checkbox" ? e.target.checked : e.target.value) : e }));
+  const bad = (k) => (invalid.has(k) ? { "aria-invalid": "true" } : {});
+
+  // "I'll buy a package" / "Pledge" buttons elsewhere on the page
+  useEffect(() => {
+    const onPledge = (e) => {
+      const d = e.detail || {};
+      setType("items");
+      setDone(null);
+      if (d.addPackage) {
+        const c = categories.find((x) => x.id === d.addPackage);
+        if (c) setPicks((p) => { const n = { ...p }; c.items.forEach((i) => (n[i.id] = (n[i.id] || 0) + 1)); return n; });
+        setOpenGroups((s) => new Set(s).add(d.addPackage));
+      }
+      if (d.addItem && allItems[d.addItem]) {
+        setPicks((p) => ({ ...p, [d.addItem]: (p[d.addItem] || 0) + 1 }));
+        const g = [...categories, ...supplies].find((x) => x.items.some((i) => i.id === d.addItem));
+        if (g) setOpenGroups((s) => new Set(s).add(g.id));
+      }
+      if (d.openList) setOpenGroups((s) => new Set(s).add(d.openList));
+    };
+    window.addEventListener("giftdrive:pledge", onPledge);
+    return () => window.removeEventListener("giftdrive:pledge", onPledge);
+  }, [categories, supplies, allItems]);
+
+  // ---------- items ----------
+  const picked = Object.entries(picks).filter(([, q]) => q > 0).map(([id, qty]) => ({ ...allItems[id], id, qty })).filter((x) => x.name);
+  const itemTotal = picked.reduce((s, x) => s + x.qty * x.cost, 0);
+  const itemCount = picked.reduce((s, x) => s + x.qty, 0);
+  const togglePick = (id, on) => setPicks((p) => { const n = { ...p }; if (on) n[id] = n[id] || 1; else delete n[id]; return n; });
+  const qtyPick = (id, q) => setPicks((p) => ({ ...p, [id]: q }));
+  const addPackage = (c) => { setPicks((p) => { const n = { ...p }; c.items.forEach((i) => (n[i.id] = (n[i.id] || 0) + 1)); return n; }); setOpenGroups((s) => new Set(s).add(c.id)); };
+  const toggleGroup = (id, open) => setOpenGroups((s) => { const n = new Set(s); open ? n.add(id) : n.delete(id); return n; });
+  const needLabel = (id) => { const l = stillNeed(id); return l ? `Still need ${l}` : "Covered, extras welcome"; };
+
+  // ---------- money ----------
+  const amount = Math.max(0, parseFloat(f.amount) || 0);
+  const catalog = useMemo(() => {
+    const t = {};
+    categories.forEach((c) => (t["pkg-" + c.id] = { label: c.kind === "person" ? `${c.name} care package` : c.name, cost: c.pkgCost }));
+    supplies.forEach((g) => g.items.forEach((i) => (t[i.id] = { label: i.name, cost: i.cost })));
+    return t;
+  }, [categories, supplies]);
+  // keep the ticked things within the amount (trims the most recently added first)
+  const clampThings = (next, amt) => {
+    const out = { ...next };
+    const ids = Object.keys(out).filter((id) => out[id] > 0);
+    let total = ids.reduce((s, id) => s + out[id] * catalog[id].cost, 0);
+    for (let i = ids.length - 1; i >= 0 && total > amt + 0.001; i--) {
+      const id = ids[i];
+      const cost = catalog[id].cost;
+      const keep = Math.max(0, out[id] - Math.ceil((total - amt - 0.001) / cost));
+      total -= (out[id] - keep) * cost;
+      if (keep) out[id] = keep; else delete out[id];
+    }
+    return out;
+  };
+  useEffect(() => { setThings((t) => clampThings(t, amount)); }, [amount]); // eslint-disable-line react-hooks/exhaustive-deps
+  const chosen = Object.entries(things).filter(([, q]) => q > 0).map(([id, qty]) => ({ id, qty, ...catalog[id] })).filter((x) => x.label);
+  const thingsTotal = chosen.reduce((s, x) => s + x.qty * x.cost, 0);
+  const thingsLeft = Math.max(0, amount - thingsTotal);
+  const toggleThing = (id, on) => setThings((t) => { const n = { ...t }; if (on) n[id] = 1; else delete n[id]; return clampThings(n, amount); });
+  const qtyThing = (id, q) => setThings((t) => clampThings({ ...t, [id]: q }, amount));
+  const canBuy = useMemo(() => {
+    if (!amount) return [];
+    const opts = categories.map((c) => ({ n: Math.floor(amount / c.pkgCost), c })).filter((o) => o.n >= 1)
+      .map((o) => `${o.n} ${o.c.kind === "person" ? `${o.c.name} care ${unitWord(o.c, o.n)}` : o.c.name.replace(/bundle$/, unitWord(o.c, o.n))}`);
+    ["ppl-socks", "wrap-paper", "sh-pads"].forEach((id) => {
+      const it = allItems[id];
+      const n = it && Math.floor(amount / it.cost);
+      if (n >= 1) opts.push(`${n} × ${it.name.toLowerCase()}`);
+    });
+    return opts;
+  }, [amount, categories, allItems, unitWord]);
+  const setAlloc = (k, on) => setF((s) => {
+    const n = { ...s, [k]: on };
+    if (k === "allocAnywhere" && on) { n.allocByOrg = false; n.allocByThings = false; }
+    if ((k === "allocByOrg" || k === "allocByThings") && on) n.allocAnywhere = false;
+    if (!n.allocByOrg && !n.allocByThings) n.allocAnywhere = true;
+    return n;
+  });
+
+  // ---------- volunteer ----------
+  const toggleRole = (id, on) => {
+    setRoles((r) => (on ? [...r, id] : r.filter((x) => x !== id)));
+    if (!on) setShifts((s) => s.filter((x) => x.role !== id));
+  };
+  const toggleShift = (role, value, on) => setShifts((s) => (on ? [...s, { role, value }] : s.filter((x) => x.value !== value)));
+
+  // ---------- submit ----------
+  const fail = (msg, fields = []) => {
+    setInvalid(new Set(fields));
+    setError(msg);
+    setTimeout(() => errRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 30);
+  };
+  async function submit(e) {
+    e.preventDefault();
+    setError("");
+    const req = ["firstName", "lastName", "email", "phone"];
+    if (type === "items") {
+      req.push("handoff", "wrap", "itemPromise");
+      if (f.handoff === "dropoff") req.push("dropoffSlot");
+      if (f.handoff === "pickup") req.push("pickupStreet", "pickupCity", "pickupZip", "pickupTimes", "pickupInPinellas", "pickupContact");
+    }
+    if (type === "money") req.push("amount");
+    if (type === "volunteer") req.push("timeOffered", "showPromise");
+    const missing = req.filter((k) => (typeof f[k] === "boolean" ? !f[k] : !String(f[k]).trim()));
+    if (f.email && !EMAIL_RE.test(f.email.trim())) missing.push("email");
+    if (missing.length) {
+      fail("Please fill in the required fields marked with *.", missing);
+      formRef.current?.querySelector(`[name="${missing[0]}"]`)?.focus();
+      return;
+    }
+    if (f.website) return; // spam bot
+    setInvalid(new Set());
+
+    const data = {
+      type,
+      firstName: f.firstName.trim(), lastName: f.lastName.trim(), email: f.email.trim(), phone: f.phone.trim(),
+      organization: f.organization.trim(), contactPref: f.contactPref, notes: f.notes.trim(),
+    };
+    if (type === "items") {
+      if (!picked.length) return fail("Tick at least one item you'll buy.");
+      const pickup = f.handoff === "pickup";
+      if (!pickup && f.dropoffSlot === "other" && !f.dropoffOther.trim()) return fail("Please tell us what drop-off time works for you.", ["dropoffOther"]);
+      data.items = picked.map((x) => ({ id: x.id, qty: x.qty }));
+      data.shopping = picked.map((x) => ({ qty: x.qty, name: x.name, brand: x.brand || "", stores: x.stores || [], shops: x.shops || [] }));
+      data.itemsSummary = picked.map((x) => `${x.qty} × ${x.name} (${x.cat})`).join("\n");
+      data.itemCount = itemCount;
+      data.estimatedCost = +itemTotal.toFixed(2);
+      data.dropoff = pickup
+        ? `PICKUP: ${f.pickupStreet.trim()}, ${f.pickupCity.trim()} ${f.pickupZip.trim()} · Best times: ${f.pickupTimes.trim()} · OK to contact`
+        : f.dropoffSlot === "other" ? "Requested time: " + f.dropoffOther.trim() : f.dropoffSlot;
+      data.wrap = f.wrap;
+      data.thankPublicly = f.thankPublicly ? "Yes" : "No";
+    } else if (type === "money") {
+      if (!(amount > 0)) return fail("Please enter an amount.", ["amount"]);
+      if (f.allocByOrg && !allocOrgs.length) return fail('Pick at least one organisation, or untick "A specific organisation".');
+      if (f.allocByThings && !chosen.length) return fail('Tick at least one thing, or untick "Specific things".');
+      const parts = [];
+      if (f.allocByOrg && allocOrgs.length) parts.push("Organisations: " + allocOrgs.join(", "));
+      const things2 = f.allocByThings ? chosen : [];
+      if (things2.length) parts.push("Things: " + things2.map((x) => `${x.qty} × ${x.label}`).join(", ") + (thingsLeft >= 0.01 ? `; remaining ${money(thingsLeft)} wherever needed most` : ""));
+      data.amount = amount;
+      data.allocation = parts.join(" | ") || "Wherever needed most";
+      data.allocItems = things2.map((x) => ({ qty: x.qty, label: x.label, cost: x.cost }));
+      data.thankPublicly = f.thankPublicly ? "Yes" : "No";
+    } else if (type === "volunteer") {
+      if (!roles.length) return fail("Choose wrapping, delivering or both.");
+      for (const r of roles) {
+        if (!shifts.some((s) => s.role === r)) return fail(`Pick at least one shift for "${S.volunteerRoles.find((x) => x.id === r).label}".`);
+      }
+      data.roles = roles.map((r) => S.volunteerRoles.find((x) => x.id === r).label).join(", ");
+      data.shifts = shifts.map((s) => s.value).join("\n");
+      data.canDrive = roles.includes("deliver") ? f.canDrive : "";
+      data.groupSize = parseInt(f.groupSize) || 1;
+      data.timeOffered = f.timeOffered;
+      data.serviceHours = f.serviceHours ? "Yes" + (f.school.trim() ? " — " + f.school.trim() : "") : "No";
+    }
+
+    setSending(true);
+    try {
+      const out = await send(S.formEndpoint, data);
+      data.code = out.code || "";
+      setDone({ data, emailed: out.receipt });
+      refreshProgress();
+      setTimeout(() => document.getElementById("help")?.scrollIntoView({ behavior: "smooth", block: "start" }), 30);
+    } catch (err) {
+      console.error(err);
+      fail(err.message === "not-connected"
+        ? "Sign-ups aren't connected yet. Please use our contact page."
+        : "Something went wrong sending your response. Please try again, or use our contact page.");
+    } finally {
+      setSending(false);
+    }
+  }
+  const reset = () => {
+    setF(EMPTY); setPicks({}); setThings({}); setAllocOrgs([]); setRoles([]); setShifts([]);
+    setOpenGroups(new Set()); setDone(null); setError(""); setInvalid(new Set());
+  };
+
+  const due = S.timeline.find((t) => /drop-off/i.test(t.label));
+  const dueText = due ? fmtDate(due.date, { weekday: "long", month: "long", day: "numeric" }) : "the drop-off deadline";
+  const choice = (value, icon, title, text) => (
+    <label className="choice">
+      <input type="radio" name="helpType" value={value} checked={type === value} onChange={() => { setType(value); setDone(null); setError(""); setInvalid(new Set()); }} />
+      <span className="choice-body"><span className="choice-icon"><Icon name={icon} /></span><strong>{title}</strong><small>{text}</small></span>
+    </label>
+  );
+
+  return (
+    <section id="help" className="section alt">
+      <div className="wrap narrow">
+        <p className="section-label">Every effort helps</p>
+        <h2>Get Involved</h2>
+        <p className="section-lead">Choose how you'd like to help. We'll follow up by email with the details.</p>
+        <div className="choices" role="radiogroup" aria-label="How would you like to help?">
+          {choice("items", "gift", "Donate items", "Buy items from the list and drop them off, or request a pickup.")}
+          {choice("money", "money", "Donate money", "We'll shop in bulk where you want it to go.")}
+          {choice("volunteer", "volunteer", "Volunteer", "Wrap gifts, deliver them, or both. Service hours available.")}
+        </div>
+
+        {done ? <Thanks {...done} onAgain={reset} /> : type && (
+          <form ref={formRef} className="card" noValidate onSubmit={submit}>
+            <fieldset>
+              <legend>Your details</legend>
+              <div className="grid2">
+                <label>First name *<input name="firstName" value={f.firstName} onChange={set("firstName")} autoComplete="given-name" {...bad("firstName")} /></label>
+                <label>Last name *<input name="lastName" value={f.lastName} onChange={set("lastName")} autoComplete="family-name" {...bad("lastName")} /></label>
+                <label>Email *<input name="email" type="email" value={f.email} onChange={set("email")} autoComplete="email" {...bad("email")} /></label>
+                <label>Phone *<input name="phone" type="tel" value={f.phone} onChange={set("phone")} autoComplete="tel" {...bad("phone")} /></label>
+              </div>
+              <label>Organization / company <span className="muted">(optional)</span><input name="organization" value={f.organization} onChange={set("organization")} autoComplete="organization" /></label>
+              <label>Best way to reach you
+                <select name="contactPref" value={f.contactPref} onChange={set("contactPref")}>
+                  <option>Email</option><option>Text</option><option>Phone call</option>
+                </select>
+              </label>
+            </fieldset>
+
+            {type === "items" && (
+              <fieldset>
+                <legend>Items you'll buy</legend>
+                <p className="muted">Tick the items you'll buy and change the number if you're getting more than one. "+1 package" ticks a complete set. After you sign up, we'll email you a shopping list with suggested brands and links to buy online or nearby.</p>
+                <div className="picker">
+                  {categories.map((c) => (
+                    <details key={c.id} className="picker-cat" open={openGroups.has(c.id)} onToggle={(e) => toggleGroup(c.id, e.currentTarget.open)}>
+                      <summary>
+                        <span className="with-icon"><Icon name={c.icon} /> {c.name} <span className="muted">· {money(c.pkgCost)}/{unitWord(c, 1)}</span></span>
+                        <button type="button" className="add-pkg" onClick={(e) => { e.preventDefault(); addPackage(c); }}>+1 {unitWord(c, 1)}</button>
+                      </summary>
+                      <div className="picker-body">
+                        {c.items.map((i) => <PickRow key={i.id} id={i.id} label={i.name} sub={needLabel(i.id)} cost={i.cost} qty={picks[i.id] || 0} onToggle={togglePick} onQty={qtyPick} />)}
+                      </div>
+                    </details>
+                  ))}
+                  {supplies.map((g) => (
+                    <details key={g.id} className="picker-cat" open={openGroups.has(g.id)} onToggle={(e) => toggleGroup(g.id, e.currentTarget.open)}>
+                      <summary><span className="with-icon"><Icon name={g.icon} /> {g.name}</span></summary>
+                      <div className="picker-body">
+                        {g.items.map((i) => <PickRow key={i.id} id={i.id} label={i.name} sub={needLabel(i.id)} cost={i.cost} qty={picks[i.id] || 0} onToggle={togglePick} onQty={qtyPick} />)}
+                      </div>
+                    </details>
+                  ))}
+                </div>
+                <div className="pledge-total">Your estimated total: <strong>{money(itemTotal)}</strong> · {itemCount} {plural(itemCount, "item")}</div>
+                {picked.length > 0 && (
+                  <ul className="picked-list" aria-label="Items you've ticked">
+                    {picked.map((x) => (
+                      <li key={x.id}>{x.qty} × {x.name} <button type="button" className="link-btn" aria-label={`Remove ${x.name}`} onClick={() => togglePick(x.id, false)}>Remove</button></li>
+                    ))}
+                  </ul>
+                )}
+
+                <p className="tip">Giving several items? Please keep them all together in one box or bag with your name on it.</p>
+                <p className="tip tip-warn"><strong>Ordering online?</strong> Double-check the delivery date so everything arrives before your drop-off or pickup (items are due by {dueText}).</p>
+                <p className="tip tip-warn">Live more than 50 miles outside Pinellas County? Please drop your items off yourself, or donate money or your time instead. We can't pick items up, pay for shipping or delivery, or count on shipped packages arriving on time and undamaged. <a href="#shop">Where to shop</a></p>
+
+                <p className="field-label" id="handoff-label">How will the items get to us? *</p>
+                <div className="radio-stack" role="radiogroup" aria-labelledby="handoff-label">
+                  <label className="check"><input type="radio" name="handoff" value="dropoff" checked={f.handoff === "dropoff"} onChange={set("handoff")} {...bad("handoff")} /> I'll drop them off</label>
+                  <label className="check"><input type="radio" name="handoff" value="pickup" checked={f.handoff === "pickup"} onChange={set("handoff")} /> Please pick them up from me (Pinellas County only)</label>
+                </div>
+                {f.handoff === "dropoff" && (
+                  <div className="sub-fs">
+                    <label>Drop-off window *
+                      <span className="hint">We'll email you the drop-off address. If none of these work, request another time.</span>
+                      <select name="dropoffSlot" value={f.dropoffSlot} onChange={set("dropoffSlot")} {...bad("dropoffSlot")}>
+                        <option value="">Choose a time…</option>
+                        {S.dropoffSlots.map((s) => <option key={s}>{s}</option>)}
+                        <option value="other">None of these work: request another time</option>
+                      </select>
+                    </label>
+                    {f.dropoffSlot === "other" && (
+                      <label>What time works for you? *<input name="dropoffOther" value={f.dropoffOther} onChange={set("dropoffOther")} placeholder="e.g. Wed Dec 9 after 6pm" {...bad("dropoffOther")} /></label>
+                    )}
+                  </div>
+                )}
+                {f.handoff === "pickup" && (
+                  <div className="sub-fs">
+                    <p className="hint">We only pick up within Pinellas County. Outside it, please choose a drop-off time instead.</p>
+                    <label>Street address *<input name="pickupStreet" value={f.pickupStreet} onChange={set("pickupStreet")} autoComplete="street-address" {...bad("pickupStreet")} /></label>
+                    <div className="grid3">
+                      <label>City *<input name="pickupCity" value={f.pickupCity} onChange={set("pickupCity")} autoComplete="address-level2" {...bad("pickupCity")} /></label>
+                      <label>ZIP *<input name="pickupZip" value={f.pickupZip} onChange={set("pickupZip")} inputMode="numeric" autoComplete="postal-code" {...bad("pickupZip")} /></label>
+                      <label>Best days &amp; times *<input name="pickupTimes" value={f.pickupTimes} onChange={set("pickupTimes")} placeholder="e.g. weekday evenings, Sat morning" {...bad("pickupTimes")} /></label>
+                    </div>
+                    <label className="check"><input type="checkbox" name="pickupInPinellas" checked={f.pickupInPinellas} onChange={set("pickupInPinellas")} {...bad("pickupInPinellas")} /> This address is in Pinellas County. *</label>
+                    <label className="check"><input type="checkbox" name="pickupContact" checked={f.pickupContact} onChange={set("pickupContact")} {...bad("pickupContact")} /> I agree to be contacted by phone, text or email to set up a pickup time that works for me. *</label>
+                    <p className="hint">Your address is only used to arrange this pickup and is never shared.</p>
+                  </div>
+                )}
+
+                <div className="radio-row" role="radiogroup" aria-label="Would you like to wrap them?">
+                  <span>Would you like to wrap them? *</span>
+                  <label><input type="radio" name="wrap" value="I'll wrap them" checked={f.wrap === "I'll wrap them"} onChange={set("wrap")} {...bad("wrap")} /> Yes, I'll wrap them</label>
+                  <label><input type="radio" name="wrap" value="Please wrap them for me" checked={f.wrap === "Please wrap them for me"} onChange={set("wrap")} /> No, please wrap them for me</label>
+                </div>
+                {f.wrap === "I'll wrap them" && <p className="hint">Thank you. Please don't write on the wrapping. Put a sticky note on each gift saying what's inside and which package it's for (for example "Kids 4–8 · crayons").</p>}
+
+                <div className="promise">
+                  <strong>Your pledge is a promise.</strong>
+                  <p>As soon as you pledge, we tell the hospital, shelters and families what's coming, and we stop asking other people for those items. If a pledge never arrives, a child, family or animal may go without something we promised them.</p>
+                  <label className="check"><input type="checkbox" name="itemPromise" checked={f.itemPromise} onChange={set("itemPromise")} {...bad("itemPromise")} /> I promise to buy everything I've pledged and get it to you as arranged. If anything changes, I'll tell you right away (at least 3 days before my drop-off or pickup) so someone else can cover it. *</label>
+                </div>
+                <label className="check"><input type="checkbox" checked={f.thankPublicly} onChange={set("thankPublicly")} /> You can thank me by name (for example on social media or our thank-you list).</label>
+              </fieldset>
+            )}
+
+            {type === "money" && (
+              <fieldset>
+                <legend>Your donation</legend>
+                <p className="hint tax-note">{S.taxNote}</p>
+                <div className="amounts">
+                  {[15, 30, 50, 100, 250].map((a) => (
+                    <button key={a} type="button" className="amount-btn" aria-pressed={amount === a} onClick={() => setF((s) => ({ ...s, amount: String(a) }))}>${a}</button>
+                  ))}
+                </div>
+                <label>Amount (USD) *<input name="amount" type="number" min="1" step="1" inputMode="numeric" value={f.amount} onChange={set("amount")} {...bad("amount")} /></label>
+                {canBuy.length > 0 && (
+                  <div className="can-buy">
+                    <strong>{money0(amount)} can buy any one of these:</strong>
+                    <ul>{canBuy.map((o) => <li key={o}>{o}</li>)}</ul>
+                    <span className="muted">…or a mix. Tick "Specific things" below to choose exactly.</span>
+                  </div>
+                )}
+                <p className="field-label">Where should it go?</p>
+                <label className="check"><input type="checkbox" checked={f.allocAnywhere} onChange={(e) => setAlloc("allocAnywhere", e.target.checked)} /> Wherever it's needed most</label>
+                <label className="check"><input type="checkbox" checked={f.allocByOrg} onChange={(e) => setAlloc("allocByOrg", e.target.checked)} /> A specific organisation</label>
+                {f.allocByOrg && (
+                  <div className="alloc alloc-sub">
+                    {S.orgs.map((o) => (
+                      <label key={o.id} className="check"><input type="checkbox" checked={allocOrgs.includes(o.name)} onChange={(e) => setAllocOrgs((a) => (e.target.checked ? [...a, o.name] : a.filter((x) => x !== o.name)))} /> {o.name}</label>
+                    ))}
+                  </div>
+                )}
+                <label className="check"><input type="checkbox" checked={f.allocByThings} onChange={(e) => setAlloc("allocByThings", e.target.checked)} /> Specific things</label>
+                {f.allocByThings && (
+                  <div className="alloc-sub">
+                    <p className="hint alloc-budget">{!amount ? "Enter an amount first." : <>
+                      <strong>{money(thingsTotal)}</strong> of {money(amount)} chosen · <strong>{money(thingsLeft)}</strong> left
+                      {thingsTotal > 0 && thingsLeft >= 0.01 ? " (goes wherever it's needed most)" : ""}. Items that cost more than what's left are greyed out.</>}</p>
+                    <details className="picker-cat" open>
+                      <summary><span className="with-icon"><Icon name="gift" /> Care packages &amp; shelter bundles</span></summary>
+                      <div className="picker-body">
+                        {categories.map((c) => {
+                          const id = "pkg-" + c.id, q = things[id] || 0;
+                          return <PickRow key={id} id={id} label={catalog[id].label} cost={c.pkgCost} qty={q} onToggle={toggleThing} onQty={qtyThing}
+                            disabled={!q && c.pkgCost > thingsLeft + 0.001} max={q + Math.floor((thingsLeft + 0.001) / c.pkgCost)} />;
+                        })}
+                      </div>
+                    </details>
+                    {supplies.map((g) => (
+                      <details key={g.id} className="picker-cat">
+                        <summary><span className="with-icon"><Icon name={g.icon} /> {g.name}</span></summary>
+                        <div className="picker-body">
+                          {g.items.map((i) => {
+                            const q = things[i.id] || 0;
+                            return <PickRow key={i.id} id={i.id} label={i.name} cost={i.cost} qty={q} onToggle={toggleThing} onQty={qtyThing}
+                              disabled={!q && i.cost > thingsLeft + 0.001} max={q + Math.floor((thingsLeft + 0.001) / i.cost)} />;
+                          })}
+                        </div>
+                      </details>
+                    ))}
+                  </div>
+                )}
+                <label className="check"><input type="checkbox" checked={f.thankPublicly} onChange={set("thankPublicly")} /> You can thank me by name (for example on social media or our thank-you list).</label>
+              </fieldset>
+            )}
+
+            {type === "volunteer" && (
+              <fieldset>
+                <legend>Volunteer sign-up</legend>
+                <p className="muted">Shifts are about 1–2 hours, and you're welcome to stay longer. We'll email the location and details after you sign up.</p>
+                <p className="field-label">What would you like to do? *</p>
+                {S.volunteerRoles.map((r) => (
+                  <div className="role" key={r.id}>
+                    <label className="check"><input type="checkbox" checked={roles.includes(r.id)} onChange={(e) => toggleRole(r.id, e.target.checked)} /> <span className="with-icon"><strong>{r.label}</strong></span></label>
+                    {roles.includes(r.id) && (
+                      <div className="role-details">
+                        <p className="muted">{r.detail}</p>
+                        <p className="field-label">Which shifts? *</p>
+                        <div className="alloc">
+                          {S.volunteerShifts.filter((s) => s.role === r.id).map((s) => {
+                            const value = s.label + " — " + s.when;
+                            return (
+                              <label key={s.id} className="check">
+                                <input type="checkbox" checked={shifts.some((x) => x.value === value)} onChange={(e) => toggleShift(r.id, value, e.target.checked)} />
+                                <span><strong>{s.label}</strong><br /><span className="muted">{s.when}</span></span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
+                <div className="grid2">
+                  {roles.includes("deliver") && (
+                    <label>Can you drive for deliveries?
+                      <select name="canDrive" value={f.canDrive} onChange={set("canDrive")}>
+                        <option value="">Choose…</option>
+                        <option>Yes, I can drive</option>
+                        <option>Yes, and I have a truck/SUV</option>
+                        <option>No, I'll ride along</option>
+                      </select>
+                    </label>
+                  )}
+                  <label>How many people (including you)?<input name="groupSize" type="number" min="1" value={f.groupSize} onChange={set("groupSize")} /></label>
+                  <label>How much time would you like to give? *
+                    <select name="timeOffered" value={f.timeOffered} onChange={set("timeOffered")} {...bad("timeOffered")}>
+                      <option value="">Choose…</option>
+                      <option>About 1 hour</option><option>1–2 hours</option><option>2–4 hours</option><option>Half a day or more</option><option>As much as you need</option>
+                    </select>
+                  </label>
+                </div>
+                <div className="service-hours">
+                  <div className="sh-head">
+                    <span className="sh-icon"><Icon name="check" /></span>
+                    <div><strong>Service hours available</strong><p>{S.serviceHoursNote}</p></div>
+                  </div>
+                  <label className="check"><input type="checkbox" checked={f.serviceHours} onChange={set("serviceHours")} /> I'd like my service hours verified</label>
+                  {f.serviceHours && <label>School, club or program <span className="muted">(and any form we need to sign)</span><input name="school" value={f.school} onChange={set("school")} /></label>}
+                </div>
+                <label className="check"><input type="checkbox" name="showPromise" checked={f.showPromise} onChange={set("showPromise")} {...bad("showPromise")} /> I promise to show up for the shifts I picked, or let you know at least 48 hours ahead if I can't. *</label>
+              </fieldset>
+            )}
+
+            <fieldset>
+              <label>Anything else we should know? <textarea name="notes" rows="3" value={f.notes} onChange={set("notes")} /></label>
+              <label className="hp" aria-hidden="true">Leave this empty<input name="website" tabIndex="-1" autoComplete="off" value={f.website} onChange={set("website")} /></label>
+            </fieldset>
+
+            {error && <p ref={errRef} className="form-error" role="alert">{error}</p>}
+            <button type="submit" className="btn btn-block" disabled={sending}>
+              {sending ? "Sending…" : type === "items" ? "Pledge these items" : type === "money" ? "Pledge my donation" : "Sign me up"}
+            </button>
+            <p className="hint privacy-note">We only use your details to run this drive. We never share or sell them, and we never publish donors' names without asking.</p>
+          </form>
+        )}
+
+        {/* phone: keep the running total in view while picking items */}
+        {type === "items" && !done && itemCount > 0 && (
+          <div className="pledge-bar" role="status">
+            <span><strong>{itemCount}</strong> {plural(itemCount, "item")} · <strong>{money(itemTotal)}</strong></span>
+            <button type="button" className="btn btn-small" onClick={() => document.getElementById("handoff-label")?.scrollIntoView({ behavior: "smooth", block: "center" })}>Next: drop-off</button>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function CopyButton({ text, label = "Copy" }) {
+  const [ok, setOk] = useState(false);
+  return (
+    <button type="button" className="link-btn" onClick={() => navigator.clipboard?.writeText(text).then(() => { setOk(true); setTimeout(() => setOk(false), 1800); })}>
+      {ok ? "Copied" : label}
+    </button>
+  );
+}
+
+function Thanks({ data: d, emailed, onAgain }) {
+  const { S } = useSite();
+  const copy = emailed ? ` We've emailed a copy to ${d.email}.` : "";
+  const msg =
+    d.type === "items"
+      ? `We've got you down for ${d.itemCount} ${plural(d.itemCount, "item")} (about ${money(d.estimatedCost)}), ${d.dropoff.startsWith("PICKUP") ? "and we'll be in touch to arrange a pickup" : d.dropoff.startsWith("Requested") ? "and we'll confirm your requested drop-off time" : "dropping off " + d.dropoff}. ${d.wrap === "I'll wrap them" ? "Thanks for wrapping them. Remember: a sticky note on each gift, no writing on the wrapping." : "We'll wrap them for you."} Please keep everything together in one box or bag with your name on it.${copy || ` We'll email ${d.email} with the details.`}`
+      : d.type === "money"
+      ? `Thank you for pledging ${money(d.amount)} (${d.allocation}).${copy || ` We'll email ${d.email} with a receipt.`}`
+      : `You're signed up to ${d.roles.toLowerCase()}. We'll email ${d.email} with the location and details for: ${d.shifts.replace(/\n/g, "; ")}.${d.serviceHours.startsWith("Yes") ? " We'll verify your service hours on the day." : ""}`;
+  const amt = Number(d.amount || 0).toFixed(2);
+  const note = encodeURIComponent(`Gift Drive ${d.code || ""}`.trim());
+  return (
+    <div className="card thanks" role="status">
+      <div className="thanks-icon"><Icon name="check" /></div>
+      <h3 className="h3">Thank you</h3>
+      <p>{msg}</p>
+      {d.type === "items" && (
+        <div className="shop-list-wrap">
+          <h4 className="h3">Your shopping list</h4>
+          <ul className="shop-list">
+            {d.shopping.map((it) => (
+              <li key={it.name}>
+                <strong>{it.qty} × {it.name}</strong>
+                {it.brand && <span className="muted">Suggested: {it.brand}</span>}
+                <span className="links">Online: {buyLinks(S, it).map((l, i) => <span key={l.name}>{i > 0 && " · "}<a href={l.url} target="_blank" rel="noopener noreferrer">{l.name}</a></span>)}</span>
+                {it.stores?.length > 0 && <span className="links">Nearby: {it.stores.map((s, i) => <span key={s}>{i > 0 && " · "}<a href={mapsLink(s)} target="_blank" rel="noopener noreferrer">{s}</a></span>)}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {d.type === "money" && (
+        (S.venmo || S.paypalMe || S.paymentLink || S.zelle) ? (
+          <div className="pay-box">
+            {d.code && <><p className="pledge-code">Your pledge code: <strong>{d.code}</strong> <CopyButton text={d.code} /></p><p className="muted">{S.payNote}</p></>}
+            <div className="pay-btns">
+              {S.venmo && <a className="btn" target="_blank" rel="noopener noreferrer" href={`https://venmo.com/${encodeURIComponent(S.venmo)}?txn=pay&amount=${amt}&note=${note}`}>Pay {money(d.amount)} with Venmo</a>}
+              {S.paypalMe && <a className="btn" target="_blank" rel="noopener noreferrer" href={`https://paypal.me/${encodeURIComponent(S.paypalMe)}/${amt}`}>Pay with PayPal</a>}
+              {S.paymentLink && <a className="btn" target="_blank" rel="noopener noreferrer" href={S.paymentLink}>{S.paymentLabel}</a>}
+            </div>
+            {S.zelle && <p>Zelle: send {money(d.amount)} to <strong>{S.zelle}</strong> <CopyButton text={S.zelle} /></p>}
+            <p className="hint">We'll email you a receipt once your payment arrives.</p>
+          </div>
+        ) : <p className="muted">We'll email you how to send your donation.</p>
+      )}
+      <button type="button" className="btn btn-ghost" onClick={onAgain}>Submit another response</button>
+    </div>
+  );
+}

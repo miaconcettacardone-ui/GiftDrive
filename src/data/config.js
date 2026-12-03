@@ -4,7 +4,7 @@
    Change them and the whole site (totals, tables, form) updates.
    ===================================================================== */
 
-window.SITE = {
+const SITE = {
   orgName: "ProjectNEMO",
   driveName: "Holiday Gift Drive",
 
@@ -481,3 +481,5 @@ window.SITE = {
     { id: "st-josephs", name: "BayCare St. Joseph's Children's Hospital", type: "Children's hospital · pending Child Life approval", city: "Tampa", status: "contacting" },
   ],
 };
+
+export default SITE;
