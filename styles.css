@@ -411,3 +411,16 @@ form .grid2 > label, form .grid3 > label { align-self: end; }
 .brand-hint { display: block; font-size: .8rem; color: var(--sage-text); }
 nav a { white-space: nowrap; }
 .service-hours > .check, .service-hours > label { margin-left: 1.95rem; }
+
+/* ---------- contact + numbers pages ---------- */
+.page-top { padding-top: 3.5rem; }
+.equation { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .8rem; margin-top: 1.2rem; }
+.eq-part { display: grid; background: var(--card); border: 1px solid var(--sand); border-radius: 14px; padding: .6rem .9rem; min-width: 8.5rem; }
+.eq-part b { font: 900 1.35rem var(--display); color: var(--forest-deep); font-variant-numeric: tabular-nums; }
+.eq-part small { font-size: .8rem; color: var(--text-muted); }
+.eq-total { border-color: var(--amber); }
+.eq-total b { color: var(--amber-text); }
+.eq-op { font: 700 1.4rem var(--display); color: var(--sage-text); }
+table.items.calc td input { width: 6.5rem; max-width: 6.5rem; display: inline-block; margin: 0; text-align: right; padding: .4rem .5rem; font: inherit; border: 1px solid var(--sand); border-radius: 8px; }
+.mix-result { margin: 1rem 0 0; font-size: 1.05rem; }
+#n-cats .items-toggle summary, #n-lists .items-toggle summary { font-variant-numeric: tabular-nums; }

@@ -540,7 +540,7 @@ window.giftDriveApp = function (initialProgress) {
 
     if (!S.formEndpoint) {
       console.warn("formEndpoint is not set in config.js — submission not sent:", data);
-      return showError("Sign-ups aren't connected yet. Please use the contact form below.");
+      return showError("Sign-ups aren't connected yet. Please use our contact page.");
     }
 
     const btn = $("#submit-btn");
@@ -560,7 +560,7 @@ window.giftDriveApp = function (initialProgress) {
       loadProgress();
     } catch (err) {
       console.error(err);
-      showError("Something went wrong sending your response. Please try again, or use the contact form below.");
+      showError("Something went wrong sending your response. Please try again, or use our contact page.");
     } finally {
       btn.disabled = false;
       btn.textContent = label;
@@ -667,7 +667,7 @@ window.giftDriveApp = function (initialProgress) {
       needs: fd.getAll("need").join(", "),
       notes: (fd.get("notes") || "").trim(),
     };
-    if (!S.formEndpoint) return helpErr("Requests aren't connected yet. Please use the contact form below.");
+    if (!S.formEndpoint) return helpErr("Requests aren't connected yet. Please use our contact page.");
     const btn = $("#help-submit");
     btn.disabled = true;
     btn.textContent = "Sending…";
@@ -683,7 +683,7 @@ window.giftDriveApp = function (initialProgress) {
       $("#help-thanks").scrollIntoView({ behavior: "smooth", block: "center" });
     } catch (err) {
       console.error(err);
-      helpErr("Something went wrong sending your request. Please try again, or use the contact form below.");
+      helpErr("Something went wrong sending your request. Please try again, or use our contact page.");
     } finally {
       btn.disabled = false;
       btn.textContent = "Send request";
@@ -693,56 +693,6 @@ window.giftDriveApp = function (initialProgress) {
     helpForm.reset();
     helpForm.hidden = false;
     $("#help-thanks").hidden = true;
-  });
-
-  // ---------- contact form ----------
-  const cForm = $("#contact-form");
-  const cErr = (msg) => {
-    const e = $("#contact-error");
-    e.textContent = msg;
-    e.hidden = !msg;
-  };
-  cForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    cErr("");
-    $$("[aria-invalid]", cForm).forEach((x) => x.removeAttribute("aria-invalid"));
-    const bad = $$("input[required],textarea[required]", cForm).filter((i) => !i.checkValidity());
-    bad.forEach((i) => i.setAttribute("aria-invalid", "true"));
-    if (bad.length) {
-      bad[0].focus();
-      return cErr("Please fill in your name, a valid email and your message.");
-    }
-    const fd = new FormData(cForm);
-    if (fd.get("website")) return;
-    const data = {
-      type: "contact",
-      firstName: fd.get("firstName").trim(), lastName: (fd.get("lastName") || "").trim(),
-      email: fd.get("email").trim(), phone: (fd.get("phone") || "").trim(),
-      organization: "", contactPref: "Email",
-      topic: fd.get("topic"), message: fd.get("message").trim().slice(0, 5000),
-    };
-    if (!S.formEndpoint) return cErr("Messages aren't connected yet.");
-    const btn = $("#contact-submit");
-    btn.disabled = true;
-    btn.textContent = "Sending…";
-    try {
-      const res = await fetch(S.formEndpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(data) });
-      const out = await res.json().catch(() => ({}));
-      if (!res.ok || out.ok === false) throw new Error(out.error || "Request failed");
-      cForm.hidden = true;
-      $("#contact-thanks").hidden = false;
-    } catch (err) {
-      console.error(err);
-      cErr("Something went wrong sending your message. Please try again in a minute.");
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "Send message";
-    }
-  });
-  $("#contact-again").addEventListener("click", () => {
-    cForm.reset();
-    cForm.hidden = false;
-    $("#contact-thanks").hidden = true;
   });
 
   // ---------- live progress (read from Google Sheet) ----------

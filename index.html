@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png" />
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
   <meta name="theme-color" content="#1a3c2a" />
-  <link rel="stylesheet" href="styles.css?v=20261203c" />
+  <link rel="stylesheet" href="styles.css?v=20261203d" />
 </head>
 <body>
   <header class="topbar">
@@ -82,6 +82,7 @@
         <div id="supply-lists"></div>
 
         <div class="grand" id="grand"></div>
+        <p class="fineprint"><a href="numbers.html"><strong>See all the math and how many people it takes →</strong></a></p>
         <p class="fineprint"><strong>Where the total comes from:</strong> it's what everything on this page would cost to buy, using estimated store prices. That's every care package and animal bundle, the wishlists our partners sent us, and supplies for the wrapping event. Every item you donate and every dollar you give counts toward it. The total may change as partners confirm what they need.</p>
       </div>
     </section>
@@ -126,7 +127,7 @@
         <h2>Donation Guidelines</h2>
         <ul class="guide-list">
           <li><strong>New and unused only.</strong> Keep items in their original packaging where possible.</li>
-          <li><strong>Stick to the list.</strong> Shelters and rescues asked for these specific items. If you'd like to swap something, email us first.</li>
+          <li><strong>Stick to the list.</strong> Shelters and rescues asked for these specific items. If you'd like to swap something, <a href="contact.html">contact us</a> first.</li>
           <li><strong>Wrapping is optional.</strong> Unwrapped is fine; we'll wrap at the contest. If you do wrap, please don't write on the wrapping. Put a sticky note on each gift saying what's inside and which package it's for (e.g. "Kids 4–8 · crayons").</li>
           <li><strong>Ordering online?</strong> Check the delivery date before you buy, so everything arrives in time for your drop-off or pickup.</li>
           <li><strong>Outside the area?</strong> If you live more than 50 miles outside Pinellas County, please drop your items off yourself or donate money or time instead. We can't pick items up, pay for shipping or delivery, or count on shipped packages arriving on time and undamaged.</li>
@@ -397,39 +398,6 @@
       </div>
     </section>
 
-    <!-- CONTACT -->
-    <section id="contact" class="section">
-      <div class="wrap narrow">
-        <p class="section-label">Questions?</p>
-        <h2>Contact Us</h2>
-        <p class="section-lead">Send us a message and a member of the team will get back to you.</p>
-        <form id="contact-form" class="card" novalidate>
-          <div class="grid2">
-            <label>First name *<input name="firstName" required autocomplete="given-name" /></label>
-            <label>Last name <span class="muted">(optional)</span><input name="lastName" autocomplete="family-name" /></label>
-            <label>Email *<input name="email" type="email" required autocomplete="email" /></label>
-            <label>Phone <span class="muted">(optional)</span><input name="phone" type="tel" autocomplete="tel" /></label>
-          </div>
-          <label>What's it about?
-            <select name="topic">
-              <option>General question</option><option>Donating items</option><option>Donating money</option>
-              <option>Volunteering</option><option>Pickup or delivery</option><option>Partner organisation</option><option>Something else</option>
-            </select>
-          </label>
-          <label>Message *<textarea name="message" rows="5" required></textarea></label>
-          <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off" /></label>
-          <p class="form-error" id="contact-error" role="alert" hidden></p>
-          <button type="submit" class="btn btn-block" id="contact-submit">Send message</button>
-          <p class="hint privacy-note">Emergency? Call 911. We usually reply within a day or two.</p>
-        </form>
-        <div class="card thanks" id="contact-thanks" hidden>
-          <div class="thanks-icon" data-icon="check"></div>
-          <h3 class="h3">Message sent</h3>
-          <p>Thanks for getting in touch. We'll reply to the email you gave us.</p>
-          <button class="btn btn-ghost" id="contact-again" type="button">Send another message</button>
-        </div>
-      </div>
-    </section>
 
 
   </main>
@@ -447,7 +415,8 @@
         </div>
         <div>
           <h4>Contact &amp; Support</h4>
-          <a href="#contact">Contact us</a>
+          <a href="contact.html">Contact us</a>
+          <a href="numbers.html">How the numbers work</a>
           <a href="#shop">Where to shop</a>
         </div>
       </div>
@@ -461,9 +430,9 @@
     </div>
   </footer>
 
-  <script src="config.js?v=20261203c"></script>
-  <script src="icons.js?v=20261203c"></script>
-  <script src="app.js?v=20261203c"></script>
-  <script src="sheet-content.js?v=20261203c"></script>
+  <script src="config.js?v=20261203d"></script>
+  <script src="icons.js?v=20261203d"></script>
+  <script src="app.js?v=20261203d"></script>
+  <script src="sheet-content.js?v=20261203d"></script>
 </body>
 </html>

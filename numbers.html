@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en" class="loading">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How the numbers work · Holiday Gift Drive · ProjectNEMO</title>
+  <meta name="description" content="All the math behind ProjectNEMO's Holiday Gift Drive goal, and how many people it takes to reach it." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png" />
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
+  <meta name="theme-color" content="#1a3c2a" />
+  <link rel="stylesheet" href="styles.css?v=20261203d" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a href="index.html" class="brand" aria-label="Project NEMO — Home">
+        <img src="images/nemo-logo-nav-white-240.png" alt="Project NEMO" class="brand-logo" width="512" height="240" />
+        <img src="images/nemo-logo-round-white-640.png" alt="Project NEMO" class="brand-round" width="640" height="640" />
+      </a>
+      <nav>
+        <a href="index.html#progress">Progress</a>
+        <a href="index.html#needs">What We Need</a>
+        <a href="index.html#partners">Who It Helps</a>
+        <a href="index.html#shop">Where to Shop</a>
+        <a href="index.html#drive-bys">Need Help?</a>
+        <a href="index.html#help" class="nav-cta">Get Involved</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="section page-top">
+      <div class="wrap">
+        <p class="section-label">Behind the goal</p>
+        <h2>How the Numbers Work</h2>
+        <p class="section-lead">Every number on our site comes from the list of what our partners asked for, multiplied by estimated store prices. Here's all the math, and what it would take to get there.</p>
+        <div class="grand" id="n-summary"></div>
+        <p class="equation" id="n-equation"></p>
+      </div>
+    </section>
+
+    <section class="section alt">
+      <div class="wrap">
+        <p class="section-label">What it would take</p>
+        <h2>How Many People at Each Amount</h2>
+        <p class="section-lead" id="n-left-lead"></p>
+        <div class="table-wrap card"><table class="items" id="n-people"></table></div>
+
+        <h3 class="h3 mt">Try a mix</h3>
+        <p class="muted">Most drives get a mix of small and large gifts. Change the numbers to see how far a mix would go.</p>
+        <div class="card"><div class="table-wrap"><table class="items calc" id="n-mix"></table></div><p class="mix-result" id="n-mix-result"></p></div>
+
+        <h3 class="h3 mt">Or cover whole packages</h3>
+        <p class="muted">What one package costs, and what it would cost to cover every package still needed.</p>
+        <div class="table-wrap card"><table class="items" id="n-packages"></table></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <p class="section-label">Item by item</p>
+        <h2>Care Packages &amp; Animal Bundles</h2>
+        <p class="section-lead">Every package gets one of each item. Package cost = the items added up. Subtotal = package cost × how many packages.</p>
+        <div id="n-cats"></div>
+
+        <h3 class="h3 mt">Wishlists</h3>
+        <p class="muted">Each wishlist total = quantity × cost for every item, added up.</p>
+        <div id="n-lists"></div>
+      </div>
+    </section>
+
+    <section class="section alt">
+      <div class="wrap narrow">
+        <p class="section-label">Fine print</p>
+        <h2>How We Count</h2>
+        <ul class="guide-list">
+          <li><strong>Prices are estimates.</strong> We used typical store and bulk prices in Pinellas County. Real prices change, and buying in bulk often costs less.</li>
+          <li><strong>Quantities come from our partners.</strong> Package counts and wishlist amounts are what each organisation told us they need. They may change as partners confirm.</li>
+          <li><strong>Pledged items count at their estimated price,</strong> and only up to the amount we need. Extra items still help but don't add to the total.</li>
+          <li><strong>Money pledges count when they're made.</strong> The money box on the main page shows what has actually been received and spent.</li>
+          <li><strong>Every dollar goes to items on this list.</strong> <span data-tax-note></span></li>
+        </ul>
+        <p class="mt"><a class="btn" href="index.html#help">Get involved</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-grid">
+      <div class="footer-cols">
+        <div>
+          <h4>Gift Drive</h4>
+          <a href="index.html#needs">What We Need</a>
+          <a href="index.html#partners">Who It Helps</a>
+          <a href="index.html#timeline">Timeline</a>
+          <a href="index.html#help">Get Involved</a>
+          <a href="index.html#drive-bys">Request help</a>
+        </div>
+        <div>
+          <h4>Contact &amp; Support</h4>
+          <a href="index.html#contact">Contact us</a>
+          <a href="index.html#shop">Where to shop</a>
+        </div>
+      </div>
+      <img src="images/nemo-logo-round-white-640.png" alt="Project NEMO" class="footer-logo" width="640" height="640" loading="lazy" />
+    </div>
+    <div class="wrap footer-note"><p data-tax-note></p></div>
+    <div class="wrap footer-bottom">
+      <span>© <span id="year"></span> ProjectNEMO. All rights reserved.</span>
+      <span>Educate · Conserve · Protect</span>
+      <a href="packing.html">Packing lists</a> · <span class="with-icon built">Built with <span class="heart" data-icon="heart"></span> for the planet</span>
+    </div>
+  </footer>
+
+  <script src="config.js?v=20261203d"></script>
+  <script src="icons.js?v=20261203d"></script>
+  <script src="numbers.js?v=20261203d"></script>
+  <script src="sheet-content.js?v=20261203d"></script>
+</body>
+</html>
