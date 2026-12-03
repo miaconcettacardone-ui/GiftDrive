@@ -132,7 +132,7 @@
           <li><strong>Outside the area?</strong> If you live more than 50 miles outside Pinellas County, please drop your items off yourself or donate money or time instead. We can't pick items up, pay for shipping or delivery, or count on shipped packages arriving on time and undamaged.</li>
           <li><strong>Keep your donation together.</strong> If you're giving several items, put them all in one box or bag with your name on it, so nothing gets separated or lost.</li>
           <li><strong>Hospitals and some shelters inspect donations.</strong> We confirm each partner's policy (for example on plush toys and blankets) before delivery.</li>
-          <li><strong>Drop off or we pick up.</strong> Choose a drop-off window, or ask us to pick up from you. For pickups, we'll contact you to find a time that works.</li>
+          <li><strong>Drop off or we pick up.</strong> Choose a drop-off window, or ask us to pick up from you (Pinellas County addresses only). For pickups, we'll contact you to find a time that works.</li>
           <li><strong>Money pledges</strong> are spent only on supplies from this list, for the packages or organisations you choose.</li>
         </ul>
       </div>
@@ -212,7 +212,7 @@
             <p class="field-label">How will the items get to us? *</p>
             <div class="radio-stack">
               <label class="check"><input type="radio" name="handoff" value="dropoff" required /> I'll drop them off</label>
-              <label class="check"><input type="radio" name="handoff" value="pickup" /> Please pick them up from me</label>
+              <label class="check"><input type="radio" name="handoff" value="pickup" /> Please pick them up from me (Pinellas County only)</label>
             </div>
             <fieldset class="sub-fs" data-dropoff hidden disabled>
               <label>Drop-off window *
@@ -224,12 +224,14 @@
               </label>
             </fieldset>
             <fieldset class="sub-fs" data-pickup hidden disabled>
+              <p class="hint">We only pick up within Pinellas County. Outside it, please choose a drop-off time instead.</p>
               <label>Street address *<input name="pickupStreet" required autocomplete="street-address" /></label>
               <div class="grid3">
                 <label>City *<input name="pickupCity" required autocomplete="address-level2" /></label>
                 <label>ZIP *<input name="pickupZip" required inputmode="numeric" autocomplete="postal-code" /></label>
                 <label>Best days &amp; times *<input name="pickupTimes" required placeholder="e.g. weekday evenings, Sat morning" /></label>
               </div>
+              <label class="check"><input type="checkbox" name="pickupInPinellas" required /> This address is in Pinellas County. *</label>
               <label class="check"><input type="checkbox" name="pickupContact" required /> I agree to be contacted by phone, text or email to set up a pickup time that works for me. *</label>
               <p class="hint">Your address is only used to arrange this pickup and is never shared.</p>
             </fieldset>
