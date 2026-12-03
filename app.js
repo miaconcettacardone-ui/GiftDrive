@@ -177,10 +177,14 @@ window.giftDriveApp = function (initialProgress) {
       })
       .join("");
 
+    const sumKind = (k) => S.supplies.filter((g) => supplyKind(g) === k).reduce((s, g) => s + g.total, 0);
+    const peopleLists = sumKind("people"), animalAll = animalTotal + sumKind("animals"), eventTotal = sumKind("event");
+    const peoplePkgs = people.reduce((s, c) => s + c.packages, 0);
     $("#grand").innerHTML = `
-      <div><span>Care packages for people</span><b>${money0(peopleTotal)}</b></div>
-      <div><span>Shelter bundles</span><b>${money0(animalTotal)}</b></div>
-      <div><span>Supply wishlists</span><b>${money0(bulkTotal)}</b></div>
+      <div><span>${peoplePkgs} care packages for people</span><b>${money0(peopleTotal)}</b></div>
+      <div><span>Partner wishlists for people</span><b>${money0(peopleLists)}</b></div>
+      <div><span>Animal bundles &amp; supplies</span><b>${money0(animalAll)}</b></div>
+      <div><span>Wrapping event</span><b>${money0(eventTotal)}</b></div>
       <div><span>Total goal</span><b>${money0(grandTotal)}</b></div>`;
   }
   renderNeeds();
