@@ -22,9 +22,9 @@ function setupEmail() {
 // Who gets an email for each new sign-up. Leave "" to turn off.
 const NOTIFY_EMAIL = "";
 
-// Who gets an email for each help request. Leave "" to send them to the
-// Google account that owns this script (you).
-const HELP_ALERT_EMAIL = "";
+// Where contact-form messages and help requests are emailed.
+// Leave "" to send them to the Google account that owns this script.
+const HELP_ALERT_EMAIL = "inquiry@projectnemo.org";
 
 // Email each person a receipt / shopping list after they sign up.
 // Free Gmail accounts can send about 100 emails a day from Apps Script.
