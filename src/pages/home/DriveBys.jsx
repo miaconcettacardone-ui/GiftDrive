@@ -44,7 +44,7 @@ export default function DriveBys() {
     try {
       await send(S.formEndpoint, data);
       const when = (S.timeline.find((t) => /deliver/i.test(t.label)) || {}).dateLabel || "on delivery days";
-      setDone(`We've received your request${data.forWho === "Myself / my family" ? "" : " about someone who could use help"}. A volunteer will follow up ${email ? "by email" : "by phone"} if we can help during our drive-bys (${when}).`);
+      setDone(`We've received your request${data.forWho === "Myself / my family" ? "" : " about someone who could use help"}. A volunteer will follow up ${email ? "by email" : "by phone"} if we can bring a care package on our delivery days (${when}).`);
       setTimeout(() => document.getElementById("drive-bys")?.scrollIntoView({ behavior: "smooth", block: "start" }), 30);
     } catch (err) {
       console.error(err);
@@ -57,9 +57,9 @@ export default function DriveBys() {
   return (
     <section id="drive-bys" className="section">
       <div className="wrap narrow">
-        <p className="section-label">Drive-bys</p>
+        <p className="section-label">Care package drop-offs</p>
         <h2>Know Someone Who Needs Help?</h2>
-        <p className="section-lead">On delivery days, volunteer teams drive care packages straight to neighbors experiencing homelessness and to families we know are struggling. Everyone gets to choose a package. You can ask for help for yourself, or tell us about someone who could use it.</p>
+        <p className="section-lead">On delivery days, volunteer teams bring care packages straight to neighbors experiencing homelessness and to families we know are struggling. Everyone gets to choose a package. You can ask for help for yourself, or tell us about someone who could use it.</p>
         <div className="emergency" role="note">
           <p><strong>In an emergency, call 911.</strong> If someone is in danger, hurt or seriously ill, please do not call us: call 911.</p>
           <p>Need shelter, food or other services now? Call or text <a href="tel:211"><strong>211</strong></a> (2-1-1 Tampa Bay Cares). Mental health crisis: call or text <a href="tel:988"><strong>988</strong></a>.</p>
@@ -115,7 +115,7 @@ export default function DriveBys() {
             </fieldset>
             {error && <p ref={errRef} className="form-error" role="alert">{error}</p>}
             <button type="submit" className="btn btn-block" disabled={sending}>{sending ? "Sending…" : "Send request"}</button>
-            <p className="hint privacy-note">Requests are private. Only the drive organisers see them, and we never share or publish anyone's details.</p>
+            <p className="hint privacy-note">Requests are private. Only the drive organisers see them, and we never share or publish anyone's details. <a href="/privacy.html">Privacy</a></p>
           </form>
         )}
       </div>

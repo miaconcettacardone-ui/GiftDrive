@@ -139,6 +139,7 @@ function Footer() {
             <h4>For volunteers</h4>
             <a href="/packing.html">Printable packing lists</a>
             <a href="/the-math.html">How the numbers work</a>
+            <a href="/privacy.html">Privacy</a>
           </div>
         </div>
         <img src="/images/nemo-logo-round-white-640.png" alt="Project NEMO" className="footer-logo" width="640" height="640" loading="lazy" />
@@ -147,7 +148,7 @@ function Footer() {
       <div className="wrap footer-bottom">
         <span>© {new Date().getFullYear()} ProjectNEMO. All rights reserved.</span>
         <span>Nature · Education · Mission · Outreach</span>
-        <span className="with-icon built">Built with <span className="heart"><Icon name="heart" /></span> for the planet</span>
+        <span className="with-icon built">Built with <span className="heart"><Icon name="heart" /><span className="sr-only">love</span></span> for the planet</span>
       </div>
     </footer>
   );

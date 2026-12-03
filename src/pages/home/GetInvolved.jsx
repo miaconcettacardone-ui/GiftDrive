@@ -252,7 +252,7 @@ export default function GetInvolved() {
         <p className="section-lead">Choose how you'd like to help. We'll follow up by email with the details.</p>
         <div className="choices" role="radiogroup" aria-label="How would you like to help?">
           {choice("items", "gift", "Donate items", "Buy items from the list and drop them off, or request a pickup.")}
-          {choice("money", "money", "Donate money", "We'll shop in bulk where you want it to go.")}
+          {choice("money", "money", "Pledge money", "Tell us how much now. We'll show you how to pay right after, and shop in bulk where you want it to go.")}
           {choice("volunteer", "volunteer", "Volunteer", "Wrap gifts, deliver them, or both. Service hours available.")}
         </div>
 
@@ -356,7 +356,7 @@ export default function GetInvolved() {
 
                 <div className="promise">
                   <strong>Your pledge is a promise.</strong>
-                  <p>As soon as you pledge, we tell the hospital, shelters and families what's coming, and we stop asking other people for those items. If a pledge never arrives, a child, family or animal may go without something we promised them.</p>
+                  <p>As soon as you pledge, we count those items as covered and stop asking other people for them. If they never arrive, a child, family or animal may go without.</p>
                   <label className="check"><input type="checkbox" name="itemPromise" checked={f.itemPromise} onChange={set("itemPromise")} {...bad("itemPromise")} /> I promise to buy everything I've pledged and get it to you as arranged. If anything changes, I'll tell you right away (at least 3 days before my drop-off or pickup) so someone else can cover it. *</label>
                 </div>
                 <label className="check"><input type="checkbox" checked={f.thankPublicly} onChange={set("thankPublicly")} /> You can thank me by name (for example on social media or our thank-you list).</label>
@@ -491,7 +491,7 @@ export default function GetInvolved() {
             <button type="submit" className="btn btn-block" disabled={sending}>
               {sending ? "Sending…" : type === "items" ? "Pledge these items" : type === "money" ? "Pledge my donation" : "Sign me up"}
             </button>
-            <p className="hint privacy-note">We only use your details to run this drive. We never share or sell them, and we never publish donors' names without asking.</p>
+            <p className="hint privacy-note">We never share or sell your details, and we never publish donors' names without asking. <a href="/privacy.html">Privacy</a></p>
           </form>
         )}
 

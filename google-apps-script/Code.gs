@@ -93,10 +93,16 @@ function doPost(e) {
     const base = [new Date(), d.firstName, d.lastName, d.email, phone, d.organization, d.contactPref];
     sheet.appendRow(base.concat(tab.row(d)).map(clean));
 
-    if (d.type === "contact") {
-      try { forwardContactMessage(d); } catch (err) { console.error("Contact forward failed", err); }
-    } else if (d.type === "help") {
-      try { alertHelpRequest(d); } catch (err) { console.error("Help alert failed", err); }
+    if (d.type === "contact" || d.type === "help") {
+      // Email it to you, and note on the row whether that worked.
+      let status;
+      try {
+        status = "Sent " + fmtTime() + " to " + (d.type === "contact" ? forwardContactMessage(d) : alertHelpRequest(d));
+      } catch (err) {
+        status = "FAILED: " + String(err && err.message || err);
+        console.error("Team email failed", err);
+      }
+      noteOnLastRow(sheet, "Emailed to you", status);
     } else if (NOTIFY_EMAIL) {
       MailApp.sendEmail(NOTIFY_EMAIL, `New ${tab.name.replace(/s$/, "")}: ${d.firstName} ${d.lastName}`,
         JSON.stringify(d, null, 2));
@@ -257,7 +263,7 @@ function sendReceipt(d) {
   } else if (d.type === "help") {
     subject = "We received your request";
     body = `<p>Hi ${first},</p>
-      <p>Thank you for reaching out to the ProjectNEMO Holiday Gift Drive. A volunteer will follow up if we can help during our drive-bys.</p>
+      <p>Thank you for reaching out to the ProjectNEMO Holiday Gift Drive. A volunteer will follow up if we can bring you a care package on our delivery days.</p>
       <p style="background:#fbeae8;padding:10px 12px;border-radius:8px"><b>In an emergency, call 911.</b> For shelter, food or other services, call or text <b>211</b>.
       Mental health crisis: call or text <b>988</b>. We're a volunteer gift drive: we can't provide medical care, emergency help, shelter or money,
       and we can't promise to reach every request.</p>`;
@@ -281,7 +287,7 @@ function sendReceipt(d) {
 // Emails the request to you (plain text; only goes to your own inbox).
 function alertHelpRequest(d) {
   const to = HELP_ALERT_EMAIL || NOTIFY_EMAIL || Session.getEffectiveUser().getEmail();
-  if (!to) return;
+  if (!to) throw new Error("No email address to send to");
   const lines = [
     `For: ${d.forWho || ""}`, `Area: ${d.area || ""}`,
     `Adults: ${d.adults || "-"}   Kids: ${d.kids || "-"}   Kids' ages: ${d.kidsAges || "-"}`,
@@ -289,19 +295,21 @@ function alertHelpRequest(d) {
     `Contact: ${d.firstName} ${d.lastName || ""}  ${d.phone || ""}  ${d.email || ""}`, "",
     "Saved on the Help Requests tab of your Gift Drive sheet.",
   ];
-  MailApp.sendEmail(to, `Gift Drive help request: ${String(d.area || "").slice(0, 60)}`, lines.join("\n"));
+  MailApp.sendEmail({ to: to, subject: `Gift Drive help request: ${String(d.area || "").slice(0, 60)}`, body: lines.join("\n"), name: "Gift Drive help requests" });
+  return to;
 }
 
 // Sends a contact-form message to you. Hitting Reply answers the sender directly.
 function forwardContactMessage(d) {
   const to = HELP_ALERT_EMAIL || NOTIFY_EMAIL || Session.getEffectiveUser().getEmail();
-  if (!to) return;
+  if (!to) throw new Error("No email address to send to");
   const body = [
     `From: ${d.firstName} ${d.lastName || ""} <${d.email}>${d.phone ? "  " + d.phone : ""}`,
     `Topic: ${d.topic || "-"}`, "", String(d.message || "").slice(0, 5000), "",
     "Saved on the Messages tab of your Gift Drive sheet.",
   ].join("\n");
   MailApp.sendEmail({ to: to, subject: `Gift Drive message: ${d.topic || "Contact form"}`, body: body, replyTo: d.email, name: "Gift Drive contact form" });
+  return to;
 }
 
 // ---------- how to pay ----------
@@ -349,6 +357,8 @@ function onOpen() {
   SpreadsheetApp.getUi().createMenu("Gift Drive")
     .addItem("Send receipts for received money", "sendDonationReceipts")
     .addItem("Send thank-yous for dropped-off items", "sendItemThankYous")
+    .addSeparator()
+    .addItem("Send me a test email", "sendTestEmail")
     .addToUi();
 }
 
@@ -450,6 +460,33 @@ function sendItemThankYous() {
     t.sheet.getRange(x.row, t.col("Thank-you sent") + 1).setValue(new Date());
   });
   ui.alert(`Sent ${todo.length} thank-you email(s).`);
+}
+
+// Writes `value` into the named column of the newest row (adds the column if needed).
+function noteOnLastRow(sheet, header, value) {
+  const width = sheet.getLastColumn();
+  const heads = sheet.getRange(1, 1, 1, width).getValues()[0].map(String);
+  let col = heads.indexOf(header) + 1;
+  if (!col) {
+    col = width + 1;
+    sheet.getRange(1, col).setValue(header).setFontWeight("bold");
+  }
+  sheet.getRange(sheet.getLastRow(), col).setValue(clean(value));
+}
+function fmtTime() {
+  return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "MMM d, h:mm a");
+}
+
+// Gift Drive menu → "Send me a test email": checks that the script can email you.
+function sendTestEmail() {
+  const ui = SpreadsheetApp.getUi();
+  const to = HELP_ALERT_EMAIL || NOTIFY_EMAIL || Session.getEffectiveUser().getEmail();
+  try {
+    MailApp.sendEmail({ to: to, subject: "Gift Drive test email " + fmtTime(), body: "If you can read this, the Gift Drive sheet can email you. Contact-form messages and help requests will arrive the same way.", name: "Gift Drive contact form" });
+    ui.alert("Test email sent", "Sent to " + to + ".\n\nIt can take a minute. If it's not in your Inbox, check Spam and All Mail, and search Gmail for \"Gift Drive test email\". Mail you send to yourself sometimes skips the Inbox.\n\nEmails left today: " + MailApp.getRemainingDailyQuota(), ui.ButtonSet.OK);
+  } catch (err) {
+    ui.alert("Couldn't send", String(err && err.message || err) + "\n\nIf it mentions permission, run this again and approve the email permission.", ui.ButtonSet.OK);
+  }
 }
 
 function getTab(tab) {

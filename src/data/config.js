@@ -449,8 +449,8 @@ const SITE = {
              "direct"     = we deliver ourselves, no organisation in between
      ------------------------------------------------------------------- */
   orgs: [
-    { id: "families", name: "Neighbors & local families in need", type: "Drive-bys by our volunteers", city: "Pinellas County", status: "direct",
-      about: "On drive-bys, our volunteers bring packages straight to neighbors experiencing homelessness and families we know are struggling. We never publish or share their names or details." },
+    { id: "families", name: "Neighbors & local families in need", type: "Care package drop-offs by our volunteers", city: "Pinellas County", status: "direct",
+      about: "On delivery days, our volunteers bring care packages straight to neighbors experiencing homelessness and families we know are struggling. We never publish or share their names or details." },
     { id: "jfcs", name: "Gulf Coast JFCS", type: "Foster care & older adults", city: "Clearwater", status: "confirmed",
       about: "Foster care kids and older adults (40–60). Their wishlist: toiletries, blankets, pens, books, socks, pajamas, toys, underwear and oral hygiene." },
     { id: "casa", name: "CASA Pinellas", type: "Domestic-violence family protection", city: "St. Petersburg", status: "confirmed",

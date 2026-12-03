@@ -11,6 +11,7 @@ export default defineConfig({
         main: resolve(__dirname, "index.html"),
         math: resolve(__dirname, "the-math.html"),
         contact: resolve(__dirname, "contact.html"),
+        privacy: resolve(__dirname, "privacy.html"),
         packing: resolve(__dirname, "packing.html"),
       },
     },

@@ -85,6 +85,7 @@ export default function Contact() {
             <a className="side-link" href="/#drive-bys"><Icon name="heart" /> Ask for help or tell us about someone</a>
             <a className="side-link" href="/#needs"><Icon name="backpack" /> See what we need</a>
             <a className="side-link" href="/the-math.html"><Icon name="money" /> How the numbers work</a>
+            <a className="side-link" href="/privacy.html"><Icon name="check" /> How we use your details</a>
             <p className="hint">In an emergency, call 911. For shelter, food or other services, call or text 211.</p>
           </aside>
         </div>
