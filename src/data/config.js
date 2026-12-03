@@ -38,15 +38,14 @@ const SITE = {
 
   // Shown at the top of the home page. A blank line (\n\n) starts a new paragraph.
   mission:
-    "We collect and provide thoughtful gifts and essential supplies to people and animals in need throughout Pinellas County. " +
-    "From blankets, clothing, toys and books to hygiene products, medical supplies, and everyday necessities, each donation helps bring comfort, dignity and a little joy to someone who needs it.\n\n" +
-    "Our gifts reach local families we support directly, individuals experiencing homelessness, foster youth, survivors of domestic violence, seniors, hospital patients, " +
-    "and animals in need through shelters, rescues and rehabilitation organizations.\n\n" +
-    "Before delivery, we bring volunteers together for a community gift-wrapping event, where teams compete to create the most creative and memorable gift packages.",
+    "We collect and provide gifts and essential supplies to people and animals in need throughout the Pinellas County area. " +
+    "Donations include blankets, clothing, toys, hygiene products, books and more, supporting local families, individuals experiencing homelessness, " +
+    "foster youth, survivors of domestic violence, seniors, hospital patients, and animal shelters and rescues.\n\n" +
+    "Before delivery, volunteers come together for a fun gift-wrapping event, where teams compete to create the most creative packages.",
 
   missionExtra:
-    "Individual care packages are valued at approximately $15–$20 and are thoughtfully assembled around the needs of their recipients. " +
-    "We also collect bulk quantities of essential supplies for homeless shelters, animal shelters, wildlife rehabilitation centers and farm sanctuaries.",
+    "Individual care packages are valued at approximately $15–$20 and tailored to each recipient's needs. " +
+    "We also collect bulk quantities of essential supplies for shelters, wildlife rehabilitation centers and farm sanctuaries.",
 
   // Key dates (dateLabel overrides how the date is shown)
   timeline: [
