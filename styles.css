@@ -424,3 +424,9 @@ nav a { white-space: nowrap; }
 table.items.calc td input { width: 6.5rem; max-width: 6.5rem; display: inline-block; margin: 0; text-align: right; padding: .4rem .5rem; font: inherit; border: 1px solid var(--sand); border-radius: 8px; }
 .mix-result { margin: 1rem 0 0; font-size: 1.05rem; }
 #n-cats .items-toggle summary, #n-lists .items-toggle summary { font-variant-numeric: tabular-nums; }
+
+/* ---------- menu: keep it on one line as the screen narrows ---------- */
+@media (max-width: 1240px) { nav { gap: 1.2rem; } nav a:not(.nav-cta) { letter-spacing: .5px; } .nav-cta { padding: .55rem 1.1rem; } }
+@media (max-width: 1080px) { nav a[href$="#progress"] { display: none; } }
+@media (max-width: 960px) { nav a[href$="#partners"] { display: none; } }
+@media (max-width: 860px) { nav a[href$="#shop"] { display: none; } }
