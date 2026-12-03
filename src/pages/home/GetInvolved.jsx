@@ -548,7 +548,7 @@ function Thanks({ data: d, emailed, onAgain }) {
         </div>
       )}
       {d.type === "money" && (
-        (S.venmo || S.paypalMe || S.paymentLink || S.zelle) ? (
+        (S.venmo || S.paypalMe || S.paymentLink || S.zelle || S.zelleQR) ? (
           <div className="pay-box">
             {d.code && <><p className="pledge-code">Your pledge code: <strong>{d.code}</strong> <CopyButton text={d.code} /></p><p className="muted">{S.payNote}</p></>}
             <div className="pay-btns">
@@ -556,6 +556,12 @@ function Thanks({ data: d, emailed, onAgain }) {
               {S.paypalMe && <a className="btn" target="_blank" rel="noopener noreferrer" href={`https://paypal.me/${encodeURIComponent(S.paypalMe)}/${amt}`}>Pay with PayPal</a>}
               {S.paymentLink && <a className="btn" target="_blank" rel="noopener noreferrer" href={S.paymentLink}>{S.paymentLabel}</a>}
             </div>
+            {S.zelleQR && (
+              <div className="zelle-qr">
+                <img src={S.zelleQR} alt="Zelle QR code for ProjectNEMO's gift drive" width="220" />
+                <p><strong>Pay with Zelle:</strong> open your bank's app, choose Zelle, and scan this code. Send {money(d.amount)} and put <strong>{d.code || "your pledge code"}</strong> in the memo.</p>
+              </div>
+            )}
             {S.zelle && <p>Zelle: send {money(d.amount)} to <strong>{S.zelle}</strong> <CopyButton text={S.zelle} /></p>}
             <p className="hint">We'll email you a receipt once your payment arrives.</p>
           </div>

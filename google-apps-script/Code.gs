@@ -32,6 +32,7 @@ const SEND_RECEIPTS = true;
 const FROM_NAME = "ProjectNEMO Gift Drive";
 const CONTACT_EMAIL = "inquiry@projectnemo.org"; // replies go here
 const SITE_URL = "https://giftdrive.projectnemo.org";
+const ZELLE_QR_URL = SITE_URL + "/images/zelle-qr.png"; // shown in money receipts; "" to hide
 const PAYMENT_LINK = ""; // fallback only: set paymentLink on the "Site: Settings" tab instead
 const TAX_NOTE = "ProjectNEMO is not a registered 501(c)(3) nonprofit, so donations are not tax-deductible."; // fallback for taxNote
 const RECEIPT_PREFIX = "GD26-";
@@ -335,6 +336,7 @@ function payOptionsHtml(amount, code, name, paymentLink) {
   if (/^[A-Za-z0-9_-]{2,40}$/.test(venmo)) opts.push(`<li><b>Venmo:</b> ${link(`https://venmo.com/${venmo}?txn=pay&amount=${amt}&note=${note}`, "@" + venmo)}</li>`);
   if (/^[A-Za-z0-9]{2,40}$/.test(paypal)) opts.push(`<li><b>PayPal:</b> ${link(`https://paypal.me/${paypal}/${amt}`, "paypal.me/" + paypal)} (choose "Friends and Family" if you can)</li>`);
   if (zelle && zelle.length < 80) opts.push(`<li><b>Zelle:</b> ${h(zelle)}</li>`);
+  if (ZELLE_QR_URL) opts.push(`<li><b>Zelle:</b> open your bank's app, choose Zelle and scan this code (put your pledge code in the memo):<br><img src="${ZELLE_QR_URL}" alt="Zelle QR code" width="200" style="margin-top:8px"></li>`);
   if (/^https?:\/\//.test(paymentLink || "")) opts.push(`<li>${link(paymentLink, setting("paymentLabel", "Pay online"))}</li>`);
   if (!opts.length) return "<p>We'll email you how to send your donation.</p>";
   return `<p><b>How to send ${usd(amount)}:</b></p><ul>${opts.join("")}</ul>
