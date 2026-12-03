@@ -377,11 +377,11 @@ window.SITE = {
     {
       id: "birds", name: "Bird rescue", icon: "feather",
       stores: ["PetSmart", "Petco", "Walmart"], shops: ["chewy", "walmart", "amazon"],
-      blurb: "Matched to Birds in Helping Hands' wishlist.",
-      note: "Quantities will be updated once they tell us how many birds they're caring for.",
+      blurb: "Matched to Birds in Helping Hands' wishlist. They go through about 25 lb of seed every two weeks.",
+      note: "Patient numbers change through the year. Four bags of seed covers about two months.",
       goesTo: ["birds"],
       items: [
-        { id: "bd-seed", name: "Pigeon & dove seed (25 lb bag)", qty: 3, cost: 20.0, brand: "Any pigeon & dove seed mix" },
+        { id: "bd-seed", name: "Pigeon & dove seed (25 lb bag)", qty: 4, cost: 20.0, brand: "Any pigeon & dove seed mix" },
         { id: "bd-warmers", name: "Body & hand warmers (10-packs)", qty: 5, cost: 10.0, brand: "HotHands" },
         { id: "bd-pads", name: "Puppy pads", qty: 100, cost: 0.25, brand: "Amazon Basics or Frisco puppy pads" },
       ],
@@ -473,7 +473,7 @@ window.SITE = {
     { id: "spca", name: "SPCA Tampa Bay", type: "Animal shelter", city: "Largo", status: "confirmed", link: "https://spcatampabay.org/wish-list/" },
     { id: "suncoast", name: "Suncoast Animal League", type: "Animal shelter", city: "Palm Harbor", status: "contacting" },
     { id: "birds", name: "Birds in Helping Hands", type: "Bird & wildlife rescue", city: "Pinellas", status: "confirmed",
-      about: "Needs pigeon and dove seed, body and hand warmers, and puppy pads. Quantities to follow once we know how many birds they care for." , link: "https://birdsinhelpinghands.org/wish-list" },
+      about: "Cares for injured and orphaned birds, going through about 25 lb of seed every two weeks (patient numbers change). Needs pigeon and dove seed, body and hand warmers, and puppy pads.", link: "https://birdsinhelpinghands.org/wish-list" },
     { id: "oaks", name: "The Oaks of Clearwater", type: "Elder care", city: "Clearwater", status: "contacting" },
     { id: "gulfside", name: "Gulfside Health & Rehab", type: "Elder care", city: "Pinellas", status: "contacting" },
     { id: "jh-allchildrens", name: "Johns Hopkins All Children's Hospital", type: "Children's hospital · Child Life team", city: "St. Petersburg", status: "confirmed",
