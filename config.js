@@ -86,13 +86,22 @@ window.SITE = {
     { name: "Chewy", url: "https://www.chewy.com", for: "Pet and bird supplies" },
     { name: "Tractor Supply", url: "https://www.tractorsupply.com", for: "Farm feed and barn supplies" },
   ],
+  shopBulk: [
+    { name: "DollarDays", url: "https://www.dollardays.com", for: "Blankets, socks, hygiene, toys by the case" },
+    { name: "Oriental Trading", url: "https://www.orientaltrading.com", for: "Coloring books, crafts, small toys, wrapping" },
+    { name: "Toys in Bulk", url: "https://toysinbulk.com", for: "Kids' toys and stocking stuffers" },
+    { name: "Eros Wholesale", url: "https://eroswholesale.com", for: "Blankets, socks, underwear, hygiene kits" },
+    { name: "Wholesale Sock Deals", url: "https://www.wholesalesockdeals.com", for: "Socks, underwear, hoodies" },
+    { name: "D&W Sourceall", url: "https://www.dwsourceall.com", for: "Ready-made hygiene and school kits" },
+    { name: "Bags in Bulk", url: "https://bagsinbulk.com", for: "Ready-made care kits and backpacks" },
+  ],
   shopLocal: [
-    { title: "Hygiene, socks & basics", stores: ["Dollar Tree", "Walmart", "Target", "Aldi", "Walgreens"] },
+    { title: "Hygiene, socks & basics", stores: ["Dollar Tree", "Walmart", "Target", "Aldi", "Walgreens", "Ollie's Bargain Outlet"] },
     { title: "Toys, books & kids", stores: ["Five Below", "Target", "Walmart", "Barnes & Noble", "Dollar Tree"] },
-    { title: "Crafts, journals & stationery", stores: ["Michaels", "Office Depot", "Staples", "Dollar Tree"] },
-    { title: "Pet & bird supplies", stores: ["PetSmart", "Petco", "Walmart"] },
+    { title: "Crafts, journals & stationery", stores: ["Michaels", "Hobby Lobby", "Office Depot", "Staples", "Dollar Tree"] },
+    { title: "Pet & bird supplies", stores: ["PetSmart", "Petco", "Pet Supplies Plus", "Pet Safari", "Walmart"] },
     { title: "Farm feed & barn supplies", stores: ["Tractor Supply", "Amber Glen Feed Depot", "Park Feed Store & Pet Supply"] },
-    { title: "Buying in bulk", stores: ["Costco", "Sam's Club", "BJ's Wholesale Club"] },
+    { title: "Buying in bulk", stores: ["Costco", "Sam's Club", "BJ's Wholesale Club", "Gordon Food Service Store"] },
   ],
 
   // "What would help most?" options on the help request form

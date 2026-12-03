@@ -57,6 +57,8 @@ window.giftDriveApp = function (initialProgress) {
   };
   $("#shop-online").innerHTML = (S.shopOnline || [])
     .map((x) => `<a class="shop-pill" href="${esc(x.url)}" target="_blank" rel="noopener"><strong>${esc(x.name)}</strong><span>${esc(x.for)}</span></a>`).join("");
+  $("#shop-bulk").innerHTML = (S.shopBulk || [])
+    .map((x) => `<a class="shop-pill" href="${esc(x.url)}" target="_blank" rel="noopener"><strong>${esc(x.name)}</strong><span>${esc(x.for)}</span></a>`).join("");
   $("#shop-local").innerHTML = (S.shopLocal || [])
     .map((g) => `<div class="shop-card"><h4>${esc(g.title)}</h4><p>${linkList(g.stores.map((n) => ({ name: n, url: mapsLink(n) })))}</p></div>`).join("");
 
@@ -103,7 +105,7 @@ window.giftDriveApp = function (initialProgress) {
           </div>
         </div>
         <details class="items-toggle" data-key="cat-${c.id}" ${openNeeds.has("cat-" + c.id) ? "open" : ""}>
-          <summary>See all ${c.items.length} items in this ${c.kind === "person" ? "package" : "bundle"}</summary>
+          <summary>See all ${c.items.length} items and where to buy them</summary>
         <div class="table-wrap"><table class="items">
           <thead><tr><th>Item</th><th class="num">Qty needed</th><th class="num">Cost each</th><th class="num">Total</th>${showLeft ? '<th class="num">Still needed</th>' : ""}<th>Shop</th></tr></thead>
           <tbody>${c.items
@@ -122,8 +124,11 @@ window.giftDriveApp = function (initialProgress) {
       $$(".cat-panel").forEach((p) => (p.hidden = p.dataset.id !== b.dataset.id));
     };
 
-    $("#supply-lists").innerHTML = S.supplies
-      .map((g) => {
+    const supplyKind = (g) => {
+      if (!Array.isArray(g.goesTo)) return "event";
+      return orgNames(g.goesTo).some((o) => /animal|wildlife|bird|farm/i.test(o.type || "")) ? "animals" : "people";
+    };
+    const supplyCard = (g) => {
         const orgs = orgNames(g.goesTo);
         const left = leftCount(g.items, (i) => i.qty);
         return `<details class="supply-card" data-key="sup-${g.id}" ${openNeeds.has("sup-" + g.id) ? "open" : ""}>
@@ -140,6 +145,11 @@ window.giftDriveApp = function (initialProgress) {
         </table></div>
         <p class="goes">Goes to: ${orgs.length ? orgs.map((o) => `<span class="pill ${isPartner(o) ? "ok" : ""}">${esc(o.name)}</span>`).join("") : `<span class="pill">${esc(g.goesTo)}</span>`}</p>
       </details>`;
+    };
+    $("#supply-lists").innerHTML = [["people", "For people"], ["animals", "For animals"], ["event", "For the wrapping event"]]
+      .map(([k, label]) => {
+        const list = S.supplies.filter((g) => supplyKind(g) === k);
+        return list.length ? `<p class="tab-group sup-group">${label}</p>${list.map(supplyCard).join("")}` : "";
       })
       .join("");
 

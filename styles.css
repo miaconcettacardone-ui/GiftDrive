@@ -297,7 +297,9 @@ summary { cursor: pointer; color: var(--forest); font-weight: 600; margin-bottom
 /* ---------- groups & supply lists ---------- */
 .tab-group { width: 100%; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; color: var(--sage-text); margin: .4rem 0 0; }
 .tab-group:first-child { margin-top: 0; }
-#supply-lists { display: grid; gap: 1rem; }
+#supply-lists { display: grid; gap: .6rem; }
+.sup-group { margin-top: 1rem; }
+.sup-group:first-child { margin-top: .2rem; }
 .supply-card { background: var(--card); border: 1px solid var(--sand); border-radius: 18px; padding: 1.4rem 1.6rem; box-shadow: var(--shadow-card); }
 .supply-card h4 { margin: 0; }
 .supply-card h4 .icon, .supply-card .cat-head .icon { color: var(--sage-text); }
