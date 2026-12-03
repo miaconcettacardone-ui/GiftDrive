@@ -42,10 +42,18 @@ window.giftDriveApp = function (initialProgress) {
   $("#mission").textContent = S.mission;
   $("#mission-extra").textContent = S.missionExtra;
   $$("[data-tax-note]").forEach((e) => (e.textContent = S.taxNote || ""));
+  const dueDate = S.timeline.find((t) => /drop-off/i.test(t.label));
+  if (dueDate) $$("[data-due-date]").forEach((e) => (e.textContent = new Date(dueDate.date + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })));
   $("#year").textContent = new Date().getFullYear();
-  const cl = $("#contact-link");
-  cl.textContent = S.contactEmail;
-  cl.href = "mailto:" + S.contactEmail;
+  // where to buy (online search links + Google Maps around Pinellas)
+  const buyLinks = (it) =>
+    (it.shops || []).filter((k) => S.shops[k]).map((k) => ({ name: S.shops[k].name, url: S.shops[k].url + encodeURIComponent(it.name.replace(/\(.*?\)/g, "").trim()) }));
+  const mapsLink = (store) => "https://www.google.com/maps/search/" + encodeURIComponent(store + " Pinellas County FL");
+  const linkList = (links) => links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}</a>`).join(" · ");
+  $("#shop-online").innerHTML = (S.shopOnline || [])
+    .map((x) => `<a class="shop-pill" href="${esc(x.url)}" target="_blank" rel="noopener"><strong>${esc(x.name)}</strong><span>${esc(x.for)}</span></a>`).join("");
+  $("#shop-local").innerHTML = (S.shopLocal || [])
+    .map((g) => `<div class="shop-card"><h4>${esc(g.title)}</h4><p>${linkList(g.stores.map((n) => ({ name: n, url: mapsLink(n) })))}</p></div>`).join("");
 
   const deadline = S.timeline.find((t) => /drop-off/i.test(t.label)) || S.timeline[0];
   $("#stats").innerHTML = `
@@ -92,11 +100,11 @@ window.giftDriveApp = function (initialProgress) {
         <details class="items-toggle" data-key="cat-${c.id}" ${openNeeds.has("cat-" + c.id) ? "open" : ""}>
           <summary>See all ${c.items.length} items in this ${c.kind === "person" ? "package" : "bundle"}</summary>
         <div class="table-wrap"><table class="items">
-          <thead><tr><th>Item</th><th class="num">Qty needed</th><th class="num">Cost each</th><th class="num">Total</th>${showLeft ? '<th class="num">Still needed</th>' : ""}</tr></thead>
+          <thead><tr><th>Item</th><th class="num">Qty needed</th><th class="num">Cost each</th><th class="num">Total</th>${showLeft ? '<th class="num">Still needed</th>' : ""}<th>Shop</th></tr></thead>
           <tbody>${c.items
-            .map((i) => `<tr><td>${esc(i.name)}</td><td class="num">${c.packages}</td><td class="num">${money(i.cost)}</td><td class="num">${money(i.cost * c.packages)}</td>${showLeft ? remainingCell(i.id, c.packages) : ""}</tr>`)
+            .map((i) => `<tr><td>${esc(i.name)}${i.brand ? `<small class="brand-hint">${esc(i.brand)}</small>` : ""}</td><td class="num">${c.packages}</td><td class="num">${money(i.cost)}</td><td class="num">${money(i.cost * c.packages)}</td>${showLeft ? remainingCell(i.id, c.packages) : ""}<td class="shop-cell">${linkList(buyLinks(allItems[i.id]))}</td></tr>`)
             .join("")}</tbody>
-          <tfoot><tr><td>Total</td><td class="num">${c.packages * c.items.length}</td><td class="num">${money(c.pkgCost)}</td><td class="num">${money(c.total)}</td>${showLeft ? "<td></td>" : ""}</tr></tfoot>
+          <tfoot><tr><td>Total</td><td class="num">${c.packages * c.items.length}</td><td class="num">${money(c.pkgCost)}</td><td class="num">${money(c.total)}</td>${showLeft ? "<td></td>" : ""}<td></td></tr></tfoot>
         </table></div>
         </details>
         <p class="goes">Goes to: ${orgNames(c.goesTo).map((o) => `<span class="pill ${isPartner(o) ? "ok" : ""}">${esc(o.name)}</span>`).join("")}</p>
@@ -122,8 +130,8 @@ window.giftDriveApp = function (initialProgress) {
           <div><p class="muted" style="margin:0">${esc(g.blurb)}</p>${g.note ? `<p class="note">${esc(g.note)}</p>` : ""}</div>
         </div>
         <div class="table-wrap"><table class="items">
-          <thead><tr><th>Item</th><th class="num">Qty needed</th><th class="num">Cost each</th><th class="num">Total</th><th class="num">Still needed</th></tr></thead>
-          <tbody>${g.items.map((i) => `<tr><td>${esc(i.name)}</td><td class="num">${i.qty}</td><td class="num">${money(i.cost)}</td><td class="num">${money(i.qty * i.cost)}</td>${remainingCell(i.id, i.qty)}</tr>`).join("")}</tbody>
+          <thead><tr><th>Item</th><th class="num">Qty needed</th><th class="num">Cost each</th><th class="num">Total</th><th class="num">Still needed</th><th>Shop</th></tr></thead>
+          <tbody>${g.items.map((i) => `<tr><td>${esc(i.name)}${i.brand ? `<small class="brand-hint">${esc(i.brand)}</small>` : ""}</td><td class="num">${i.qty}</td><td class="num">${money(i.cost)}</td><td class="num">${money(i.qty * i.cost)}</td>${remainingCell(i.id, i.qty)}<td class="shop-cell">${linkList(buyLinks(allItems[i.id]))}</td></tr>`).join("")}</tbody>
         </table></div>
         <p class="goes">Goes to: ${orgs.length ? orgs.map((o) => `<span class="pill ${isPartner(o) ? "ok" : ""}">${esc(o.name)}</span>`).join("") : `<span class="pill">${esc(g.goesTo)}</span>`}</p>
       </details>`;
@@ -483,12 +491,13 @@ window.giftDriveApp = function (initialProgress) {
       data.shifts = fd.getAll("shift").join("\n");
       data.canDrive = roles.includes("deliver") ? fd.get("canDrive") : "";
       data.groupSize = parseInt(fd.get("groupSize")) || 1;
+      data.timeOffered = fd.get("timeOffered") || "";
       data.serviceHours = fd.get("serviceHours") ? "Yes" + (fd.get("school").trim() ? " — " + fd.get("school").trim() : "") : "No";
     }
 
     if (!S.formEndpoint) {
       console.warn("formEndpoint is not set in config.js — submission not sent:", data);
-      return showError("Sign-ups aren't connected yet. Please email " + S.contactEmail + " for now.");
+      return showError("Sign-ups aren't connected yet. Please use the contact form below.");
     }
 
     const btn = $("#submit-btn");
@@ -508,7 +517,7 @@ window.giftDriveApp = function (initialProgress) {
       loadProgress();
     } catch (err) {
       console.error(err);
-      showError("Something went wrong sending your response. Please try again, or email " + S.contactEmail + ".");
+      showError("Something went wrong sending your response. Please try again, or use the contact form below.");
     } finally {
       btn.disabled = false;
       btn.textContent = label;
@@ -615,7 +624,7 @@ window.giftDriveApp = function (initialProgress) {
       needs: fd.getAll("need").join(", "),
       notes: (fd.get("notes") || "").trim(),
     };
-    if (!S.formEndpoint) return helpErr("Requests aren't connected yet. Please email " + S.contactEmail + ".");
+    if (!S.formEndpoint) return helpErr("Requests aren't connected yet. Please use the contact form below.");
     const btn = $("#help-submit");
     btn.disabled = true;
     btn.textContent = "Sending…";
@@ -631,7 +640,7 @@ window.giftDriveApp = function (initialProgress) {
       $("#help-thanks").scrollIntoView({ behavior: "smooth", block: "center" });
     } catch (err) {
       console.error(err);
-      helpErr("Something went wrong sending your request. Please try again, or email " + S.contactEmail + ".");
+      helpErr("Something went wrong sending your request. Please try again, or use the contact form below.");
     } finally {
       btn.disabled = false;
       btn.textContent = "Send request";
@@ -641,6 +650,56 @@ window.giftDriveApp = function (initialProgress) {
     helpForm.reset();
     helpForm.hidden = false;
     $("#help-thanks").hidden = true;
+  });
+
+  // ---------- contact form ----------
+  const cForm = $("#contact-form");
+  const cErr = (msg) => {
+    const e = $("#contact-error");
+    e.textContent = msg;
+    e.hidden = !msg;
+  };
+  cForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    cErr("");
+    $$("[aria-invalid]", cForm).forEach((x) => x.removeAttribute("aria-invalid"));
+    const bad = $$("input[required],textarea[required]", cForm).filter((i) => !i.checkValidity());
+    bad.forEach((i) => i.setAttribute("aria-invalid", "true"));
+    if (bad.length) {
+      bad[0].focus();
+      return cErr("Please fill in your name, a valid email and your message.");
+    }
+    const fd = new FormData(cForm);
+    if (fd.get("website")) return;
+    const data = {
+      type: "contact",
+      firstName: fd.get("firstName").trim(), lastName: (fd.get("lastName") || "").trim(),
+      email: fd.get("email").trim(), phone: (fd.get("phone") || "").trim(),
+      organization: "", contactPref: "Email",
+      topic: fd.get("topic"), message: fd.get("message").trim().slice(0, 5000),
+    };
+    if (!S.formEndpoint) return cErr("Messages aren't connected yet.");
+    const btn = $("#contact-submit");
+    btn.disabled = true;
+    btn.textContent = "Sending…";
+    try {
+      const res = await fetch(S.formEndpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(data) });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok || out.ok === false) throw new Error(out.error || "Request failed");
+      cForm.hidden = true;
+      $("#contact-thanks").hidden = false;
+    } catch (err) {
+      console.error(err);
+      cErr("Something went wrong sending your message. Please try again in a minute.");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Send message";
+    }
+  });
+  $("#contact-again").addEventListener("click", () => {
+    cForm.reset();
+    cForm.hidden = false;
+    $("#contact-thanks").hidden = true;
   });
 
   // ---------- live progress (read from Google Sheet) ----------

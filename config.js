@@ -78,6 +78,22 @@ window.SITE = {
       detail: "Take packages to local families and partner organisations. You get a route and the packages for each stop. Drivers need a valid licence and room for boxes; riders help carry and hand off." },
   ],
 
+  // Where to Shop section. Store names link to Google Maps around Pinellas County.
+  shopOnline: [
+    { name: "Target", url: "https://www.target.com", for: "Hygiene, toys, books, blankets" },
+    { name: "Walmart", url: "https://www.walmart.com", for: "Everything on the list" },
+    { name: "Amazon", url: "https://www.amazon.com", for: "Bulk packs, shipped to you" },
+    { name: "Chewy", url: "https://www.chewy.com", for: "Pet and bird supplies" },
+    { name: "Tractor Supply", url: "https://www.tractorsupply.com", for: "Farm feed and barn supplies" },
+  ],
+  shopLocal: [
+    { title: "Hygiene, socks & basics", stores: ["Dollar Tree", "Walmart", "Target", "Aldi", "Walgreens"] },
+    { title: "Toys, books & kids", stores: ["Five Below", "Target", "Walmart", "Barnes & Noble", "Dollar Tree"] },
+    { title: "Pet & bird supplies", stores: ["PetSmart", "Petco", "Walmart"] },
+    { title: "Farm feed & barn supplies", stores: ["Tractor Supply"] },
+    { title: "Buying in bulk", stores: ["Costco", "Sam's Club", "BJ's Wholesale Club"] },
+  ],
+
   // "What would help most?" options on the help request form
   helpNeeds: ["Hygiene kit", "Blanket", "Warm clothes or socks", "Kids' gifts", "Baby items", "Pet supplies", "Other (say below)"],
 

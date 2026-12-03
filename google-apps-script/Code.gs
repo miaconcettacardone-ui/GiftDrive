@@ -23,7 +23,7 @@ const SITE_URL = "https://giftdrive.projectnemo.org";
 const PAYMENT_LINK = ""; // fallback only: set paymentLink on the "Site: Settings" tab instead
 const TAX_NOTE = "ProjectNEMO is not a registered 501(c)(3) nonprofit, so donations are not tax-deductible."; // fallback for taxNote
 const RECEIPT_PREFIX = "GD26-";
-const ITEM_NOTE = "Please keep everything together in one box or bag with your name on it. If you wrap gifts, don't write on the wrapping: put a sticky note on each one saying what's inside and which package it's for. We're counting on your pledge, so if anything changes, tell us right away (at least 3 days before your drop-off or pickup) so someone else can cover it."; // fallback for itemDonorNote // receipt numbers: GD26-0001, GD26-0002...
+const ITEM_NOTE = "Please keep everything together in one box or bag with your name on it. If you wrap gifts, don't write on the wrapping: put a sticky note on each one saying what's inside and which package it's for. Ordering online? Check the delivery date so everything arrives before your drop-off or pickup. We're counting on your pledge, so if anything changes, tell us right away (at least 3 days before your drop-off or pickup) so someone else can cover it."; // fallback for itemDonorNote // receipt numbers: GD26-0001, GD26-0002...
 
 // Online stores for "where to buy" links. Keep in sync with `shops` in config.js.
 const SHOPS = {
@@ -53,8 +53,8 @@ const TABS = {
   volunteer: {
     name: "Volunteers",
     cols: ["Submitted", "First name", "Last name", "Email", "Phone", "Organization", "Contact pref",
-           "Roles", "Shifts", "Can drive", "Group size", "Service hours", "Notes", "Status"],
-    row: (d) => [d.roles, d.shifts, d.canDrive, d.groupSize, d.serviceHours, d.notes, "Signed up"],
+           "Roles", "Shifts", "Can drive", "Group size", "Service hours", "Notes", "Status", "Time offered"],
+    row: (d) => [d.roles, d.shifts, d.canDrive, d.groupSize, d.serviceHours, d.notes, "Signed up", d.timeOffered],
   },
   // Private: never shown on the site or counted in progress.
   help: {
@@ -62,6 +62,12 @@ const TABS = {
     cols: ["Submitted", "First name", "Last name", "Email", "Phone", "Organization", "Contact pref",
            "For", "Area", "Adults", "Kids", "Kids' ages", "Needs", "Notes", "Status", "Volunteer notes"],
     row: (d) => [d.forWho, d.area, d.adults, d.kids, d.kidsAges, d.needs, d.notes, "New"],
+  },
+  // Contact form messages. Private; you get each one by email.
+  contact: {
+    name: "Messages",
+    cols: ["Submitted", "First name", "Last name", "Email", "Phone", "Organization", "Contact pref", "Topic", "Message", "Status"],
+    row: (d) => [d.topic, String(d.message || "").slice(0, 5000), "New"],
   },
 };
 
@@ -72,7 +78,9 @@ function doPost(e) {
     const d = JSON.parse(e.postData.contents);
     const tab = TABS[d.type];
     if (!tab) return json({ ok: false, error: "Unknown type" });
-    if (d.type === "help") {
+    if (d.type === "contact") {
+      if (!d.firstName || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email || "") || !d.message) return json({ ok: false, error: "Missing name, email or message" });
+    } else if (d.type === "help") {
       if (!d.firstName || (!d.email && !d.phone) || !d.area) return json({ ok: false, error: "Missing name, contact or area" });
     } else if (!d.email || !d.firstName) {
       return json({ ok: false, error: "Missing name or email" });
@@ -85,7 +93,9 @@ function doPost(e) {
     const base = [new Date(), d.firstName, d.lastName, d.email, phone, d.organization, d.contactPref];
     sheet.appendRow(base.concat(tab.row(d)).map(clean));
 
-    if (d.type === "help") {
+    if (d.type === "contact") {
+      try { forwardContactMessage(d); } catch (err) { console.error("Contact forward failed", err); }
+    } else if (d.type === "help") {
       try { alertHelpRequest(d); } catch (err) { console.error("Help alert failed", err); }
     } else if (NOTIFY_EMAIL) {
       MailApp.sendEmail(NOTIFY_EMAIL, `New ${tab.name.replace(/s$/, "")}: ${d.firstName} ${d.lastName}`,
@@ -280,6 +290,18 @@ function alertHelpRequest(d) {
     "Saved on the Help Requests tab of your Gift Drive sheet.",
   ];
   MailApp.sendEmail(to, `Gift Drive help request: ${String(d.area || "").slice(0, 60)}`, lines.join("\n"));
+}
+
+// Sends a contact-form message to you. Hitting Reply answers the sender directly.
+function forwardContactMessage(d) {
+  const to = HELP_ALERT_EMAIL || NOTIFY_EMAIL || Session.getEffectiveUser().getEmail();
+  if (!to) return;
+  const body = [
+    `From: ${d.firstName} ${d.lastName || ""} <${d.email}>${d.phone ? "  " + d.phone : ""}`,
+    `Topic: ${d.topic || "-"}`, "", String(d.message || "").slice(0, 5000), "",
+    "Saved on the Messages tab of your Gift Drive sheet.",
+  ].join("\n");
+  MailApp.sendEmail({ to: to, subject: `Gift Drive message: ${d.topic || "Contact form"}`, body: body, replyTo: d.email, name: "Gift Drive contact form" });
 }
 
 // ---------- how to pay ----------

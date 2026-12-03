@@ -373,3 +373,39 @@ html.loading #stats:empty::after, html.loading #cat-panels:empty::after { conten
 .sub-fs { border: 0; padding: 0 0 0 1.7rem; margin: 0 0 .8rem; min-width: 0; }
 .promise { border: 2px solid var(--amber); background: #fff8ee; border-radius: 14px; padding: 1rem 1.2rem; margin: 1.2rem 0 .8rem; }
 .promise p { margin: .3rem 0 .7rem; }
+
+/* alignment fixes */
+.role { padding: .85rem 1.1rem; display: grid; gap: .2rem; }
+.role > .check { margin: 0; align-items: center; }
+.role > .check input { margin-top: 0; }
+.role-details { padding: .4rem 0 .2rem 1.75rem; }
+.role-details .alloc .check { margin-bottom: .6rem; }
+.service-hours { padding: 1rem 1.2rem; }
+.sh-head { display: flex; gap: .7rem; align-items: flex-start; margin-bottom: .7rem; }
+.sh-icon { flex: none; color: var(--sage-text); margin-top: .15rem; }
+.sh-head strong { display: block; color: var(--forest); }
+.sh-head p { margin: .15rem 0 0; font-size: .95rem; }
+.service-hours > .check { margin-bottom: .4rem; }
+.radio-row label { align-items: center; }
+.radio-stack .check { margin-bottom: .4rem; align-items: center; }
+.radio-stack .check input { margin-top: 0; }
+form .grid2 > label, form .grid3 > label { align-self: end; }
+.section-label, .section-lead { max-width: 62ch; }
+
+/* where to shop */
+.distance-note, .tip-warn { background: #fff8ee; border: 1px solid var(--amber); border-radius: 12px; padding: .8rem 1rem; color: var(--text-dark); }
+.distance-note { margin: 0 0 1.2rem; }
+.tip-warn { font-weight: 400; }
+.shop-online { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .7rem; }
+.shop-pill { display: grid; gap: .15rem; background: #fff; border: 1px solid var(--sand); border-radius: 14px; padding: .8rem 1rem; text-decoration: none; color: var(--forest); }
+.shop-pill:hover { border-color: var(--amber); }
+.shop-pill span { font-size: .85rem; color: var(--text-muted); }
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .8rem; }
+.shop-card { background: #fff; border: 1px solid var(--sand); border-radius: 14px; padding: 1rem 1.1rem; }
+.shop-card h4 { margin: 0 0 .4rem; font: 700 1rem var(--display); color: var(--forest); }
+.shop-card p { margin: 0; line-height: 1.7; }
+.shop-card a, .shop-cell a { color: var(--amber-text); font-weight: 600; }
+.shop-cell { font-size: .85rem; white-space: nowrap; }
+.brand-hint { display: block; font-size: .8rem; color: var(--sage-text); }
+nav a { white-space: nowrap; }
+.service-hours > .check, .service-hours > label { margin-left: 1.95rem; }
