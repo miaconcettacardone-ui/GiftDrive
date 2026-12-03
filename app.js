@@ -61,6 +61,14 @@ window.giftDriveApp = function (initialProgress) {
     return `<td class="num">${left === 0 ? "Covered" : left}</td>`;
   }
 
+  const openNeeds = new Set();
+  $("#needs").addEventListener("toggle", (e) => {
+    const d = e.target;
+    if (!d.dataset || !d.dataset.key) return;
+    d.open ? openNeeds.add(d.dataset.key) : openNeeds.delete(d.dataset.key);
+  }, true);
+  const leftCount = (items, needOf) => items.reduce((s, i) => s + Math.max(0, needOf(i) - (claimed[i.id] || 0)), 0);
+
   function renderNeeds() {
     const showLeft = true;
     const tabs = $("#cat-tabs");
@@ -81,6 +89,8 @@ window.giftDriveApp = function (initialProgress) {
             <span>Subtotal: <b>${money(c.total)}</b></span>
           </div>
         </div>
+        <details class="items-toggle" data-key="cat-${c.id}" ${openNeeds.has("cat-" + c.id) ? "open" : ""}>
+          <summary>See all ${c.items.length} items in this ${c.kind === "person" ? "package" : "bundle"}</summary>
         <div class="table-wrap"><table class="items">
           <thead><tr><th>Item</th><th class="num">Qty needed</th><th class="num">Cost each</th><th class="num">Total</th>${showLeft ? '<th class="num">Still needed</th>' : ""}</tr></thead>
           <tbody>${c.items
@@ -88,6 +98,7 @@ window.giftDriveApp = function (initialProgress) {
             .join("")}</tbody>
           <tfoot><tr><td>Total</td><td class="num">${c.packages * c.items.length}</td><td class="num">${money(c.pkgCost)}</td><td class="num">${money(c.total)}</td>${showLeft ? "<td></td>" : ""}</tr></tfoot>
         </table></div>
+        </details>
         <p class="goes">Goes to: ${orgNames(c.goesTo).map((o) => `<span class="pill ${isPartner(o) ? "ok" : ""}">${esc(o.name)}</span>`).join("")}</p>
       </div>`)
       .join("");
@@ -101,17 +112,21 @@ window.giftDriveApp = function (initialProgress) {
     $("#supply-lists").innerHTML = S.supplies
       .map((g) => {
         const orgs = orgNames(g.goesTo);
-        return `<div class="supply-card">
+        const left = leftCount(g.items, (i) => i.qty);
+        return `<details class="supply-card" data-key="sup-${g.id}" ${openNeeds.has("sup-" + g.id) ? "open" : ""}>
+        <summary class="supply-sum">
+          <span class="with-icon"><strong>${icon(g.icon)} ${esc(g.name)}</strong></span>
+          <span class="supply-meta">${g.items.length} items · ${left ? `${left.toLocaleString()} still needed` : "all covered"} · ${money0(g.total)}</span>
+        </summary>
         <div class="cat-head">
-          <div><h4 class="h3 with-icon">${icon(g.icon)} ${esc(g.name)}</h4><p class="muted" style="margin:0">${esc(g.blurb)}</p>${g.note ? `<p class="note">${esc(g.note)}</p>` : ""}</div>
-          <div class="cat-meta"><span>Subtotal: <b>${money(g.total)}</b></span></div>
+          <div><p class="muted" style="margin:0">${esc(g.blurb)}</p>${g.note ? `<p class="note">${esc(g.note)}</p>` : ""}</div>
         </div>
         <div class="table-wrap"><table class="items">
           <thead><tr><th>Item</th><th class="num">Qty needed</th><th class="num">Cost each</th><th class="num">Total</th><th class="num">Still needed</th></tr></thead>
           <tbody>${g.items.map((i) => `<tr><td>${esc(i.name)}</td><td class="num">${i.qty}</td><td class="num">${money(i.cost)}</td><td class="num">${money(i.qty * i.cost)}</td>${remainingCell(i.id, i.qty)}</tr>`).join("")}</tbody>
         </table></div>
         <p class="goes">Goes to: ${orgs.length ? orgs.map((o) => `<span class="pill ${isPartner(o) ? "ok" : ""}">${esc(o.name)}</span>`).join("") : `<span class="pill">${esc(g.goesTo)}</span>`}</p>
-      </div>`;
+      </details>`;
       })
       .join("");
 
@@ -140,7 +155,9 @@ window.giftDriveApp = function (initialProgress) {
   const confirmed = S.orgs.filter((o) => o.status === "confirmed");
   $("#orgs-confirmed").innerHTML = confirmed.map(orgCard).join("");
   $("#confirmed-block").hidden = !confirmed.length;
-  $("#orgs-interested").innerHTML = S.orgs.filter((o) => o.status === "interested").map(orgCard).join("");
+  const interested = S.orgs.filter((o) => o.status === "interested");
+  $("#orgs-interested").innerHTML = interested.map(orgCard).join("");
+  $("#interested-block").hidden = !interested.length;
   $("#orgs-direct").innerHTML = S.orgs.filter((o) => o.status === "direct").map(orgCard).join("");
   $("#orgs-contacting").innerHTML = S.orgs.filter((o) => o.status === "contacting" || !o.status).map(orgCard).join("");
 
@@ -228,10 +245,21 @@ window.giftDriveApp = function (initialProgress) {
   }
 
   const slotSel = form.dropoffSlot;
-  slotSel.innerHTML = `<option value="">Choose a time…</option>` + S.dropoffSlots.map((s) => `<option>${esc(s)}</option>`).join("") + `<option value="other">None of these work — request another time</option><option value="pickup">I can't drop off — please arrange a pickup</option>`;
+  slotSel.innerHTML = `<option value="">Choose a time…</option>` + S.dropoffSlots.map((s) => `<option>${esc(s)}</option>`).join("") + `<option value="other">None of these work — request another time</option>`;
   slotSel.addEventListener("change", () => {
     $("[data-other-slot]").hidden = slotSel.value !== "other";
-    $("[data-pickup]").hidden = slotSel.value !== "pickup";
+  });
+  function syncHandoff() {
+    const v = (form.querySelector("input[name=handoff]:checked") || {}).value;
+    [["[data-dropoff]", "dropoff"], ["[data-pickup]", "pickup"]].forEach(([sel, val]) => {
+      const fs = $(sel);
+      fs.hidden = v !== val;
+      fs.disabled = v !== val;
+    });
+    $("[data-wrap-tip]").hidden = !(form.querySelector("input[name=wrap]:checked") || {}).value?.startsWith("I'll");
+  }
+  form.addEventListener("change", (e) => {
+    if (e.target.name === "handoff" || e.target.name === "wrap") syncHandoff();
   });
 
   // where-to-buy links (also built server-side for the emailed list)
@@ -416,16 +444,16 @@ window.giftDriveApp = function (initialProgress) {
     if (helpType === "items") {
       const p = pickedItems();
       if (!p.length) return showError("Tick at least one item you'll buy.");
-      if (slotSel.value === "other" && !fd.get("dropoffOther").trim()) return showError("Please tell us what drop-off time works for you.");
-      if (slotSel.value === "pickup" && !fd.get("pickupDetails").trim()) return showError("Please add a pickup address and the best times.");
+      const pickup = fd.get("handoff") === "pickup";
+      if (!pickup && slotSel.value === "other" && !fd.get("dropoffOther").trim()) return showError("Please tell us what drop-off time works for you.");
       data.items = p.map((x) => ({ id: x.id, qty: x.qty }));
       data.shopping = p.map((x) => ({ qty: x.qty, name: x.name, brand: x.brand || "", stores: x.stores || [], shops: x.shops || [] }));
       data.itemsSummary = p.map((x) => `${x.qty} × ${x.name} (${x.cat})`).join("\n");
       data.itemCount = p.reduce((s, x) => s + x.qty, 0);
       data.estimatedCost = +p.reduce((s, x) => s + x.qty * x.cost, 0).toFixed(2);
-      data.dropoff =
-        slotSel.value === "other" ? "Requested time: " + fd.get("dropoffOther").trim()
-        : slotSel.value === "pickup" ? "PICKUP: " + fd.get("pickupDetails").trim()
+      data.dropoff = pickup
+        ? `PICKUP: ${fd.get("pickupStreet").trim()}, ${fd.get("pickupCity").trim()} ${fd.get("pickupZip").trim()} · Best times: ${fd.get("pickupTimes").trim()} · OK to contact`
+        : slotSel.value === "other" ? "Requested time: " + fd.get("dropoffOther").trim()
         : slotSel.value;
       data.wrap = fd.get("wrap");
       data.thankPublicly = fd.get("thankPublicly") ? "Yes" : "No";
@@ -507,7 +535,7 @@ window.giftDriveApp = function (initialProgress) {
     const copy = emailed ? ` We've emailed a copy to ${d.email}.` : "";
     const msg =
       d.type === "items"
-        ? `We've got you down for ${d.itemCount} item${d.itemCount === 1 ? "" : "s"} (about ${money(d.estimatedCost)}), ${d.dropoff.startsWith("PICKUP") ? "and we'll be in touch to arrange a pickup" : d.dropoff.startsWith("Requested") ? "and we'll confirm your requested drop-off time" : "dropping off " + d.dropoff}. ${d.wrap === "I'll wrap them" ? "Thanks for wrapping them!" : "We'll wrap them for you."}${copy || ` We'll email ${d.email} with the details.`}`
+        ? `We've got you down for ${d.itemCount} item${d.itemCount === 1 ? "" : "s"} (about ${money(d.estimatedCost)}), ${d.dropoff.startsWith("PICKUP") ? "and we'll be in touch to arrange a pickup" : d.dropoff.startsWith("Requested") ? "and we'll confirm your requested drop-off time" : "dropping off " + d.dropoff}. ${d.wrap === "I'll wrap them" ? "Thanks for wrapping them! Remember: a sticky note on each gift, no writing on the wrapping." : "We'll wrap them for you."} Please keep everything together in one box or bag with your name on it.${copy || ` We'll email ${d.email} with the details.`}`
         : d.type === "money"
         ? `Thank you for pledging ${money(d.amount)} (${d.allocation}).${copy || ` We'll email ${d.email} with a receipt.`}`
         : `You're signed up to ${d.roles.toLowerCase()}! We'll email ${d.email} with the location and details for: ${d.shifts.replace(/\n/g, "; ")}.${d.serviceHours.startsWith("Yes") ? " We'll verify your service hours on the day." : ""}`;
@@ -529,7 +557,7 @@ window.giftDriveApp = function (initialProgress) {
     syncAlloc();
     syncRoles();
     $("[data-other-slot]").hidden = true;
-    $("[data-pickup]").hidden = true;
+    syncHandoff();
   }
   $("#again").addEventListener("click", () => {
     resetForm();
@@ -537,6 +565,7 @@ window.giftDriveApp = function (initialProgress) {
     form.hidden = false;
   });
   // apply any choices the browser restored after a reload
+  syncHandoff();
   syncQty(picker, "pick");
   updateItemTotal();
   syncAmount();

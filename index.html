@@ -73,7 +73,7 @@
       <div class="wrap">
         <p class="section-label">The List</p>
         <h2>What We Need</h2>
-        <p class="section-lead">Care packages are built for one person, with an estimated value of about $12–20 depending on the recipient. Shelter bundles are shared supplies for the animals at a shelter. Here's every item, how many we need, how many are still needed, and where it goes.</p>
+        <p class="section-lead">Care packages are built for one person, with an estimated value of about $12–20 depending on the recipient. Shelter bundles are shared supplies for the animals at a shelter. Tap a package type or list to see every item, how many we need, how many are still needed, and where it goes.</p>
         <div class="cat-tabs" id="cat-tabs" role="tablist"></div>
         <div id="cat-panels"></div>
 
@@ -96,14 +96,16 @@
         <div class="orgs" id="orgs-direct"></div>
         <div id="confirmed-block">
           <h3 class="h3 mt">Confirmed Partners</h3>
-          <p class="muted">Agreed to receive donations and confirmed what they need.</p>
+          <p class="muted">Agreed to receive donations from this drive.</p>
           <div class="orgs" id="orgs-confirmed"></div>
         </div>
-        <h3 class="h3 mt">Interested — Finalising Details</h3>
-        <p class="muted">Told us they'd welcome donations; we're confirming exactly what they need and how to deliver.</p>
-        <div class="orgs" id="orgs-interested"></div>
+        <div id="interested-block">
+          <h3 class="h3 mt">Interested — Finalising Details</h3>
+          <p class="muted">Told us they'd welcome donations; we're confirming exactly what they need and how to deliver.</p>
+          <div class="orgs" id="orgs-interested"></div>
+        </div>
         <h3 class="h3 mt">Organisations We're Contacting</h3>
-        <p class="muted">We've reached out and are waiting to hear back. Hospitals are pending Child Life approval. We won't promise anyone a set number of packages until they confirm; if an organisation can't accept, its packages go to a partner serving the same group.</p>
+        <p class="muted">We've reached out and are waiting to hear back. Some hospitals need Child Life approval first. We won't promise anyone a set number of packages until they confirm; if an organisation can't accept, its packages go to a partner serving the same group.</p>
         <div class="orgs" id="orgs-contacting"></div>
       </div>
     </section>
@@ -125,9 +127,10 @@
         <ul class="guide-list">
           <li><strong>New and unused only.</strong> Keep items in their original packaging where possible.</li>
           <li><strong>Stick to the list.</strong> Shelters and rescues asked for these specific items. If you'd like to swap something, email us first.</li>
-          <li><strong>Wrapping is optional.</strong> Unwrapped is fine; we'll wrap at the contest. If you wrap, label the outside with the package type (e.g. "Children – Blanket").</li>
+          <li><strong>Wrapping is optional.</strong> Unwrapped is fine; we'll wrap at the contest. If you do wrap, please don't write on the wrapping. Put a sticky note on each gift saying what's inside and which package it's for (e.g. "Kids 4–8 · crayons").</li>
+          <li><strong>Keep your donation together.</strong> If you're giving several items, put them all in one box or bag with your name on it, so nothing gets separated or lost.</li>
           <li><strong>Hospitals and some shelters inspect donations.</strong> We confirm each partner's policy (for example on plush toys and blankets) before delivery.</li>
-          <li><strong>Drop off or pickup.</strong> Choose a scheduled drop-off window, or request another time or a pickup. We'll email you the address and confirm.</li>
+          <li><strong>Drop off or we pick up.</strong> Choose a drop-off window, or ask us to pick up from you. For pickups, we'll contact you to find a time that works.</li>
           <li><strong>Money pledges</strong> are spent only on supplies from this list, for the packages or organisations you choose.</li>
         </ul>
       </div>
@@ -179,23 +182,45 @@
             <div id="item-picker"></div>
             <div class="pledge-total">Your estimated total: <strong id="item-total">$0.00</strong> · <span id="item-count">0</span> items</div>
 
-            <label>Drop-off window *
-              <span class="hint">Pick a scheduled window. If none work, request another time or a pickup and we'll confirm by email.</span>
-              <select name="dropoffSlot" required></select>
-            </label>
-            <label data-other-slot hidden>What time works for you? *
-              <input name="dropoffOther" placeholder="e.g. Wed Dec 9 after 6pm" />
-            </label>
-            <label data-pickup hidden>Pickup address and best times *
-              <input name="pickupDetails" placeholder="Street, city · e.g. weekday evenings" autocomplete="street-address" />
-            </label>
+            <p class="tip">Giving several items? Please keep them all together in one box or bag with your name on it.</p>
+
+            <p class="field-label">How will the items get to us? *</p>
+            <div class="radio-stack">
+              <label class="check"><input type="radio" name="handoff" value="dropoff" required /> I'll drop them off</label>
+              <label class="check"><input type="radio" name="handoff" value="pickup" /> Please pick them up from me</label>
+            </div>
+            <fieldset class="sub-fs" data-dropoff hidden disabled>
+              <label>Drop-off window *
+                <span class="hint">We'll email you the drop-off address. If none of these work, request another time.</span>
+                <select name="dropoffSlot" required></select>
+              </label>
+              <label data-other-slot hidden>What time works for you? *
+                <input name="dropoffOther" placeholder="e.g. Wed Dec 9 after 6pm" />
+              </label>
+            </fieldset>
+            <fieldset class="sub-fs" data-pickup hidden disabled>
+              <label>Street address *<input name="pickupStreet" required autocomplete="street-address" /></label>
+              <div class="grid3">
+                <label>City *<input name="pickupCity" required autocomplete="address-level2" /></label>
+                <label>ZIP *<input name="pickupZip" required inputmode="numeric" autocomplete="postal-code" /></label>
+                <label>Best days &amp; times *<input name="pickupTimes" required placeholder="e.g. weekday evenings, Sat morning" /></label>
+              </div>
+              <label class="check"><input type="checkbox" name="pickupContact" required /> I agree to be contacted by phone, text or email to set up a pickup time that works for me. *</label>
+              <p class="hint">Your address is only used to arrange this pickup and is never shared.</p>
+            </fieldset>
 
             <div class="radio-row">
               <span>Would you like to wrap them? *</span>
               <label><input type="radio" name="wrap" value="I'll wrap them" required /> Yes, I'll wrap them</label>
               <label><input type="radio" name="wrap" value="Please wrap them for me" /> No, please wrap them for me</label>
             </div>
-            <label class="check"><input type="checkbox" name="itemPromise" required /> I promise to buy these items and drop them off (or have them ready for pickup) as arranged above. *</label>
+            <p class="hint" data-wrap-tip hidden>Thank you! Please don't write on the wrapping. Put a sticky note on each gift saying what's inside and which package it's for (e.g. "Kids 4–8 · crayons").</p>
+
+            <div class="promise">
+              <strong>Your pledge is a promise.</strong>
+              <p>As soon as you pledge, we tell the hospital, shelters and families what's coming, and we stop asking other people for those items. If a pledge never arrives, a child, family or animal may go without something we promised them.</p>
+              <label class="check"><input type="checkbox" name="itemPromise" required /> I promise to buy everything I've pledged and get it to you as arranged. If anything changes, I'll tell you right away (at least 3 days before my drop-off or pickup) so someone else can cover it. *</label>
+            </div>
             <label class="check"><input type="checkbox" name="thankPublicly" value="Yes" /> You can thank me by name (for example on social media or our thank-you list).</label>
           </fieldset>
 

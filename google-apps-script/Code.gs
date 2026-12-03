@@ -22,7 +22,8 @@ const CONTACT_EMAIL = "inquiry@projectnemo.org"; // replies go here
 const SITE_URL = "https://giftdrive.projectnemo.org";
 const PAYMENT_LINK = ""; // fallback only: set paymentLink on the "Site: Settings" tab instead
 const TAX_NOTE = "ProjectNEMO is not a registered 501(c)(3) nonprofit, so donations are not tax-deductible."; // fallback for taxNote
-const RECEIPT_PREFIX = "GD26-"; // receipt numbers: GD26-0001, GD26-0002...
+const RECEIPT_PREFIX = "GD26-";
+const ITEM_NOTE = "Please keep everything together in one box or bag with your name on it. If you wrap gifts, don't write on the wrapping: put a sticky note on each one saying what's inside and which package it's for. We're counting on your pledge, so if anything changes, tell us right away (at least 3 days before your drop-off or pickup) so someone else can cover it."; // fallback for itemDonorNote // receipt numbers: GD26-0001, GD26-0002...
 
 // Online stores for "where to buy" links. Keep in sync with `shops` in config.js.
 const SHOPS = {
@@ -230,6 +231,7 @@ function sendReceipt(d) {
       <p><b>${pickup ? "Pickup" : "Drop-off"}:</b> ${h(d.dropoff)}<br><b>Wrapping:</b> ${h(d.wrap)}</p>
       <p>${pickup ? "We'll be in touch to arrange the pickup." : "We'll email you the drop-off address before your time slot."}
       Please buy new, unused items. When we receive them, we'll email you a thank-you listing what you gave.</p>
+      <p style="background:#fff8ee;border:1px solid #d4913b;padding:10px 12px;border-radius:8px">${h(setting("itemDonorNote", ITEM_NOTE))}</p>
       <p style="color:#56704e">${h(setting("taxNote", TAX_NOTE))}</p>`;
   } else if (d.type === "money") {
     const things = (d.allocItems || []).slice(0, 80)
