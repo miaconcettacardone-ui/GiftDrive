@@ -426,7 +426,8 @@ table.items.calc td input { width: 6.5rem; max-width: 6.5rem; display: inline-bl
 #n-cats .items-toggle summary, #n-lists .items-toggle summary { font-variant-numeric: tabular-nums; }
 
 /* ---------- menu: keep it on one line as the screen narrows ---------- */
-@media (max-width: 1240px) { nav { gap: 1.2rem; } nav a:not(.nav-cta) { letter-spacing: .5px; } .nav-cta { padding: .55rem 1.1rem; } }
-@media (max-width: 1080px) { nav a[href$="#progress"] { display: none; } }
-@media (max-width: 960px) { nav a[href$="#partners"] { display: none; } }
-@media (max-width: 860px) { nav a[href$="#shop"] { display: none; } }
+@media (max-width: 1320px) { nav { gap: 1.1rem; } nav a:not(.nav-cta) { letter-spacing: .5px; } .nav-cta { padding: .55rem 1.1rem; } }
+@media (max-width: 1180px) { nav a[href$="#progress"] { display: none; } }
+@media (max-width: 1060px) { nav a[href$="#partners"] { display: none; } }
+@media (max-width: 950px) { nav a[href$="#shop"] { display: none; } }
+@media (max-width: 840px) { nav a[href$="#drive-bys"] { display: none; } }
