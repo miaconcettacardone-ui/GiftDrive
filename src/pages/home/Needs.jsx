@@ -145,7 +145,7 @@ function ItemSearch() {
 }
 
 export default function Needs() {
-  const { people, animals, supplies, parts, listTotal, grandTotal, loading } = useSite();
+  const { people, animals, supplies, parts, grandTotal, loading } = useSite();
   const animalLists = supplies.filter((g) => g.kind === "animals");
   const tabs = [...people, ...animals, ...animalLists];
   const [current, setCurrent] = useState(null);
@@ -183,10 +183,10 @@ export default function Needs() {
 
       <div className="grand">
         {parts.map((p) => <div key={p.key}><span>{p.label}</span><b>{money0(p.value)}</b></div>)}
-        <div><span>Our goal (rounded up)</span><b>{money0(grandTotal)}</b></div>
+        <div><span>Our goal</span><b>{money0(grandTotal)}</b></div>
       </div>
       <p className="fineprint"><a href="/the-math.html"><strong>See all the math and how many people it takes →</strong></a></p>
-      <p className="fineprint"><strong>Where {money0(grandTotal)} comes from:</strong> everything on this page adds up to {money0(listTotal)} at estimated store prices: every care package and animal bundle, the wishlists our partners sent us, and supplies for the wrapping event. We've rounded our goal up to {money0(grandTotal)}, which would complete the wishlists of every organisation we're supporting, with a little room for price changes and tax. Every item you donate and every dollar you give counts toward it.</p>
+      <p className="fineprint"><strong>{money0(grandTotal)} would complete the wishlists of every organisation we're supporting:</strong> every care package and animal bundle, the wishlists our partners sent us, and supplies for the wrapping event. Every item you donate and every dollar you give counts toward it.</p>
     </Section>
   );
 }

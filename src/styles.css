@@ -638,3 +638,6 @@ table.items.calc td .stepper input { width: 5rem; max-width: 5rem; display: inli
 @media (max-width: 640px) { .give-now-body { flex-direction: column; align-items: center; text-align: center; } .give-now-body img { width: min(220px, 70vw); } }
 
 .goal-note { margin: 1.2rem 0 0; max-width: 70ch; color: var(--text-dark); }
+
+.covers { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .6rem; margin-top: .6rem; }
+@media (max-width: 640px) { .covers { grid-template-columns: 1fr 1fr; } }
