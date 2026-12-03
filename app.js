@@ -50,6 +50,11 @@ window.giftDriveApp = function (initialProgress) {
     (it.shops || []).filter((k) => S.shops[k]).map((k) => ({ name: S.shops[k].name, url: S.shops[k].url + encodeURIComponent(it.name.replace(/\(.*?\)/g, "").trim()) }));
   const mapsLink = (store) => "https://www.google.com/maps/search/" + encodeURIComponent(store + " Pinellas County FL");
   const linkList = (links) => links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}</a>`).join(" · ");
+  const shopCell = (it) => {
+    const online = linkList(buyLinks(it));
+    const store = (it.stores || [])[0];
+    return online + (store ? `<br><span class="muted">In store:</span> <a href="${esc(mapsLink(store))}" target="_blank" rel="noopener">${esc(store)}</a>` : "");
+  };
   $("#shop-online").innerHTML = (S.shopOnline || [])
     .map((x) => `<a class="shop-pill" href="${esc(x.url)}" target="_blank" rel="noopener"><strong>${esc(x.name)}</strong><span>${esc(x.for)}</span></a>`).join("");
   $("#shop-local").innerHTML = (S.shopLocal || [])
@@ -102,7 +107,7 @@ window.giftDriveApp = function (initialProgress) {
         <div class="table-wrap"><table class="items">
           <thead><tr><th>Item</th><th class="num">Qty needed</th><th class="num">Cost each</th><th class="num">Total</th>${showLeft ? '<th class="num">Still needed</th>' : ""}<th>Shop</th></tr></thead>
           <tbody>${c.items
-            .map((i) => `<tr><td>${esc(i.name)}${i.brand ? `<small class="brand-hint">${esc(i.brand)}</small>` : ""}</td><td class="num">${c.packages}</td><td class="num">${money(i.cost)}</td><td class="num">${money(i.cost * c.packages)}</td>${showLeft ? remainingCell(i.id, c.packages) : ""}<td class="shop-cell">${linkList(buyLinks(allItems[i.id]))}</td></tr>`)
+            .map((i) => `<tr><td>${esc(i.name)}${i.brand ? `<small class="brand-hint">${esc(i.brand)}</small>` : ""}</td><td class="num">${c.packages}</td><td class="num">${money(i.cost)}</td><td class="num">${money(i.cost * c.packages)}</td>${showLeft ? remainingCell(i.id, c.packages) : ""}<td class="shop-cell">${shopCell(allItems[i.id])}</td></tr>`)
             .join("")}</tbody>
           <tfoot><tr><td>Total</td><td class="num">${c.packages * c.items.length}</td><td class="num">${money(c.pkgCost)}</td><td class="num">${money(c.total)}</td>${showLeft ? "<td></td>" : ""}<td></td></tr></tfoot>
         </table></div>
@@ -131,7 +136,7 @@ window.giftDriveApp = function (initialProgress) {
         </div>
         <div class="table-wrap"><table class="items">
           <thead><tr><th>Item</th><th class="num">Qty needed</th><th class="num">Cost each</th><th class="num">Total</th><th class="num">Still needed</th><th>Shop</th></tr></thead>
-          <tbody>${g.items.map((i) => `<tr><td>${esc(i.name)}${i.brand ? `<small class="brand-hint">${esc(i.brand)}</small>` : ""}</td><td class="num">${i.qty}</td><td class="num">${money(i.cost)}</td><td class="num">${money(i.qty * i.cost)}</td>${remainingCell(i.id, i.qty)}<td class="shop-cell">${linkList(buyLinks(allItems[i.id]))}</td></tr>`).join("")}</tbody>
+          <tbody>${g.items.map((i) => `<tr><td>${esc(i.name)}${i.brand ? `<small class="brand-hint">${esc(i.brand)}</small>` : ""}</td><td class="num">${i.qty}</td><td class="num">${money(i.cost)}</td><td class="num">${money(i.qty * i.cost)}</td>${remainingCell(i.id, i.qty)}<td class="shop-cell">${shopCell(allItems[i.id])}</td></tr>`).join("")}</tbody>
         </table></div>
         <p class="goes">Goes to: ${orgs.length ? orgs.map((o) => `<span class="pill ${isPartner(o) ? "ok" : ""}">${esc(o.name)}</span>`).join("") : `<span class="pill">${esc(g.goesTo)}</span>`}</p>
       </details>`;
@@ -156,7 +161,7 @@ window.giftDriveApp = function (initialProgress) {
         ${cats.length ? `<p>Receives: ${esc(cats.join(", "))}</p>` : ""}
         <div class="row">
           <span class="pill ${isPartner(o) ? "ok" : ""}">${{ confirmed: "Confirmed", interested: "Interested", direct: "Direct to families" }[o.status] || "Contacting"}</span>
-          ${o.link ? `<a href="${esc(o.link)}" target="_blank" rel="noopener">Website ↗</a>` : ""}
+          ${o.link ? `<a href="${esc(o.link)}" target="_blank" rel="noopener">Their wishlist ↗</a>` : ""}
         </div>
       </div>`;
   };
