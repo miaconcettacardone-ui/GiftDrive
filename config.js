@@ -426,7 +426,7 @@ window.SITE = {
         { id: "chn-beyblade", name: "Beyblade set", qty: 5, cost: 12.0, brand: "Beyblade X" },
         { id: "chn-squish", name: "Squishmallow", qty: 6, cost: 10.0, brand: "8–12 inch" },
         { id: "chn-doll", name: "Doll", qty: 4, cost: 12.0, brand: "Barbie or similar" },
-        { id: "chn-tablet", name: "Kids' tablet", qty: 2, cost: 80.0, brand: "Amazon Fire HD 8 Kids or similar" },
+        { id: "chn-tablet", name: "Kids' tablet", qty: 1, cost: 80.0, brand: "Amazon Fire HD 8 Kids or similar" },
         { id: "chn-giftcard", name: "$25 gift card (restaurant or Amazon)", qty: 4, cost: 25.0 },
       ],
     },
