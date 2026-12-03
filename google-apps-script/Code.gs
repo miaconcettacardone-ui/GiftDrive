@@ -286,7 +286,7 @@ function sendReceipt(d) {
 // ---------- help requests ----------
 // Emails the request to you (plain text; only goes to your own inbox).
 function alertHelpRequest(d) {
-  const to = HELP_ALERT_EMAIL || NOTIFY_EMAIL || Session.getEffectiveUser().getEmail();
+  const to = teamEmail();
   if (!to) throw new Error("No email address to send to");
   const lines = [
     `For: ${d.forWho || ""}`, `Area: ${d.area || ""}`,
@@ -301,7 +301,7 @@ function alertHelpRequest(d) {
 
 // Sends a contact-form message to you. Hitting Reply answers the sender directly.
 function forwardContactMessage(d) {
-  const to = HELP_ALERT_EMAIL || NOTIFY_EMAIL || Session.getEffectiveUser().getEmail();
+  const to = teamEmail();
   if (!to) throw new Error("No email address to send to");
   const body = [
     `From: ${d.firstName} ${d.lastName || ""} <${d.email}>${d.phone ? "  " + d.phone : ""}`,
@@ -462,6 +462,17 @@ function sendItemThankYous() {
   ui.alert(`Sent ${todo.length} thank-you email(s).`);
 }
 
+// Where contact-form messages and help requests go: the address set at the top,
+// or the one saved when you last ran "Send me a test email" from the Gift Drive menu.
+function teamEmail() {
+  if (HELP_ALERT_EMAIL || NOTIFY_EMAIL) return HELP_ALERT_EMAIL || NOTIFY_EMAIL;
+  const saved = PropertiesService.getScriptProperties().getProperty("TEAM_EMAIL");
+  if (saved) return saved;
+  try { return Session.getEffectiveUser().getEmail(); } catch (err) {
+    throw new Error('No team email yet. In the sheet, run Gift Drive → "Send me a test email" once and approve the permission.');
+  }
+}
+
 // Writes `value` into the named column of the newest row (adds the column if needed).
 function noteOnLastRow(sheet, header, value) {
   const width = sheet.getLastColumn();
@@ -481,6 +492,8 @@ function fmtTime() {
 function sendTestEmail() {
   const ui = SpreadsheetApp.getUi();
   const to = HELP_ALERT_EMAIL || NOTIFY_EMAIL || Session.getEffectiveUser().getEmail();
+  // Remember it, so the website can forward messages without asking Google again.
+  PropertiesService.getScriptProperties().setProperty("TEAM_EMAIL", to);
   try {
     MailApp.sendEmail({ to: to, subject: "Gift Drive test email " + fmtTime(), body: "If you can read this, the Gift Drive sheet can email you. Contact-form messages and help requests will arrive the same way.", name: "Gift Drive contact form" });
     ui.alert("Test email sent", "Sent to " + to + ".\n\nIt can take a minute. If it's not in your Inbox, check Spam and All Mail, and search Gmail for \"Gift Drive test email\". Mail you send to yourself sometimes skips the Inbox.\n\nEmails left today: " + MailApp.getRemainingDailyQuota(), ui.ButtonSet.OK);
