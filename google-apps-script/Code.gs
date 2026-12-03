@@ -1,10 +1,10 @@
 /**
- * ProjectNEMO Gift Drive — form backend.
+ * ProjectNEMO Gift Drive - form backend.
  * Saves every sign-up to this Google Sheet (one tab per type), emails the
  * person a receipt (with a shopping list for item donors), optionally emails
  * you a notification, and serves live progress to the website.
  *
- * Setup: see README.md → "Connect the form to a Google Sheet".
+ * Setup: see README.md > "Connect the form to a Google Sheet".
  */
 
 // Who gets an email for each new sign-up. Leave "" to turn off.
@@ -119,10 +119,10 @@ function doPost(e) {
   }
 }
 
-// GET ?progress=1 → totals the website uses for progress bars / "still needed".
+// GET ?progress=1 > totals the website uses for progress bars / "still needed".
 // Returns only totals, never names or contact info.
 function doGet(e) {
-  // ?content=1 → everything on the "Site:" tabs, plus progress, in one call
+  // ?content=1 > everything on the "Site:" tabs, plus progress, in one call
   if (e && e.parameter && e.parameter.content) {
     return json({ ok: true, content: siteContent(), progress: progress() });
   }
@@ -230,10 +230,10 @@ function sendReceipt(d) {
     const rows = (d.shopping || []).slice(0, 150).map((it) => {
       const term = String(it.name || "").replace(/\(.*?\)/g, "").trim();
       const online = (it.shops || []).filter((k) => SHOPS[k])
-        .map((k) => link(SHOPS[k][1] + encodeURIComponent(term), SHOPS[k][0])).join(" · ");
+        .map((k) => link(SHOPS[k][1] + encodeURIComponent(term), SHOPS[k][0])).join(" &middot; ");
       const nearby = (it.stores || []).slice(0, 5)
-        .map((st) => link("https://www.google.com/maps/search/" + encodeURIComponent(st + " near me"), st)).join(" · ");
-      return `<tr><td style="padding:8px;border-top:1px solid #e8dcc8;vertical-align:top"><b>${h(it.qty)} ×</b></td>
+        .map((st) => link("https://www.google.com/maps/search/" + encodeURIComponent(st + " near me"), st)).join(" &middot; ");
+      return `<tr><td style="padding:8px;border-top:1px solid #e8dcc8;vertical-align:top"><b>${h(it.qty)} &times;</b></td>
         <td style="padding:8px;border-top:1px solid #e8dcc8"><b>${h(it.name)}</b>
         ${it.brand ? `<br><span style="color:#56704e">Suggested: ${h(it.brand)}</span>` : ""}
         ${online ? `<br>Online: ${online}` : ""}${nearby ? `<br>Nearby: ${nearby}` : ""}</td></tr>`;
@@ -251,7 +251,7 @@ function sendReceipt(d) {
       <p style="color:#56704e">${h(setting("taxNote", TAX_NOTE))}</p>`;
   } else if (d.type === "money") {
     const things = (d.allocItems || []).slice(0, 80)
-      .map((x) => `<li>${h(x.qty)} × ${h(x.label)} (${usd(x.qty * x.cost)})</li>`).join("");
+      .map((x) => `<li>${h(x.qty)} &times; ${h(x.label)} (${usd(x.qty * x.cost)})</li>`).join("");
     subject = "Your Gift Drive donation pledge";
     body = `<p>Hi ${first},</p>
       <p>Thank you for pledging <b>${usd(d.amount)}</b> to the ProjectNEMO Holiday Gift Drive!</p>
@@ -278,7 +278,7 @@ function sendReceipt(d) {
 
   const html = `<div style="font-family:Arial,sans-serif;color:#1a3c2a;line-height:1.5">${body}
     <p>Questions? Just reply to this email.</p>
-    <p style="color:#56704e">ProjectNEMO · Educate · Conserve · Protect<br>${link(SITE_URL, SITE_URL.replace("https://", ""))}</p></div>`;
+    <p style="color:#56704e">ProjectNEMO &middot; Educate &middot; Conserve &middot; Protect<br>${link(SITE_URL, SITE_URL.replace("https://", ""))}</p></div>`;
   MailApp.sendEmail({ to: d.email, subject: subject, htmlBody: html, name: FROM_NAME, replyTo: contactEmail });
   return true;
 }
@@ -369,7 +369,7 @@ function fmtDate(d) {
 function emailWrap(body) {
   return `<div style="font-family:Arial,sans-serif;color:#1a3c2a;line-height:1.5">${body}
     <p>Questions? Just reply to this email.</p>
-    <p style="color:#56704e">ProjectNEMO · Educate · Conserve · Protect<br>${link(SITE_URL, SITE_URL.replace("https://", ""))}</p></div>`;
+    <p style="color:#56704e">ProjectNEMO &middot; Educate &middot; Conserve &middot; Protect<br>${link(SITE_URL, SITE_URL.replace("https://", ""))}</p></div>`;
 }
 function replyTo() {
   const e = setting("contactEmail", CONTACT_EMAIL);
@@ -409,13 +409,13 @@ function sendDonationReceipts() {
     const on = t.get(x.r, "Received on") instanceof Date ? t.get(x.r, "Received on") : new Date();
     const no = RECEIPT_PREFIX + String(next++).padStart(4, "0");
     const name = `${t.get(x.r, "First name")} ${t.get(x.r, "Last name")}`.trim();
-    const method = t.get(x.r, "Method") || "—";
+    const method = t.get(x.r, "Method") || "&mdash;";
     const cell = (label, v) => `<tr><td style="padding:6px 12px 6px 0;color:#56704e">${label}</td><td style="padding:6px 0"><b>${h(v)}</b></td></tr>`;
     const body = `<p>Hi ${h(t.get(x.r, "First name"))},</p>
       <p>We received your donation to the ProjectNEMO Holiday Gift Drive. Thank you!</p>
       <table style="border-collapse:collapse">${cell("Receipt no.", no)}${cell("Date received", fmtDate(on))}${cell("Amount", usd(x.amount))}
         ${cell("Payment method", method)}${cell("Donor", name)}${cell("Designated for", t.get(x.r, "Allocation") || "Wherever needed most")}
-        ${cell("Pledge code", t.get(x.r, "Pledge code") || "—")}</table>
+        ${cell("Pledge code", t.get(x.r, "Pledge code") || "&mdash;")}</table>
       <p>No goods or services were given in exchange for this donation.</p>
       <p style="color:#56704e">${h(tax)}</p>
       <p>Please keep this email as your receipt. After the drive, we'll share what we bought and where it went.</p>`;
@@ -469,7 +469,7 @@ function teamEmail() {
   const saved = PropertiesService.getScriptProperties().getProperty("TEAM_EMAIL");
   if (saved) return saved;
   try { return Session.getEffectiveUser().getEmail(); } catch (err) {
-    throw new Error('No team email yet. In the sheet, run Gift Drive → "Send me a test email" once and approve the permission.');
+    throw new Error('No team email yet. In the sheet, run Gift Drive > "Send me a test email" once and approve the permission.');
   }
 }
 
@@ -488,7 +488,7 @@ function fmtTime() {
   return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "MMM d, h:mm a");
 }
 
-// Gift Drive menu → "Send me a test email": checks that the script can email you.
+// Gift Drive menu > "Send me a test email": checks that the script can email you.
 function sendTestEmail() {
   const ui = SpreadsheetApp.getUi();
   const to = HELP_ALERT_EMAIL || NOTIFY_EMAIL || Session.getEffectiveUser().getEmail();
