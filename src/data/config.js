@@ -36,15 +36,17 @@ const SITE = {
     tractor: { name: "Tractor Supply", url: "https://www.tractorsupply.com/tsc/search/" },
   },
 
+  // Shown at the top of the home page. A blank line (\n\n) starts a new paragraph.
   mission:
-    "We buy and collect gifts — blankets, toys, clothes, socks, hygiene products, books and stationery — " +
-    "and deliver them to people and animals in need across Pinellas County: local families we support directly, " +
-    "homeless shelters, foster youth, families escaping domestic violence, seniors, hospitals, and animal shelters & rescues. " +
-    "Before delivery, we bring volunteers together for a fun gift-wrapping event, where teams compete to create the most creative packages.",
+    "We collect and provide thoughtful gifts and essential supplies to people and animals in need throughout Pinellas County. " +
+    "From blankets, clothing, toys and books to hygiene products, medical supplies, and everyday necessities, each donation helps bring comfort, dignity and a little joy to someone who needs it.\n\n" +
+    "Our gifts reach local families we support directly, individuals experiencing homelessness, foster youth, survivors of domestic violence, seniors, hospital patients, " +
+    "and animals in need through shelters, rescues and rehabilitation organizations.\n\n" +
+    "Before delivery, we bring volunteers together for a community gift-wrapping event, where teams compete to create the most creative and memorable gift packages.",
 
   missionExtra:
-    "Each individual care package has an estimated value of about $15–20 and is designed around the needs of its recipient. " +
-    "In addition, we collect larger quantities of essential supplies for animal shelters, wildlife rehabilitation centers and farm sanctuaries.",
+    "Individual care packages are valued at approximately $15–$20 and are thoughtfully assembled around the needs of their recipients. " +
+    "We also collect bulk quantities of essential supplies for homeless shelters, animal shelters, wildlife rehabilitation centers and farm sanctuaries.",
 
   // Key dates (dateLabel overrides how the date is shown)
   timeline: [

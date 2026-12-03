@@ -619,3 +619,7 @@ table.items.calc td .stepper input { width: 5rem; max-width: 5rem; display: inli
   .shop-online { grid-template-columns: 1fr 1fr; }
   .pledge-bar { left: 1rem; right: 1rem; transform: none; width: auto; justify-content: space-between; }
 }
+
+.hero .lead { margin: 0 0 .9rem; }
+.hero .lead-more { font-size: 1.02rem; color: rgba(255, 255, 255, .78); }
+@media (max-width: 640px) { .hero .lead { font-size: 1.05rem; } .hero .lead-more { font-size: .97rem; } }

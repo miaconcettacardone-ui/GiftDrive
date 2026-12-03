@@ -13,7 +13,9 @@ export function Hero() {
         <div>
           <p className="hero-eyebrow">ProjectNEMO · {S.driveName}</p>
           <h1>Wrapping Up the Holidays for <em>People &amp; Animals</em> in Need</h1>
-          <p className="lead">{S.mission}</p>
+          {String(S.mission || "").split(/\n\s*\n|\n/).filter((t) => t.trim()).map((t, i) => (
+            <p key={i} className={i === 0 ? "lead" : "lead lead-more"}>{t.trim()}</p>
+          ))}
           {S.missionExtra && <p className="sub">{S.missionExtra}</p>}
           <div className="hero-cta">
             <a href="#help" className="btn">Donate or Volunteer</a>
