@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSite } from "../data/SiteContext.jsx";
 import Icon from "./Icon.jsx";
 
@@ -67,7 +67,12 @@ function useActiveSection() {
 function Header() {
   const [open, setOpen] = useState(false);
   const active = useActiveSection();
+  const headerRef = useRef(null);
   useEffect(() => {
+    // the phone menu sits right under the header and fills the rest of the screen
+    if (open && headerRef.current) {
+      document.documentElement.style.setProperty("--header-h", headerRef.current.getBoundingClientRect().bottom + "px");
+    }
     document.body.classList.toggle("menu-open", open);
     const onKey = (e) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
@@ -76,7 +81,8 @@ function Header() {
   const isActive = (href) => active === href || (href.endsWith(".html") && here().endsWith(href.slice(1)));
 
   return (
-    <header className="topbar">
+    <>
+    <header className="topbar" ref={headerRef}>
       <div className="wrap topbar-inner">
         <a href="/" className="brand" aria-label="ProjectNEMO Holiday Gift Drive, home">
           <img src="/images/nemo-logo-nav-white-240.png" alt="Project NEMO" className="brand-logo" width="512" height="240" />
@@ -103,7 +109,9 @@ function Header() {
           </button>
         </div>
       </div>
-      <div id="mobile-menu" className={`mobile-menu ${open ? "open" : ""}`} hidden={!open}>
+    </header>
+    {/* outside the header, so it can fill the whole screen below it */}
+    <div id="mobile-menu" className={`mobile-menu ${open ? "open" : ""}`} hidden={!open}>
         <div className="wrap">
           {MENU_GROUPS.map((g) => (
             <div key={g.title} className="mm-group">
@@ -119,7 +127,7 @@ function Header() {
           <p className="mm-emergency">Emergency? Call 911. Shelter, food or services: call or text 211.</p>
         </div>
       </div>
-    </header>
+    </>
   );
 }
 

@@ -4,6 +4,9 @@ import { PageHero } from "../components/Layout.jsx";
 import { Section } from "../components/Bits.jsx";
 import { money, money0, num } from "../lib/format.js";
 
+// Long label on wide screens, short label on phones.
+const L = ({ long, short }) => <><span className="long">{long}</span><span className="short">{short}</span></>;
+
 const AMOUNTS = [10, 25, 50, 100, 250, 500];
 const DEFAULT_MIX = { 10: 120, 25: 100, 50: 60, 100: 37, 250: 6, 500: 2 };
 
@@ -32,7 +35,7 @@ export default function TheMath() {
         <p className="equation">
           {parts.map((p, i) => (
             <span key={p.key} className="eq-wrap">
-              {i > 0 && <span className="eq-op">+</span>}
+              <span className="eq-op" aria-hidden={i === 0}>{i > 0 ? "+" : ""}</span>
               <span className="eq-part"><b>{money0(p.value)}</b><small>{p.label}</small></span>
             </span>
           ))}
@@ -43,11 +46,11 @@ export default function TheMath() {
       <Section className="alt" label="What it would take" title="How Many People at Each Amount"
         lead={left ? `We still need ${money0(left)} in items or money. Here's how many people that takes if everyone gave the same amount.` : "We've reached the goal. Thank you. Here's how many people it took at each amount."}>
         <div className="table-wrap card">
-          <table className="items">
-            <thead><tr><th>If everyone gave</th><th className="num">People to reach the full goal</th><th className="num">People to cover what's left</th></tr></thead>
+          <table className="items compact">
+            <thead><tr><th><L long="If everyone gave" short="Each gives" /></th><th className="num"><L long="People to reach the full goal" short="For the full goal" /></th><th className="num"><L long="People to cover what's left" short="For what's left" /></th></tr></thead>
             <tbody>
               {AMOUNTS.map((a) => (
-                <tr key={a}><td><b>{money0(a)}</b> each</td><td className="num">{num(Math.ceil(grandTotal / a))}</td><td className="num">{left ? num(Math.ceil(left / a)) : "Done"}</td></tr>
+                <tr key={a}><td className="nowrap"><b>{money0(a)}</b> each</td><td className="num">{num(Math.ceil(grandTotal / a))}</td><td className="num">{left ? num(Math.ceil(left / a)) : "Done"}</td></tr>
               ))}
             </tbody>
           </table>
@@ -57,8 +60,8 @@ export default function TheMath() {
         <p className="muted">Most drives get a mix of small and large gifts. Change the numbers to see how far a mix would go.</p>
         <div className="card">
           <div className="table-wrap">
-            <table className="items calc">
-              <thead><tr><th>Gift</th><th className="num">How many people</th><th className="num">Adds up to</th></tr></thead>
+            <table className="items calc compact">
+              <thead><tr><th>Gift</th><th className="num"><L long="How many people" short="People" /></th><th className="num"><L long="Adds up to" short="Total" /></th></tr></thead>
               <tbody>
                 {AMOUNTS.map((a) => (
                   <tr key={a}>
@@ -89,11 +92,11 @@ export default function TheMath() {
         <h3 className="h3 mt">Or cover whole packages</h3>
         <p className="muted">What one package costs, and what it would cost to cover every package still needed.</p>
         <div className="table-wrap card">
-          <table className="items">
-            <thead><tr><th>Package</th><th className="num">One package</th><th className="num">Still needed</th><th className="num">Cost to cover them</th></tr></thead>
+          <table className="items compact">
+            <thead><tr><th>Package</th><th className="num"><L long="One package" short="Each" /></th><th className="num"><L long="Still needed" short="Left" /></th><th className="num"><L long="Cost to cover them" short="To cover" /></th></tr></thead>
             <tbody>
               {categories.map((c) => (
-                <tr key={c.id}><td>{c.name}{c.kind === "person" ? " package" : ""}</td><td className="num">{money(c.pkgCost)}</td><td className="num">{num(pkgLeft(c))} of {num(c.packages)}</td><td className="num">{money0(pkgLeft(c) * c.pkgCost)}</td></tr>
+                <tr key={c.id}><td>{c.name}</td><td className="num">{money(c.pkgCost)}</td><td className="num">{num(pkgLeft(c))}<span className="long"> of {num(c.packages)}</span></td><td className="num">{money0(pkgLeft(c) * c.pkgCost)}</td></tr>
               ))}
             </tbody>
           </table>
@@ -106,7 +109,7 @@ export default function TheMath() {
           <details key={c.id} className="items-toggle">
             <summary>{c.name}{c.kind === "person" ? " package" : ""}: {money(c.pkgCost)} × {num(c.packages)} = {money0(c.total)}</summary>
             <div className="table-wrap">
-              <table className="items">
+              <table className="items compact">
                 <thead><tr><th>Item</th><th className="num">Cost each</th><th className="num">× {num(c.packages)} {c.kind === "person" ? "packages" : "bundles"}</th></tr></thead>
                 <tbody>{c.items.map((i) => <tr key={i.id}><td>{i.name}</td><td className="num">{money(i.cost)}</td><td className="num">{money(i.cost * c.packages)}</td></tr>)}</tbody>
                 <tfoot><tr><td>{c.items.length} items</td><td className="num">{money(c.pkgCost)}</td><td className="num">{money(c.total)}</td></tr></tfoot>
@@ -120,7 +123,7 @@ export default function TheMath() {
           <details key={g.id} className="items-toggle">
             <summary>{g.name}: {g.items.length} items = {money0(g.total)}</summary>
             <div className="table-wrap">
-              <table className="items">
+              <table className="items compact">
                 <thead><tr><th>Item</th><th className="num">Qty</th><th className="num">Cost each</th><th className="num">Total</th></tr></thead>
                 <tbody>{g.items.map((i) => <tr key={i.id}><td>{i.name}</td><td className="num">{num(i.qty)}</td><td className="num">{money(i.cost)}</td><td className="num">{money(i.qty * i.cost)}</td></tr>)}</tbody>
                 <tfoot><tr><td>Total</td><td className="num">{num(g.items.reduce((s, i) => s + i.qty, 0))}</td><td /><td className="num">{money(g.total)}</td></tr></tfoot>

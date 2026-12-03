@@ -282,7 +282,7 @@ export default function GetInvolved() {
                   {categories.map((c) => (
                     <details key={c.id} className="picker-cat" open={openGroups.has(c.id)} onToggle={(e) => toggleGroup(c.id, e.currentTarget.open)}>
                       <summary>
-                        <span className="with-icon"><Icon name={c.icon} /> {c.name} <span className="muted">· {money(c.pkgCost)}/{unitWord(c, 1)}</span></span>
+                        <span className="pc-title"><Icon name={c.icon} /><span><span className="pc-name">{c.name}</span><span className="pc-price">{money(c.pkgCost)} per {unitWord(c, 1)}</span></span></span>
                         <button type="button" className="add-pkg" onClick={(e) => { e.preventDefault(); addPackage(c); }}>+1 {unitWord(c, 1)}</button>
                       </summary>
                       <div className="picker-body">
@@ -292,7 +292,7 @@ export default function GetInvolved() {
                   ))}
                   {supplies.map((g) => (
                     <details key={g.id} className="picker-cat" open={openGroups.has(g.id)} onToggle={(e) => toggleGroup(g.id, e.currentTarget.open)}>
-                      <summary><span className="with-icon"><Icon name={g.icon} /> {g.name}</span></summary>
+                      <summary><span className="pc-title"><Icon name={g.icon} /><span className="pc-name">{g.name}</span></span></summary>
                       <div className="picker-body">
                         {g.items.map((i) => <PickRow key={i.id} id={i.id} label={i.name} sub={needLabel(i.id)} cost={i.cost} qty={picks[i.id] || 0} onToggle={togglePick} onQty={qtyPick} />)}
                       </div>
@@ -408,7 +408,7 @@ export default function GetInvolved() {
                     </details>
                     {supplies.map((g) => (
                       <details key={g.id} className="picker-cat">
-                        <summary><span className="with-icon"><Icon name={g.icon} /> {g.name}</span></summary>
+                        <summary><span className="pc-title"><Icon name={g.icon} /><span className="pc-name">{g.name}</span></span></summary>
                         <div className="picker-body">
                           {g.items.map((i) => {
                             const q = things[i.id] || 0;
