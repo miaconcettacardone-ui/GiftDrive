@@ -265,12 +265,13 @@ function sendReceipt(d) {
   } else if (d.type === "money") {
     const things = (d.allocItems || []).slice(0, 80)
       .map((x) => `<li>${h(x.qty)} &times; ${h(x.label)} (${usd(x.qty * x.cost)})</li>`).join("");
-    subject = "Your Gift Drive donation pledge";
+    const paid = d.paidAlready === "Yes";
+    subject = paid ? "Thank you for your Gift Drive donation" : "Your Gift Drive donation";
     body = `<p>Hi ${first},</p>
-      <p>Thank you for pledging <b>${usd(d.amount)}</b> to the ProjectNEMO Holiday Gift Drive!</p>
+      <p>Thank you for ${paid ? "your" : "donating"} <b>${usd(d.amount)}</b> ${paid ? "gift " : ""}to the ProjectNEMO Holiday Gift Drive.</p>
       <p><b>Where it goes:</b> ${h(d.allocation)}</p>
       ${things ? `<p>Your donation will buy:</p><ul>${things}</ul>` : ""}
-      ${payOptionsHtml(d.amount, d.code, d.firstName + " " + d.lastName, paymentLink)}
+      ${paid ? `<p>You told us you've already sent it with Zelle. Your reference code is <b>${h(d.code)}</b>.</p>` : payOptionsHtml(d.amount, d.code, d.firstName + " " + d.lastName, paymentLink)}
       <p style="color:#56704e">${h(setting("taxNote", TAX_NOTE))}</p>
       <p>Once your payment arrives, we'll email you a receipt.</p>`;
   } else if (d.type === "help") {

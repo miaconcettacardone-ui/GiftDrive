@@ -9,7 +9,7 @@ const EMPTY = {
   firstName: "", lastName: "", email: "", phone: "", organization: "", contactPref: "Email", notes: "", website: "",
   handoff: "", dropoffSlot: "", dropoffOther: "", pickupStreet: "", pickupCity: "", pickupZip: "", pickupTimes: "",
   pickupInPinellas: false, pickupContact: false, wrap: "", itemPromise: false, thankPublicly: false,
-  amount: "", allocAnywhere: true, allocByOrg: false, allocByThings: false,
+  amount: "", paidAlready: false, allocAnywhere: true, allocByOrg: false, allocByThings: false,
   canDrive: "", groupSize: "1", timeOffered: "", serviceHours: false, school: "", showPromise: false,
 };
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -198,6 +198,10 @@ export default function GetInvolved() {
       const things2 = f.allocByThings ? chosen : [];
       if (things2.length) parts.push("Things: " + things2.map((x) => `${x.qty} × ${x.label}`).join(", ") + (thingsLeft >= 0.01 ? `; remaining ${money(thingsLeft)} wherever needed most` : ""));
       data.amount = amount;
+      if (f.paidAlready) {
+        data.paidAlready = "Yes";
+        data.notes = ("[Says they already sent it by Zelle] " + data.notes).trim();
+      }
       data.allocation = parts.join(" | ") || "Wherever needed most";
       data.allocItems = things2.map((x) => ({ qty: x.qty, label: x.label, cost: x.cost }));
       data.thankPublicly = f.thankPublicly ? "Yes" : "No";
@@ -252,7 +256,7 @@ export default function GetInvolved() {
         <p className="section-lead">Choose how you'd like to help. We'll follow up by email with the details.</p>
         <div className="choices" role="radiogroup" aria-label="How would you like to help?">
           {choice("items", "gift", "Donate items", "Buy items from the list and drop them off, or request a pickup.")}
-          {choice("money", "money", "Pledge money", "Tell us how much now. We'll show you how to pay right after, and shop in bulk where you want it to go.")}
+          {choice("money", "money", "Donate money", "Give now with Zelle, or tell us how much and pay right after. We shop in bulk where you want it to go.")}
           {choice("volunteer", "volunteer", "Volunteer", "Wrap gifts, deliver them, or both. Service hours available.")}
         </div>
 
@@ -367,12 +371,26 @@ export default function GetInvolved() {
               <fieldset>
                 <legend>Your donation</legend>
                 <p className="hint tax-note">{S.taxNote}</p>
+                {S.zelleQR && (
+                  <details className="give-now" open>
+                    <summary>Want to give right away? Scan to pay with Zelle</summary>
+                    <div className="give-now-body">
+                      <img src={S.zelleQR} alt="Zelle QR code for ProjectNEMO's gift drive" width="170" />
+                      <div>
+                        <p>Open your bank's app, choose Zelle and scan this code. <strong>Put your email in the memo</strong> so we can match your gift.</p>
+                        {S.zelle && <p>Or send to <strong>{S.zelle}</strong> <CopyButton text={S.zelle} /></p>}
+                        <p className="muted">Then fill in the form below and tick <em>"I've already sent it"</em>, so your gift counts toward the goal, goes where you want, and we can email your receipt.</p>
+                      </div>
+                    </div>
+                  </details>
+                )}
                 <div className="amounts">
                   {[15, 30, 50, 100, 250].map((a) => (
                     <button key={a} type="button" className="amount-btn" aria-pressed={amount === a} onClick={() => setF((s) => ({ ...s, amount: String(a) }))}>${a}</button>
                   ))}
                 </div>
                 <label>Amount (USD) *<input name="amount" type="number" min="1" step="1" inputMode="numeric" value={f.amount} onChange={set("amount")} {...bad("amount")} /></label>
+                <label className="check paid-already"><input type="checkbox" checked={f.paidAlready} onChange={set("paidAlready")} /> I've already sent it with Zelle</label>
                 {canBuy.length > 0 && (
                   <div className="can-buy">
                     <strong>{money0(amount)} can buy any one of these:</strong>
@@ -489,7 +507,7 @@ export default function GetInvolved() {
 
             {error && <p ref={errRef} className="form-error" role="alert">{error}</p>}
             <button type="submit" className="btn btn-block" disabled={sending}>
-              {sending ? "Sending…" : type === "items" ? "Pledge these items" : type === "money" ? "Pledge my donation" : "Sign me up"}
+              {sending ? "Sending…" : type === "items" ? "Pledge these items" : type === "money" ? (f.paidAlready ? "Send my receipt details" : "Donate: show me how to pay") : "Sign me up"}
             </button>
             <p className="hint privacy-note">We never share or sell your details, and we never publish donors' names without asking. <a href="/privacy.html">Privacy</a></p>
           </form>
@@ -523,7 +541,9 @@ function Thanks({ data: d, emailed, onAgain }) {
     d.type === "items"
       ? `We've got you down for ${d.itemCount} ${plural(d.itemCount, "item")} (about ${money(d.estimatedCost)}), ${d.dropoff.startsWith("PICKUP") ? "and we'll be in touch to arrange a pickup" : d.dropoff.startsWith("Requested") ? "and we'll confirm your requested drop-off time" : "dropping off " + d.dropoff}. ${d.wrap === "I'll wrap them" ? "Thanks for wrapping them. Remember: a sticky note on each gift, no writing on the wrapping." : "We'll wrap them for you."} Please keep everything together in one box or bag with your name on it.${copy || ` We'll email ${d.email} with the details.`}`
       : d.type === "money"
-      ? `Thank you for pledging ${money(d.amount)} (${d.allocation}).${copy || ` We'll email ${d.email} with a receipt.`}`
+      ? d.paidAlready
+        ? `Thank you for your ${money(d.amount)} gift (${d.allocation}). We'll match it to your Zelle payment and email your receipt to ${d.email} once it shows up in our account.`
+        : `Thank you for donating ${money(d.amount)} (${d.allocation}). Here's how to send it.${copy || ` We'll email ${d.email} with a receipt.`}`
       : `You're signed up to ${d.roles.toLowerCase()}. We'll email ${d.email} with the location and details for: ${d.shifts.replace(/\n/g, "; ")}.${d.serviceHours.startsWith("Yes") ? " We'll verify your service hours on the day." : ""}`;
   const amt = Number(d.amount || 0).toFixed(2);
   const note = encodeURIComponent(`Gift Drive ${d.code || ""}`.trim());
@@ -547,7 +567,7 @@ function Thanks({ data: d, emailed, onAgain }) {
           </ul>
         </div>
       )}
-      {d.type === "money" && (
+      {d.type === "money" && !d.paidAlready && (
         (S.venmo || S.paypalMe || S.paymentLink || S.zelle || S.zelleQR) ? (
           <div className="pay-box">
             {d.code && <><p className="pledge-code">Your pledge code: <strong>{d.code}</strong> <CopyButton text={d.code} /></p><p className="muted">{S.payNote}</p></>}

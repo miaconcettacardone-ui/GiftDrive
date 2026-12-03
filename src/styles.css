@@ -627,3 +627,12 @@ table.items.calc td .stepper input { width: 5rem; max-width: 5rem; display: inli
 .zelle-qr { display: grid; justify-items: center; gap: .5rem; margin: .8rem 0; }
 .zelle-qr img { width: min(240px, 70vw); height: auto; border-radius: 12px; border: 1px solid var(--sand); background: #fff; }
 .zelle-qr p { margin: 0; max-width: 34ch; }
+
+.give-now { border: 2px solid var(--amber); background: #fff8ee; border-radius: 14px; margin: 0 0 1.2rem; }
+.give-now > summary { list-style: none; padding: .8rem 1rem; margin: 0; font-weight: 700; color: var(--forest-deep); cursor: pointer; }
+.give-now > summary::-webkit-details-marker { display: none; }
+.give-now-body { display: flex; gap: 1rem; align-items: flex-start; padding: 0 1rem 1rem; }
+.give-now-body img { width: 150px; height: auto; flex: none; border-radius: 10px; border: 1px solid var(--sand); background: #fff; }
+.give-now-body p { margin: 0 0 .5rem; font-size: .95rem; }
+.paid-already { margin-top: -.4rem; }
+@media (max-width: 640px) { .give-now-body { flex-direction: column; align-items: center; text-align: center; } .give-now-body img { width: min(220px, 70vw); } }
