@@ -501,6 +501,7 @@ function teamEmail() {
 // (pledge code, then email in the memo, then name + amount), marks it Received
 // and emails the receipt. A payment with no form gets its own row. Every alert
 // it reads is listed on the "Zelle Log" tab.
+// It also emails the receipt for any Money Pledges row you mark Received yourself.
 const ZELLE_ALERT_QUERY = 'from:bankofamerica.com zelle newer_than:30d';
 
 function setupZelleMatching() {
@@ -525,7 +526,11 @@ function checkZellePayments() {
   const fresh = [];
   GmailApp.search(ZELLE_ALERT_QUERY, 0, 50).forEach((th) =>
     th.getMessages().forEach((m) => { if (!done.has(m.getId())) fresh.push(m); }));
-  if (!fresh.length) return 0;
+  if (!fresh.length) {
+    // Rows you marked Received by hand still get their receipt automatically.
+    sendReceiptsNow(false);
+    return 0;
+  }
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
