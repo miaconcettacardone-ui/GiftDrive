@@ -145,7 +145,8 @@ function ItemSearch() {
 }
 
 export default function Needs() {
-  const { people, animals, supplies, parts, grandTotal, loading } = useSite();
+  const { people, animals, supplies, parts, grandTotal, listTotal, loading } = useSite();
+  const extra = grandTotal - listTotal;
   const animalLists = supplies.filter((g) => g.kind === "animals");
   const tabs = [...people, ...animals, ...animalLists];
   const [current, setCurrent] = useState(null);
@@ -186,7 +187,7 @@ export default function Needs() {
         <div><span>Our goal</span><b>{money0(grandTotal)}</b></div>
       </div>
       <p className="fineprint"><a href="/the-math.html"><strong>See all the math and how many people it takes →</strong></a></p>
-      <p className="fineprint"><strong>{money0(grandTotal)} would complete the wishlists of every organisation we're supporting:</strong> every care package and animal bundle, the wishlists our partners sent us, and supplies for the wrapping event. Every item you donate and every dollar you give counts toward it.</p>
+      <p className="fineprint"><strong>Our {money0(grandTotal)} goal completes the wishlists of every organisation we're supporting:</strong> every care package and animal bundle, the wishlists our partners sent us, and supplies for the wrapping event.{extra >= 1 && <> The rest goes to extra bulk supplies for shelters, foster homes and animal rescues.</>} Every item you donate and every dollar you give counts toward it.</p>
     </Section>
   );
 }

@@ -32,7 +32,7 @@ export default function TheMath() {
           <div><span>Pledged so far</span><b>{money0(raised)}</b></div>
           <div><span>Still to go</span><b>{money0(left)}</b></div>
         </div>
-        <p className="goal-note"><strong>{money0(grandTotal)} would complete the wishlists of every organisation we're supporting:</strong> all {num(d.people.reduce((s, c) => s + c.packages, 0))} care packages, every partner wishlist, the animal shelter, wildlife, bird and farm supplies, and the wrapping event.</p>
+        <p className="goal-note"><strong>Our {money0(grandTotal)} goal completes the wishlists of every organisation we're supporting:</strong> all {num(d.people.reduce((s, c) => s + c.packages, 0))} care packages, every partner wishlist, the animal shelter, wildlife, bird and farm supplies, and the wrapping event.{grandTotal - d.listTotal >= 1 && <> The rest buys extra bulk supplies for shelters, foster homes and animal rescues.</>}</p>
         <h3 className="h3 mt">What it covers</h3>
         <div className="covers">
           {parts.map((p) => (

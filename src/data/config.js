@@ -21,6 +21,7 @@ const SITE = {
   venmo: "",    // Venmo username, no @
   paypalMe: "", // PayPal.me name
   zelle: "",    // Zelle email or phone
+  goal: 20000, // fundraising goal; anything above the lists buys extra bulk supplies
   zelleQR: "/images/zelle-qr.png", // Zelle QR code shown after a money pledge ("" to hide)
   payNote: "Please put your pledge code in the payment note so we can match it to you.",
   taxNote: "ProjectNEMO is not a registered 501(c)(3) nonprofit, so donations are not tax-deductible. Every dollar goes to the Holiday Gift Drive, and we publish what we spend.",

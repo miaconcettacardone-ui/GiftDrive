@@ -32,10 +32,12 @@ export function derive(S, progress) {
     { key: "animals", label: "Animal bundles & supplies", value: animalTotal + sumKind("animals") },
     { key: "event", label: "Wrapping event", value: sumKind("event") },
   ];
-  // What everything on the list costs, and the goal: that rounded up to the next $1,000
-  // (a little room for price changes and tax).
+  // What everything on the list costs. The goal is the "goal" setting; anything above
+  // the lists buys extra bulk supplies. With no setting, the list rounded up to $1,000.
   const listTotal = sum(parts, (p) => p.value);
-  const grandTotal = Math.ceil(listTotal / 1000) * 1000;
+  const grandTotal = S.goal > listTotal ? S.goal : Math.ceil(listTotal / 1000) * 1000;
+  const extra = grandTotal - listTotal;
+  if (extra >= 1) parts.push({ key: "bulk", label: "Extra bulk supplies for shelters, foster homes and animal rescues", value: extra });
 
   // pledges
   const p = progress || {};

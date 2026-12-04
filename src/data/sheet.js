@@ -50,6 +50,8 @@ export function fromSheet(c, S) {
   ["driveName", "mission", "missionExtra", "paymentLabel", "serviceHoursNote", "payNote", "taxNote"].forEach((k) => {
     if (settings[k]) out[k] = settings[k];
   });
+  const goal = Number(String(settings.goal || "").replace(/[$,\s]/g, ""));
+  if (goal > 0) out.goal = goal;
   if (isEmail(settings.contactEmail || "")) out.contactEmail = settings.contactEmail;
   // Only well-known payment sites are allowed, so a wrong or unsafe link can't appear on the site.
   const trustedPay = /^https:\/\/([a-z0-9-]+\.)*(zeffy\.com|paypal\.com|paypal\.me|venmo\.com|givebutter\.com|gofundme\.com|donorbox\.org|givelively\.org|square\.link|squareup\.com|stripe\.com)(\/|$)/i;
