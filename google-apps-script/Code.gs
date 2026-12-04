@@ -347,7 +347,7 @@ function sendReceipt(d) {
 
   const html = `<div style="font-family:Arial,sans-serif;color:#1a3c2a;line-height:1.5">${body}
     <p>Questions? Just reply to this email.</p>
-    <p style="color:#56704e">ProjectNEMO &middot; Educate &middot; Conserve &middot; Protect<br>${link(SITE_URL, SITE_URL.replace("https://", ""))}</p></div>`;
+    <p style="color:#56704e">ProjectNEMO &middot; Nature &middot; Education &middot; Mission &middot; Outreach<br>${link(SITE_URL, SITE_URL.replace("https://", ""))}</p></div>`;
   sendToDonor({ to: d.email, subject: subject, htmlBody: html, name: FROM_NAME, replyTo: contactEmail });
   return true;
 }
@@ -439,7 +439,7 @@ function fmtDate(d) {
 function emailWrap(body) {
   return `<div style="font-family:Arial,sans-serif;color:#1a3c2a;line-height:1.5">${body}
     <p>Questions? Just reply to this email.</p>
-    <p style="color:#56704e">ProjectNEMO &middot; Educate &middot; Conserve &middot; Protect<br>${link(SITE_URL, SITE_URL.replace("https://", ""))}</p></div>`;
+    <p style="color:#56704e">ProjectNEMO &middot; Nature &middot; Education &middot; Mission &middot; Outreach<br>${link(SITE_URL, SITE_URL.replace("https://", ""))}</p></div>`;
 }
 // ===== Emails to donors come from donate@projectnemo.org =====
 // Works once donate@projectnemo.org is added to this Gmail account as a
