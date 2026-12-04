@@ -115,7 +115,7 @@ export default function DriveBys() {
             </fieldset>
             {error && <p ref={errRef} className="form-error" role="alert">{error}</p>}
             <button type="submit" className="btn btn-block" disabled={sending}>{sending ? "Sending…" : "Send request"}</button>
-            <p className="hint privacy-note">Requests are private. Only the drive organisers see them, and we never share or publish anyone's details. <a href="/privacy.html">Privacy</a></p>
+            <p className="hint privacy-note">Requests are private. Only the drive organizers see them, and we never share or publish anyone's details. <a href="/privacy.html">Privacy</a></p>
           </form>
         )}
       </div>

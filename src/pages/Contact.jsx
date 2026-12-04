@@ -5,7 +5,7 @@ import Icon from "../components/Icon.jsx";
 import { send } from "../lib/api.js";
 
 const EMPTY = { firstName: "", lastName: "", email: "", phone: "", topic: "General question", message: "", website: "", newsletter: false };
-const TOPICS = ["General question", "Donating items", "Donating money", "Volunteering", "Pickup or delivery", "Partner organisation", "Something else"];
+const TOPICS = ["General question", "Donating items", "Donating money", "Volunteering", "Pickup or delivery", "Partner organization", "Something else"];
 
 export default function Contact() {
   const { S } = useSite();

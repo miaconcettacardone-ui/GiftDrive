@@ -54,7 +54,7 @@ const SITE = {
     { date: "2026-12-12", label: "Sign-ups close", detail: "Last day to pledge items, pledge money or sign up to volunteer." },
     { date: "2026-12-13", label: "Item drop-off deadline", detail: "All purchased items dropped off (wrapped or unwrapped)." },
     { date: "2026-12-14", label: "Gift-wrapping contest", detail: "Volunteers wrap every package — best wrap wins bragging rights." },
-    { date: "2026-12-18", dateLabel: "Fri–Sun, December 18–20", label: "Delivery days", detail: "Packages delivered to local families and our partner organisations." },
+    { date: "2026-12-18", dateLabel: "Fri–Sun, December 18–20", label: "Delivery days", detail: "Packages delivered to local families and our partner organizations." },
   ],
 
   // Drop-off windows item donors can choose from (times are PLACEHOLDERS)
@@ -78,7 +78,7 @@ const SITE = {
     { id: "wrap", label: "Wrap gifts", icon: "gift",
       detail: "Join the gift-wrapping contest: sort donations into packages, wrap and label them. Teams compete for the most creative wrap. All supplies provided." },
     { id: "deliver", label: "Deliver gifts", icon: "volunteer",
-      detail: "Take packages to local families and partner organisations. You get a route and the packages for each stop. Drivers need a valid licence and room for boxes; riders help carry and hand off." },
+      detail: "Take packages to local families and partner organizations. You get a route and the packages for each stop. Drivers need a valid license and room for boxes; riders help carry and hand off." },
   ],
 
   // Where to Shop section. Store names link to Google Maps around Pinellas County.
@@ -253,9 +253,9 @@ const SITE = {
   ],
 
   /* -------------------------------------------------------------------
-     SUPPLY WISHLISTS — bought in bulk for organisations, not per package.
+     SUPPLY WISHLISTS — bought in bulk for organizations, not per package.
      qty = total needed (PLANNING QUANTITY), cost = per unit (ESTIMATE).
-     Animal lists must be checked against each organisation's own wishlist
+     Animal lists must be checked against each organization's own wishlist
      and preferred brands before buying.
      ------------------------------------------------------------------- */
   supplies: [
@@ -445,11 +445,11 @@ const SITE = {
   ],
 
   /* -------------------------------------------------------------------
-     PARTNER ORGANISATIONS
+     PARTNER ORGANIZATIONS
      status: "confirmed"  = agreed to receive donations and confirmed what they need
              "interested" = said yes in principle; finalizing what they need
              "contacting" = reached out / waiting to hear back
-             "direct"     = we deliver ourselves, no organisation in between
+             "direct"     = we deliver ourselves, no organization in between
      ------------------------------------------------------------------- */
   orgs: [
     { id: "families", name: "Neighbors & local families in need", type: "Care package drop-offs by our volunteers", city: "Pinellas County", status: "direct",

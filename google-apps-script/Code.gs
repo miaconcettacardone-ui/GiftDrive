@@ -189,11 +189,16 @@ function doGet(e) {
   return json(progress());
 }
 
+// Status "Canceled" (or "Cancelled") means skip this row.
+const isCancelled = (v) => /^cancel+ed$/i.test(String(v || "").trim());
+
 // ---------- site content (the green "Site:" tabs) ----------
 const CONTENT_TABS = {
   settings: "Site: Settings", dates: "Site: Dates", dropoff: "Site: Drop-off times", shifts: "Site: Shifts",
-  groups: "Site: Groups", items: "Site: Items", orgs: "Site: Organisations",
+  groups: "Site: Groups", items: "Site: Items", orgs: "Site: Organizations",
 };
+// Older name of a tab, still read if the tab hasn't been renamed yet.
+const OLD_TAB_NAMES = { "Site: Organizations": "Site: Organisations" };
 const CACHE_KEY = "site-content-v1";
 
 function siteContent() {
@@ -203,7 +208,7 @@ function siteContent() {
   const ss = SpreadsheetApp.getActive();
   const out = {};
   Object.keys(CONTENT_TABS).forEach((k) => {
-    const sh = ss.getSheetByName(CONTENT_TABS[k]);
+    const sh = ss.getSheetByName(CONTENT_TABS[k]) || ss.getSheetByName(OLD_TAB_NAMES[CONTENT_TABS[k]] || "");
     out[k] = sh && sh.getLastRow() > 0 ? sh.getDataRange().getDisplayValues() : [];
   });
   const text = JSON.stringify(out);
@@ -239,7 +244,7 @@ function progress() {
     const jsonCol = TABS.items.cols.indexOf("Items JSON");
     const statusCol = TABS.items.cols.indexOf("Status");
     itemSheet.getRange(2, 1, itemSheet.getLastRow() - 1, TABS.items.cols.length).getValues().forEach((r) => {
-      if (String(r[statusCol]).toLowerCase() === "cancelled") return;
+      if (isCancelled(r[statusCol])) return;
       try {
         JSON.parse(r[jsonCol] || "[]").forEach((x) => (out.items[x.id] = (out.items[x.id] || 0) + Number(x.qty || 0)));
       } catch (_) {}
@@ -249,7 +254,7 @@ function progress() {
   const money = readTab(TABS.money.name);
   money.rows.forEach((r) => {
     const status = String(money.get(r, "Status")).toLowerCase();
-    if (status === "cancelled") return;
+    if (isCancelled(status)) return;
     if (isNemoGift(money.get(r, "Allocation"))) return;
     out.money += Number(money.get(r, "Amount")) || 0;
     const got = Number(money.get(r, "Received amount")) || 0;
@@ -496,7 +501,7 @@ function sendReceiptsNow(interactive) {
   t.rows.forEach((r, i) => {
     const status = String(t.get(r, "Status")).toLowerCase();
     const got = Number(t.get(r, "Received amount")) || 0;
-    if (status === "cancelled" || t.get(r, "Receipt sent")) return;
+    if (isCancelled(status) || t.get(r, "Receipt sent")) return;
     if (status !== "received" && !got) return;
     todo.push({ r, row: i + 2, amount: got || Number(t.get(r, "Amount")) || 0 });
   });
@@ -715,7 +720,7 @@ function recordZellePayment(p) {
   const sheet = t.sheet || getTab(TABS.money);
   const open = t.rows.map((r, i) => ({ r: r, row: i + 2 })).filter((x) => {
     const st = String(t.get(x.r, "Status")).toLowerCase();
-    return st !== "received" && st !== "cancelled" && !t.get(x.r, "Received amount");
+    return st !== "received" && !isCancelled(st) && !t.get(x.r, "Received amount");
   });
   const norm = (v) => String(v || "").toLowerCase().replace(/[^a-z ]/g, "").replace(/\s+/g, " ").trim();
   const newest = (list) => list.length ? list[list.length - 1] : null;

@@ -218,10 +218,10 @@ export default function GetInvolved() {
       data.thankPublicly = f.thankPublicly ? "Yes" : "No";
     } else if (type === "money") {
       if (!(amount > 0)) return fail("Please enter an amount.", ["amount"]);
-      if (f.allocByOrg && !allocOrgs.length) return fail('Pick at least one organisation, or untick "A specific organisation".');
+      if (f.allocByOrg && !allocOrgs.length) return fail('Pick at least one organization, or untick "A specific organization".');
       if (f.allocByThings && !chosen.length) return fail('Tick at least one thing, or untick "Specific things".');
       const parts = [];
-      if (f.allocByOrg && allocOrgs.length) parts.push("Organisations: " + allocOrgs.join(", "));
+      if (f.allocByOrg && allocOrgs.length) parts.push("Organizations: " + allocOrgs.join(", "));
       const things2 = f.allocByThings ? chosen : [];
       if (things2.length) parts.push("Things: " + things2.map((x) => `${x.qty} × ${x.label}`).join(", ") + (thingsLeft >= 0.01 ? `; remaining ${money(thingsLeft)} wherever needed most` : ""));
       data.amount = amount;
@@ -438,7 +438,7 @@ export default function GetInvolved() {
                 {type === "money" && (<>
                 <p className="field-label">Where should it go?</p>
                 <label className="check"><input type="checkbox" checked={f.allocAnywhere} onChange={(e) => setAlloc("allocAnywhere", e.target.checked)} /> Wherever it's needed most</label>
-                <label className="check"><input type="checkbox" checked={f.allocByOrg} onChange={(e) => setAlloc("allocByOrg", e.target.checked)} /> A specific organisation</label>
+                <label className="check"><input type="checkbox" checked={f.allocByOrg} onChange={(e) => setAlloc("allocByOrg", e.target.checked)} /> A specific organization</label>
                 {f.allocByOrg && (
                   <div className="alloc alloc-sub">
                     {S.orgs.map((o) => (
@@ -451,7 +451,7 @@ export default function GetInvolved() {
                   <div className="alloc-sub">
                     <p className="hint alloc-budget">{!amount ? "Enter an amount first." : <>
                       <strong>{money(thingsTotal)}</strong> of {money(amount)} chosen · <strong>{money(thingsLeft)}</strong> left
-                      {thingsTotal > 0 && thingsLeft >= 0.01 ? " (goes wherever it's needed most)" : ""}. Items that cost more than what's left are greyed out.</>}</p>
+                      {thingsTotal > 0 && thingsLeft >= 0.01 ? " (goes wherever it's needed most)" : ""}. Items that cost more than what's left are grayed out.</>}</p>
                     <details className="picker-cat" open>
                       <summary><span className="with-icon"><Icon name="gift" /> Care packages &amp; shelter bundles</span></summary>
                       <div className="picker-body">

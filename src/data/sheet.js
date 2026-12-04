@@ -88,7 +88,7 @@ export function fromSheet(c, S) {
     .filter((s) => s.label || s.when);
   if (shifts.length) out.volunteerShifts = shifts;
 
-  // Organisations
+  // Organizations
   const statuses = ["direct", "confirmed", "interested", "contacting"];
   const orgs = table(c.orgs)
     .filter((r) => get(r, "name"))

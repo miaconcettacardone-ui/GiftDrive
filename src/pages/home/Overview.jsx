@@ -26,7 +26,7 @@ export function Hero() {
           <div className="stat"><b>{num(sum(people))}</b><span>care packages for people</span></div>
           <div className="stat"><b>{num(sum(animals))}</b><span>shelter supply bundles</span></div>
           <div className="stat"><b>{num(totalUnits)}</b><span>items to collect</span></div>
-          <div className="stat"><b>{S.orgs.length}</b><span>local organisations</span></div>
+          <div className="stat"><b>{S.orgs.length}</b><span>local organizations</span></div>
           <a className="stat wide" href="/the-math.html">
             <b>{money0(grandTotal)}</b>
             <span>total goal · items due {deadline ? fmtDate(deadline.date) : ""} · see the math →</span>
@@ -123,7 +123,7 @@ export function Partners() {
   const by = (s) => S.orgs.filter((o) => (s === "contacting" ? o.status === "contacting" || !o.status : o.status === s));
   return (
     <Section id="partners" className="alt" label="Our partners" title="Who It Helps"
-      lead="Every donated item, and every dollar pledged (which we spend only on supplies from this list), goes to families in our community and to local organisations across Pinellas County and Tampa Bay.">
+      lead="Every donated item, and every dollar pledged (which we spend only on supplies from this list), goes to families in our community and to local organizations across Pinellas County and Tampa Bay.">
       <h3 className="h3">Families We Support Directly</h3>
       <div className="orgs">{by("direct").map(card)}</div>
       {by("confirmed").length > 0 && (<>
@@ -137,8 +137,8 @@ export function Partners() {
         <div className="orgs">{by("interested").map(card)}</div>
       </>)}
       {by("contacting").length > 0 && (<>
-        <h3 className="h3 mt">Organisations We're Contacting</h3>
-        <p className="muted">We've reached out and are waiting to hear back. Some hospitals need Child Life approval first. We won't promise anyone a set number of packages until they confirm. If an organisation can't accept, its packages go to a partner serving the same group.</p>
+        <h3 className="h3 mt">Organizations We're Contacting</h3>
+        <p className="muted">We've reached out and are waiting to hear back. Some hospitals need Child Life approval first. We won't promise anyone a set number of packages until they confirm. If an organization can't accept, its packages go to a partner serving the same group.</p>
         <div className="orgs">{by("contacting").map(card)}</div>
       </>)}
     </Section>
@@ -174,7 +174,7 @@ export function Guidelines() {
         <li><strong>Keep your donation together.</strong> If you're giving several items, put them all in one box or bag with your name on it, so nothing gets separated or lost.</li>
         <li><strong>Hospitals and some shelters inspect donations.</strong> We confirm each partner's policy (for example on plush toys and blankets) before delivery.</li>
         <li><strong>Drop off or we pick up.</strong> Choose a drop-off window, or ask us to pick up from you (Pinellas County addresses only). For pickups, we'll contact you to find a time that works.</li>
-        <li><strong>Money pledges</strong> are spent only on supplies from this list, for the packages or organisations you choose.</li>
+        <li><strong>Money pledges</strong> are spent only on supplies from this list, for the packages or organizations you choose.</li>
       </ul>
     </Section>
   );

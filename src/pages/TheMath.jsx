@@ -32,7 +32,7 @@ export default function TheMath() {
           <div><span>Pledged so far</span><b>{money0(raised)}</b></div>
           <div><span>Still to go</span><b>{money0(left)}</b></div>
         </div>
-        <p className="goal-note"><strong>Our {money0(grandTotal)} goal completes the wishlists of every organisation we're supporting:</strong> all {num(d.people.reduce((s, c) => s + c.packages, 0))} care packages, every partner wishlist, the animal shelter, wildlife, bird and farm supplies, and the wrapping event.{grandTotal - d.listTotal >= 1 && <> The rest buys extra bulk supplies for shelters, foster homes and animal rescues.</>}</p>
+        <p className="goal-note"><strong>Our {money0(grandTotal)} goal completes the wishlists of every organization we're supporting:</strong> all {num(d.people.reduce((s, c) => s + c.packages, 0))} care packages, every partner wishlist, the animal shelter, wildlife, bird and farm supplies, and the wrapping event.{grandTotal - d.listTotal >= 1 && <> The rest buys extra bulk supplies for shelters, foster homes and animal rescues.</>}</p>
         <h3 className="h3 mt">What it covers</h3>
         <div className="covers">
           {parts.map((p) => (
@@ -134,7 +134,7 @@ export default function TheMath() {
       <Section className="alt" narrow label="Fine print" title="How We Count">
         <ul className="guide-list">
           <li><strong>Prices are estimates.</strong> We used typical store and bulk prices in Pinellas County. Real prices change, and buying in bulk often costs less.</li>
-          <li><strong>Quantities come from our partners.</strong> Package counts and wishlist amounts are what each organisation told us they need. They may change as partners confirm.</li>
+          <li><strong>Quantities come from our partners.</strong> Package counts and wishlist amounts are what each organization told us they need. They may change as partners confirm.</li>
           <li><strong>Pledged items count at their estimated price,</strong> and only up to the amount we need. Extra items still help but don't add to the total.</li>
           <li><strong>Money pledges count when they're made.</strong> The money box on the main page shows what has actually been received and spent.</li>
           <li><strong>Every dollar goes to items on this list.</strong> {S.taxNote}</li>

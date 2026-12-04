@@ -33,7 +33,7 @@ A React site for [giftdrive.projectnemo.org](https://giftdrive.projectnemo.org).
 4. Click **Deploy**, approve the permissions, and copy the **Web app URL** (ends in `/exec`).
 5. Paste it into `config.js` as `formEndpoint: "https://script.google.com/macros/s/.../exec"`.
 
-Tabs (`Item Donations`, `Money Pledges`, `Volunteers`) are created automatically on the first sign-up. To cancel a pledge, type `Cancelled` in its **Status** column; it'll stop counting toward the progress bar.
+Tabs (`Item Donations`, `Money Pledges`, `Volunteers`) are created automatically on the first sign-up. To cancel a pledge, type `Canceled` in its **Status** column; it'll stop counting toward the progress bar.
 
 > If you edit `Code.gs` later: **Deploy → Manage deployments → Edit → Version: New version → Deploy** (the URL stays the same).
 
@@ -66,7 +66,7 @@ Then open http://localhost:5173. `npm run build` makes the finished site in `dis
 ## Editing the content (no code)
 
 Everything on the site (wording, dates, drop-off times, shifts, packages, items,
-prices, quantities, brands, stores and organisations) comes from the green
+prices, quantities, brands, stores and organizations) comes from the green
 "Site:" tabs in the sign-ups Google Sheet. Edit a cell, reload the site, done.
 The sheet's "Read me" tab explains each tab.
 
