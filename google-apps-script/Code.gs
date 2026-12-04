@@ -444,7 +444,10 @@ function fmtDate(d) {
 function emailWrap(body) {
   return `<div style="font-family:Arial,sans-serif;color:#1a3c2a;line-height:1.5">${body}
     <p>Questions? Just reply to this email.</p>
-    <p style="color:#56704e">ProjectNEMO &middot; Nature &middot; Education &middot; Mission &middot; Outreach<br>${link(SITE_URL, SITE_URL.replace("https://", ""))}</p></div>`;
+    <p style="margin:24px 0 0">Warmly,<br><b>The ProjectNEMO Gift Drive Team</b></p>
+    <p style="margin:12px 0 0;padding-top:12px;border-top:1px solid #d6e2cf;color:#56704e;font-size:13px">
+      <b style="color:#1a3c2a">ProjectNEMO</b> &middot; Nature &middot; Education &middot; Mission &middot; Outreach<br>
+      ${link(SITE_URL, SITE_URL.replace("https://", ""))} &middot; ${link("https://projectnemo.org", "projectnemo.org")} &middot; ${link("mailto:" + replyTo(), replyTo())}</p></div>`;
 }
 // ===== Emails to donors come from donate@projectnemo.org =====
 // Works once donate@projectnemo.org is added to this Gmail account as a
