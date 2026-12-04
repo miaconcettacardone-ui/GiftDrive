@@ -301,7 +301,7 @@ function sendReceipt(d) {
   const html = `<div style="font-family:Arial,sans-serif;color:#1a3c2a;line-height:1.5">${body}
     <p>Questions? Just reply to this email.</p>
     <p style="color:#56704e">ProjectNEMO &middot; Educate &middot; Conserve &middot; Protect<br>${link(SITE_URL, SITE_URL.replace("https://", ""))}</p></div>`;
-  MailApp.sendEmail({ to: d.email, subject: subject, htmlBody: html, name: FROM_NAME, replyTo: contactEmail });
+  sendToDonor({ to: d.email, subject: subject, htmlBody: html, name: FROM_NAME, replyTo: contactEmail });
   return true;
 }
 
@@ -394,6 +394,37 @@ function emailWrap(body) {
     <p>Questions? Just reply to this email.</p>
     <p style="color:#56704e">ProjectNEMO &middot; Educate &middot; Conserve &middot; Protect<br>${link(SITE_URL, SITE_URL.replace("https://", ""))}</p></div>`;
 }
+// ===== Emails to donors come from donate@projectnemo.org =====
+// Works once donate@projectnemo.org is added to this Gmail account as a
+// "Send mail as" address (Gmail > Settings > Accounts and Import). Until then,
+// donor emails are sent from this Gmail account as before.
+const DONOR_FROM = "donate@projectnemo.org";
+
+function donorFromReady() {
+  try {
+    return GmailApp.getAliases().map((a) => a.toLowerCase()).indexOf(DONOR_FROM) >= 0;
+  } catch (err) {
+    return false;
+  }
+}
+
+function sendToDonor(o) {
+  if (DONOR_FROM && donorFromReady()) {
+    GmailApp.sendEmail(o.to, o.subject, o.body || "", {
+      htmlBody: o.htmlBody, name: o.name || FROM_NAME, from: DONOR_FROM, replyTo: DONOR_FROM,
+    });
+  } else {
+    MailApp.sendEmail(o);
+  }
+}
+
+// Run once from the editor to check: logs whether donor emails will come from donate@.
+function checkDonorFrom() {
+  console.log(donorFromReady()
+    ? "Ready: donor emails will come from " + DONOR_FROM
+    : "Not set up yet: donor emails still come from " + Session.getEffectiveUser().getEmail() + ". Aliases found: " + GmailApp.getAliases().join(", "));
+}
+
 function replyTo() {
   const e = setting("contactEmail", CONTACT_EMAIL);
   return isEmail(e) ? e : CONTACT_EMAIL;
@@ -449,7 +480,7 @@ function sendReceiptsNow(interactive) {
       <p>No goods or services were given in exchange for this donation.</p>
       <p style="color:#56704e">${h(tax)}</p>
       <p>Please keep this email as your receipt. After the drive, we'll share what we bought and where it went.</p>`;
-    MailApp.sendEmail({ to: email, subject: `Receipt ${no}: your Gift Drive donation`, htmlBody: emailWrap(body), name: FROM_NAME, replyTo: replyTo() });
+    sendToDonor({ to: email, subject: `Receipt ${no}: your Gift Drive donation`, htmlBody: emailWrap(body), name: FROM_NAME, replyTo: replyTo() });
     const sh = t.sheet;
     sh.getRange(x.row, t.col("Status") + 1).setValue("Received");
     sh.getRange(x.row, t.col("Received amount") + 1).setValue(x.amount);
@@ -486,7 +517,7 @@ function sendItemThankYous() {
       <p>No goods or services were given in exchange for this donation.</p>
       <p style="color:#56704e">${h(tax)}</p>
       <p>Please keep this email for your records. After the drive, we'll share where everything went.</p>`;
-    MailApp.sendEmail({ to: String(t.get(x.r, "Email")).trim(), subject: "Thank you: we received your gifts", htmlBody: emailWrap(body), name: FROM_NAME, replyTo: replyTo() });
+    sendToDonor({ to: String(t.get(x.r, "Email")).trim(), subject: "Thank you: we received your gifts", htmlBody: emailWrap(body), name: FROM_NAME, replyTo: replyTo() });
     t.sheet.getRange(x.row, t.col("Dropped off on") + 1).setValue(on);
     t.sheet.getRange(x.row, t.col("Thank-you sent") + 1).setValue(new Date());
   });
