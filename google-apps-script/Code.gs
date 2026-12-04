@@ -518,15 +518,18 @@ function sendReceiptsNow(interactive) {
     const name = `${t.get(x.r, "First name")} ${t.get(x.r, "Last name")}`.trim();
     const method = t.get(x.r, "Method") || "&mdash;";
     const cell = (label, v) => `<tr><td style="padding:6px 12px 6px 0;color:#56704e">${label}</td><td style="padding:6px 0"><b>${h(v)}</b></td></tr>`;
+    const alloc = String(t.get(x.r, "Allocation") || "Wherever needed most");
+    const goesTo = isNemoGift(alloc) ? "future ProjectNEMO projects and initiatives (100% of it, never wages or salaries)"
+      : /^wherever/i.test(alloc) ? "wherever it's needed most across the Holiday Gift Drive" : alloc.replace(/\s*\|\s*/g, "; ");
     const body = `<p>Hi ${h(t.get(x.r, "First name"))},</p>
-      <p>We received your donation to ${isNemoGift(t.get(x.r, "Allocation")) ? "ProjectNEMO" : "the ProjectNEMO Holiday Gift Drive"}. Thank you!</p>
-      ${isNemoGift(t.get(x.r, "Allocation")) ? "<p>100% of it goes to future projects and NEMO initiatives. None of it pays wages or salaries.</p>" : ""}
+      <p>Thank you for your ${usd(x.amount)} donation to ${isNemoGift(alloc) ? "ProjectNEMO" : "the ProjectNEMO Holiday Gift Drive"}! We've received it, and it will be going toward ${h(goesTo)}.</p>
+      <p>We'll make sure to keep you updated on where it goes.</p>
       <table style="border-collapse:collapse">${cell("Receipt no.", no)}${cell("Date received", fmtDate(on))}${cell("Amount", usd(x.amount))}
         ${cell("Payment method", method)}${cell("Donor", name)}${cell("Designated for", t.get(x.r, "Allocation") || "Wherever needed most")}
         ${cell("Pledge code", t.get(x.r, "Pledge code") || "&mdash;")}</table>
       <p>No goods or services were given in exchange for this donation.</p>
       <p style="color:#56704e">${h(tax)}</p>
-      <p>Please keep this email as your receipt. After the drive, we'll share what we bought and where it went.</p>`;
+      <p>Please keep this email as your receipt. After the drive, we'll share what we bought and where it all went.</p>`;
     sendToDonor({ to: email, subject: `Receipt ${no}: your Gift Drive donation`, htmlBody: emailWrap(body), name: FROM_NAME, replyTo: replyTo() });
     const sh = t.sheet;
     sh.getRange(x.row, t.col("Status") + 1).setValue("Received");
