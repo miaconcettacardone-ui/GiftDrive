@@ -5,6 +5,13 @@ import Icon from "../components/Icon.jsx";
 import { send } from "../lib/api.js";
 
 const EMPTY = { firstName: "", lastName: "", email: "", phone: "", topic: "General question", message: "", website: "", newsletter: false };
+// Public team inboxes, shown on the page so people can email us directly.
+const INBOXES = [
+  { label: "Gift drive questions", email: "giftdrive@projectnemo.org" },
+  { label: "Donations", email: "donations@projectnemo.org" },
+  { label: "Volunteering", email: "volunteer@projectnemo.org" },
+  { label: "Anything else about ProjectNEMO", email: "inquiry@projectnemo.org" },
+];
 const TOPICS = ["General question", "Donating items", "Donating money", "Volunteering", "Pickup or delivery", "Partner organization", "Something else"];
 
 export default function Contact() {
@@ -51,7 +58,7 @@ export default function Contact() {
   return (
     <>
       <PageHero label="Questions?" title={<>Contact <em>Us</em></>}>
-        Send us a message and a member of the team will get back to you, usually within a day or two.
+        Email us directly or send a message below. A member of the team will get back to you, usually within a day or two.
       </PageHero>
       <section className="section">
         <div className="wrap narrow contact-grid">
@@ -82,7 +89,16 @@ export default function Contact() {
             </form>
           )}
           <aside className="contact-side">
-            <h3 className="h3">Looking for something?</h3>
+            <h3 className="h3">Email us directly</h3>
+            <ul className="inboxes">
+              {INBOXES.map((x) => (
+                <li key={x.email}>
+                  <span>{x.label}</span>
+                  <a href={`mailto:${x.email}`}><Icon name="mail" /> {x.email}</a>
+                </li>
+              ))}
+            </ul>
+            <h3 className="h3 mt">Looking for something?</h3>
             <a className="side-link" href="/#help"><Icon name="gift" /> Donate items, money or time</a>
             <a className="side-link" href="/#drive-bys"><Icon name="heart" /> Ask for help or tell us about someone</a>
             <a className="side-link" href="/#needs"><Icon name="backpack" /> See what we need</a>

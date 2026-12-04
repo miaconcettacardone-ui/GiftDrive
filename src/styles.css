@@ -672,3 +672,10 @@ table.items.calc td .stepper input { width: 5rem; max-width: 5rem; display: inli
 .newsletter-form input:not([type=radio]):not([type=checkbox]) { color: var(--text-dark); height: 3rem; padding: 0 1rem; border-radius: 999px; }
 .newsletter-form input::placeholder { color: var(--text-muted); opacity: 1; }
 .newsletter-form .btn { height: 3rem; padding-top: 0; padding-bottom: 0; }
+
+/* Contact page: team email addresses */
+.inboxes { list-style: none; margin: 0 0 .5rem; padding: 0; display: grid; gap: .5rem; }
+.inboxes li { background: #fff; border: 1px solid var(--sand); border-radius: 14px; padding: .7rem 1rem; }
+.inboxes span { display: block; font-size: .85rem; color: var(--text-muted); }
+.inboxes a { display: inline-flex; align-items: center; gap: .45rem; font-weight: 600; color: var(--forest); overflow-wrap: anywhere; }
+.inboxes a .icon { color: var(--sage-text); flex: none; }
