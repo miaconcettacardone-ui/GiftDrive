@@ -57,6 +57,19 @@ export default function GetInvolved() {
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e && e.target ? (e.target.type === "checkbox" ? e.target.checked : e.target.value) : e }));
   const bad = (k) => (invalid.has(k) ? { "aria-invalid": "true" } : {});
 
+  // Links to /#support-nemo open the ProjectNEMO donation option.
+  useEffect(() => {
+    const open = () => {
+      if (window.location.hash !== "#support-nemo") return;
+      setType("nemo");
+      setDone(null);
+      setTimeout(() => document.getElementById("help")?.scrollIntoView({ block: "start" }), 60);
+    };
+    open();
+    window.addEventListener("hashchange", open);
+    return () => window.removeEventListener("hashchange", open);
+  }, []);
+
   // "I'll buy a package" / "Pledge" buttons elsewhere on the page
   useEffect(() => {
     const onPledge = (e) => {
@@ -158,7 +171,7 @@ export default function GetInvolved() {
       if (f.handoff === "dropoff") req.push("dropoffSlot");
       if (f.handoff === "pickup") req.push("pickupStreet", "pickupCity", "pickupZip", "pickupTimes", "pickupInPinellas", "pickupContact");
     }
-    if (type === "money") req.push("amount");
+    if (type === "money" || type === "nemo") req.push("amount");
     if (type === "volunteer") req.push("timeOffered", "showPromise");
     const missing = req.filter((k) => (typeof f[k] === "boolean" ? !f[k] : !String(f[k]).trim()));
     if (f.email && !EMAIL_RE.test(f.email.trim())) missing.push("email");
@@ -170,8 +183,9 @@ export default function GetInvolved() {
     if (f.website) return; // spam bot
     setInvalid(new Set());
 
+    const isNemo = type === "nemo";
     const data = {
-      type,
+      type: isNemo ? "money" : type,
       firstName: f.firstName.trim(), lastName: f.lastName.trim(), email: f.email.trim(), phone: f.phone.trim(),
       organization: f.organization.trim(), contactPref: f.contactPref, notes: f.notes.trim(),
     };
@@ -188,6 +202,17 @@ export default function GetInvolved() {
         ? `PICKUP: ${f.pickupStreet.trim()}, ${f.pickupCity.trim()} ${f.pickupZip.trim()} · Best times: ${f.pickupTimes.trim()} · OK to contact`
         : f.dropoffSlot === "other" ? "Requested time: " + f.dropoffOther.trim() : f.dropoffSlot;
       data.wrap = f.wrap;
+      data.thankPublicly = f.thankPublicly ? "Yes" : "No";
+    } else if (isNemo) {
+      if (!(amount > 0)) return fail("Please enter an amount.", ["amount"]);
+      data.amount = amount;
+      data.nemo = true;
+      data.allocation = "ProjectNEMO: future projects and initiatives";
+      data.allocItems = [];
+      if (f.paidAlready) {
+        data.paidAlready = "Yes";
+        data.notes = ("[Says they already sent it by Zelle] " + data.notes).trim();
+      }
       data.thankPublicly = f.thankPublicly ? "Yes" : "No";
     } else if (type === "money") {
       if (!(amount > 0)) return fail("Please enter an amount.", ["amount"]);
@@ -258,9 +283,10 @@ export default function GetInvolved() {
           {choice("items", "gift", "Donate items", "Buy items from the list and drop them off, or request a pickup.")}
           {choice("money", "money", "Donate money", "Give now with Zelle, or tell us how much and pay right after. We shop in bulk where you want it to go.")}
           {choice("volunteer", "volunteer", "Volunteer", "Wrap gifts, deliver them, or both. Service hours available.")}
+          <div className="choice-wide">{choice("nemo", "heart", "Support ProjectNEMO", "Help keep ProjectNEMO going and fund future projects. 100% goes to NEMO projects and initiatives, never wages.")}</div>
         </div>
 
-        {done ? <Thanks {...done} onAgain={reset} /> : type && (
+        {done ? <Thanks {...done} onAgain={reset} onNemo={() => { reset(); setType("nemo"); }} /> : type && (
           <form ref={formRef} className="card" noValidate onSubmit={submit}>
             <fieldset>
               <legend>Your details</legend>
@@ -367,9 +393,16 @@ export default function GetInvolved() {
               </fieldset>
             )}
 
-            {type === "money" && (
+            {(type === "money" || type === "nemo") && (
               <fieldset>
-                <legend>Your donation</legend>
+                <legend>{type === "nemo" ? "Your gift to ProjectNEMO" : "Your donation"}</legend>
+                {type === "nemo" && (
+                  <div className="nemo-box">
+                    <p><strong>This gift supports ProjectNEMO itself, not the holiday drive.</strong> It helps keep NEMO running and pays for future projects and initiatives.</p>
+                    <p><strong>100% goes to NEMO projects and initiatives.</strong> None of it pays wages or salaries.</p>
+                    <p className="muted">Want to give to the holiday drive instead? Choose <em>Donate money</em> above.</p>
+                  </div>
+                )}
                 <p className="hint tax-note">{S.taxNote}</p>
                 {S.zelleQR && (
                   <details className="give-now" open>
@@ -379,7 +412,9 @@ export default function GetInvolved() {
                       <div>
                         <p>Open your bank's app, choose Zelle and scan this code. <strong>Put your email in the memo</strong> so we can match your gift.</p>
                         {S.zelle && <p>Or send to <strong>{S.zelle}</strong> <CopyButton text={S.zelle} /></p>}
-                        <p className="muted">Then fill in the form below and tick <em>"I've already sent it"</em>, so your gift counts toward the goal, goes where you want, and we can email your receipt.</p>
+                        <p className="muted">{type === "nemo"
+                          ? <>Then fill in the form below and tick <em>"I've already sent it"</em>, so we know it's for ProjectNEMO and can email your receipt.</>
+                          : <>Then fill in the form below and tick <em>"I've already sent it"</em>, so your gift counts toward the goal, goes where you want, and we can email your receipt.</>}</p>
                       </div>
                     </div>
                   </details>
@@ -391,13 +426,14 @@ export default function GetInvolved() {
                 </div>
                 <label>Amount (USD) *<input name="amount" type="number" min="1" step="1" inputMode="numeric" value={f.amount} onChange={set("amount")} {...bad("amount")} /></label>
                 <label className="check paid-already"><input type="checkbox" checked={f.paidAlready} onChange={set("paidAlready")} /> I've already sent it with Zelle</label>
-                {canBuy.length > 0 && (
+                {type === "money" && canBuy.length > 0 && (
                   <div className="can-buy">
                     <strong>{money0(amount)} can buy any one of these:</strong>
                     <ul>{canBuy.map((o) => <li key={o}>{o}</li>)}</ul>
                     <span className="muted">…or a mix. Tick "Specific things" below to choose exactly.</span>
                   </div>
                 )}
+                {type === "money" && (<>
                 <p className="field-label">Where should it go?</p>
                 <label className="check"><input type="checkbox" checked={f.allocAnywhere} onChange={(e) => setAlloc("allocAnywhere", e.target.checked)} /> Wherever it's needed most</label>
                 <label className="check"><input type="checkbox" checked={f.allocByOrg} onChange={(e) => setAlloc("allocByOrg", e.target.checked)} /> A specific organisation</label>
@@ -438,6 +474,7 @@ export default function GetInvolved() {
                     ))}
                   </div>
                 )}
+                </>)}
                 <label className="check"><input type="checkbox" checked={f.thankPublicly} onChange={set("thankPublicly")} /> You can thank me by name (for example on social media or our thank-you list).</label>
               </fieldset>
             )}
@@ -507,7 +544,7 @@ export default function GetInvolved() {
 
             {error && <p ref={errRef} className="form-error" role="alert">{error}</p>}
             <button type="submit" className="btn btn-block" disabled={sending}>
-              {sending ? "Sending…" : type === "items" ? "Pledge these items" : type === "money" ? (f.paidAlready ? "Send my receipt details" : "Donate: show me how to pay") : "Sign me up"}
+              {sending ? "Sending…" : type === "items" ? "Pledge these items" : type === "money" ? (f.paidAlready ? "Send my receipt details" : "Donate: show me how to pay") : type === "nemo" ? (f.paidAlready ? "Send my receipt details" : "Give to ProjectNEMO: show me how to pay") : "Sign me up"}
             </button>
             <p className="hint privacy-note">We never share or sell your details, and we never publish donors' names without asking. <a href="/privacy.html">Privacy</a></p>
           </form>
@@ -534,12 +571,16 @@ function CopyButton({ text, label = "Copy" }) {
   );
 }
 
-function Thanks({ data: d, emailed, onAgain }) {
+function Thanks({ data: d, emailed, onAgain, onNemo }) {
   const { S } = useSite();
   const copy = emailed ? ` We've emailed a copy to ${d.email}.` : "";
   const msg =
     d.type === "items"
       ? `We've got you down for ${d.itemCount} ${plural(d.itemCount, "item")} (about ${money(d.estimatedCost)}), ${d.dropoff.startsWith("PICKUP") ? "and we'll be in touch to arrange a pickup" : d.dropoff.startsWith("Requested") ? "and we'll confirm your requested drop-off time" : "dropping off " + d.dropoff}. ${d.wrap === "I'll wrap them" ? "Thanks for wrapping them. Remember: a sticky note on each gift, no writing on the wrapping." : "We'll wrap them for you."} Please keep everything together in one box or bag with your name on it.${copy || ` We'll email ${d.email} with the details.`}`
+      : d.nemo
+      ? d.paidAlready
+        ? `Thank you for your ${money(d.amount)} gift to ProjectNEMO. We'll match it to your Zelle payment and email your receipt to ${d.email} once it shows up in our account.`
+        : `Thank you for supporting ProjectNEMO with ${money(d.amount)}. Here's how to send it.${copy || ` We'll email ${d.email} with a receipt.`}`
       : d.type === "money"
       ? d.paidAlready
         ? `Thank you for your ${money(d.amount)} gift (${d.allocation}). We'll match it to your Zelle payment and email your receipt to ${d.email} once it shows up in our account.`
@@ -586,6 +627,9 @@ function Thanks({ data: d, emailed, onAgain }) {
             <p className="hint">We'll email you a receipt once your payment arrives.</p>
           </div>
         ) : <p className="muted">We'll email you how to send your donation.</p>
+      )}
+      {!d.nemo && onNemo && (
+        <p className="nemo-ask">Want to help keep ProjectNEMO going too? <button type="button" className="link-btn" onClick={onNemo}>Support ProjectNEMO</button></p>
       )}
       <button type="button" className="btn btn-ghost" onClick={onAgain}>Submit another response</button>
     </div>

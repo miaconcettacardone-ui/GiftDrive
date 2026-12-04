@@ -641,3 +641,13 @@ table.items.calc td .stepper input { width: 5rem; max-width: 5rem; display: inli
 
 .covers { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .6rem; margin-top: .6rem; }
 @media (max-width: 640px) { .covers { grid-template-columns: 1fr 1fr; } }
+
+/* Support ProjectNEMO option */
+.choice-wide { grid-column: 1 / -1; }
+.choice-wide .choice-body { flex-direction: row; flex-wrap: wrap; align-items: center; gap: .2rem 1rem; border-style: dashed; }
+.choice-wide .choice-body small { flex-basis: 100%; }
+.choice-wide input:checked + .choice-body { border-style: solid; }
+.nemo-box { background: var(--sage-pale); border-left: 4px solid var(--forest); border-radius: 12px; padding: .9rem 1.1rem; margin: 0 0 1rem; }
+.nemo-box p { margin: 0 0 .4rem; }
+.nemo-box p:last-child { margin: 0; }
+.nemo-ask { margin: 1rem 0 .4rem; }

@@ -28,6 +28,7 @@ const MENU_GROUPS = [
     { label: "Donate items, money or time", href: "/#help" },
     { label: "Ask for help or tell us about someone", href: "/#drive-bys" },
     { label: "Contact us", href: "/contact.html" },
+    { label: "Support ProjectNEMO", href: "/#support-nemo" },
   ] },
 ];
 

@@ -180,6 +180,10 @@ function setting(key, fallback) {
   }
 }
 
+// Donations to ProjectNEMO itself (not the gift drive) are kept out of the drive's totals.
+const NEMO_ALLOCATION_PREFIX = "ProjectNEMO:";
+const isNemoGift = (allocation) => String(allocation || "").indexOf(NEMO_ALLOCATION_PREFIX) === 0;
+
 function progress() {
   const out = { ok: true, items: {}, money: 0, received: 0, spent: 0, volunteers: 0 };
 
@@ -199,6 +203,7 @@ function progress() {
   money.rows.forEach((r) => {
     const status = String(money.get(r, "Status")).toLowerCase();
     if (status === "cancelled") return;
+    if (isNemoGift(money.get(r, "Allocation"))) return;
     out.money += Number(money.get(r, "Amount")) || 0;
     const got = Number(money.get(r, "Received amount")) || 0;
     out.received += got || (status === "received" ? Number(money.get(r, "Amount")) || 0 : 0);
@@ -266,10 +271,13 @@ function sendReceipt(d) {
     const things = (d.allocItems || []).slice(0, 80)
       .map((x) => `<li>${h(x.qty)} &times; ${h(x.label)} (${usd(x.qty * x.cost)})</li>`).join("");
     const paid = d.paidAlready === "Yes";
-    subject = paid ? "Thank you for your Gift Drive donation" : "Your Gift Drive donation";
+    const nemo = isNemoGift(d.allocation);
+    subject = nemo ? (paid ? "Thank you for supporting ProjectNEMO" : "Your gift to ProjectNEMO")
+      : paid ? "Thank you for your Gift Drive donation" : "Your Gift Drive donation";
     body = `<p>Hi ${first},</p>
-      <p>Thank you for ${paid ? "your" : "donating"} <b>${usd(d.amount)}</b> ${paid ? "gift " : ""}to the ProjectNEMO Holiday Gift Drive.</p>
-      <p><b>Where it goes:</b> ${h(d.allocation)}</p>
+      <p>Thank you for ${paid ? "your" : "donating"} <b>${usd(d.amount)}</b> ${paid ? "gift " : ""}to ${nemo ? "ProjectNEMO" : "the ProjectNEMO Holiday Gift Drive"}.</p>
+      ${nemo ? "<p>Your gift supports ProjectNEMO itself. 100% goes to future projects and NEMO initiatives. None of it pays wages or salaries.</p>"
+        : `<p><b>Where it goes:</b> ${h(d.allocation)}</p>`}
       ${things ? `<p>Your donation will buy:</p><ul>${things}</ul>` : ""}
       ${paid ? `<p>You told us you've already sent it with Zelle. Your reference code is <b>${h(d.code)}</b>.</p>` : payOptionsHtml(d.amount, d.code, d.firstName + " " + d.lastName, paymentLink)}
       <p style="color:#56704e">${h(setting("taxNote", TAX_NOTE))}</p>
@@ -433,7 +441,8 @@ function sendReceiptsNow(interactive) {
     const method = t.get(x.r, "Method") || "&mdash;";
     const cell = (label, v) => `<tr><td style="padding:6px 12px 6px 0;color:#56704e">${label}</td><td style="padding:6px 0"><b>${h(v)}</b></td></tr>`;
     const body = `<p>Hi ${h(t.get(x.r, "First name"))},</p>
-      <p>We received your donation to the ProjectNEMO Holiday Gift Drive. Thank you!</p>
+      <p>We received your donation to ${isNemoGift(t.get(x.r, "Allocation")) ? "ProjectNEMO" : "the ProjectNEMO Holiday Gift Drive"}. Thank you!</p>
+      ${isNemoGift(t.get(x.r, "Allocation")) ? "<p>100% of it goes to future projects and NEMO initiatives. None of it pays wages or salaries.</p>" : ""}
       <table style="border-collapse:collapse">${cell("Receipt no.", no)}${cell("Date received", fmtDate(on))}${cell("Amount", usd(x.amount))}
         ${cell("Payment method", method)}${cell("Donor", name)}${cell("Designated for", t.get(x.r, "Allocation") || "Wherever needed most")}
         ${cell("Pledge code", t.get(x.r, "Pledge code") || "&mdash;")}</table>
