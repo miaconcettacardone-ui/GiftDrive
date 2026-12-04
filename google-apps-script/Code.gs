@@ -460,8 +460,9 @@ const SENDERS = {
   volunteer: "volunteer@projectnemo.org",
 };
 // How it sends, best first:
-// 1. Resend (resend.com), if the Script Property RESEND_API_KEY is set. Signed for
-//    projectnemo.org (DKIM), so it lands in the inbox and shows the right address.
+// 1. Brevo (brevo.com) if the Script Property BREVO_API_KEY is set, or Resend
+//    (resend.com) if RESEND_API_KEY is set. Signed for projectnemo.org (DKIM), so
+//    it lands in the inbox and shows the right address.
 // 2. A Gmail "Send mail as" alias for that address, if this Gmail account has one.
 // 3. Otherwise from this Gmail account, as before (replies still go to inquiry@).
 function senderFor(kind) { return SENDERS[kind] || SENDERS.general; }
@@ -477,7 +478,23 @@ function gmailHasAlias(addr) {
 function sendToDonor(o) {
   const from = senderFor(o.kind);
   const name = o.name || FROM_NAME;
-  const key = PropertiesService.getScriptProperties().getProperty("RESEND_API_KEY");
+  const props = PropertiesService.getScriptProperties();
+  const brevo = props.getProperty("BREVO_API_KEY");
+  if (brevo) {
+    try {
+      const res = UrlFetchApp.fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "post", contentType: "application/json", muteHttpExceptions: true,
+        headers: { "api-key": brevo, accept: "application/json" },
+        payload: JSON.stringify({ sender: { name: name, email: from }, to: [{ email: o.to }], subject: o.subject,
+          htmlContent: o.htmlBody || undefined, textContent: o.body || undefined, replyTo: { email: from } }),
+      });
+      if (res.getResponseCode() < 300) return;
+      console.error("Brevo refused the email, sending another way: " + res.getContentText().slice(0, 300));
+    } catch (err) {
+      console.error("Brevo failed, sending another way: " + err);
+    }
+  }
+  const key = props.getProperty("RESEND_API_KEY");
   if (key) {
     try {
       const res = UrlFetchApp.fetch("https://api.resend.com/emails", {
@@ -501,10 +518,11 @@ function sendToDonor(o) {
 
 // Run from the editor to see how each kind of email will be sent right now.
 function checkEmailSetup() {
-  const key = PropertiesService.getScriptProperties().getProperty("RESEND_API_KEY");
+  const props = PropertiesService.getScriptProperties();
+  const via = props.getProperty("BREVO_API_KEY") ? "Brevo" : props.getProperty("RESEND_API_KEY") ? "Resend" : "";
   Object.keys(SENDERS).forEach((k) => {
     const a = SENDERS[k];
-    console.log(k + " (" + a + "): " + (key ? "Resend" : gmailHasAlias(a) ? "Gmail alias" : "NOT SET UP, sends from " + Session.getEffectiveUser().getEmail()));
+    console.log(k + " (" + a + "): " + (via ? via : gmailHasAlias(a) ? "Gmail alias" : "NOT SET UP, sends from " + Session.getEffectiveUser().getEmail()));
   });
 }
 
