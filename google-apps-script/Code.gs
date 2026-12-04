@@ -444,10 +444,12 @@ function fmtDate(d) {
 function emailWrap(body) {
   return `<div style="font-family:Arial,sans-serif;color:#1a3c2a;line-height:1.5">${body}
     <p>Questions? Just reply to this email.</p>
-    <p style="margin:24px 0 0">Warmly,<br><b>The ProjectNEMO Gift Drive Team</b></p>
-    <p style="margin:12px 0 0;padding-top:12px;border-top:1px solid #d6e2cf;color:#56704e;font-size:13px">
-      <b style="color:#1a3c2a">ProjectNEMO</b> &middot; Nature &middot; Education &middot; Mission &middot; Outreach<br>
-      ${link(SITE_URL, SITE_URL.replace("https://", ""))} &middot; ${link("https://projectnemo.org", "projectnemo.org")} &middot; ${link("mailto:" + replyTo(), replyTo())}</p></div>`;
+    <table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 0;border-collapse:collapse"><tr>
+      <td style="padding:0 14px 0 0;vertical-align:middle"><img src="${SITE_URL}/images/nemo-logo-email.png" width="80" height="80" alt="ProjectNEMO" style="display:block;border:0"></td>
+      <td style="vertical-align:middle;border-left:2px solid #d6e2cf;padding-left:14px">Warmly,<br><b>The ProjectNEMO Gift Drive Team</b><br>
+        <span style="color:#56704e;font-size:13px">Nature &middot; Education &middot; Mission &middot; Outreach</span><br>
+        <span style="font-size:13px">${link(SITE_URL, SITE_URL.replace("https://", ""))}</span></td>
+    </tr></table></div>`;
 }
 // ===== Emails to donors come from donate@projectnemo.org =====
 // Works once donate@projectnemo.org is added to this Gmail account as a
