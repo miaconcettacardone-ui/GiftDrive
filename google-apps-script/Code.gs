@@ -90,6 +90,7 @@ function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
     if (d.type === "newsletter") return json(newsletterSignup(d));
+    if (d.type === "zelleText") return json(zelleTextReceived(d));
     const tab = TABS[d.type];
     if (!tab) return json({ ok: false, error: "Unknown type" });
     if (d.type === "contact") {
@@ -642,18 +643,23 @@ function checkZellePayments() {
 
 // Pulls the sender, amount and memo out of a "you received money" alert.
 function parseZelleAlert(m) {
-  const subject = m.getSubject() || "";
-  const text = (m.getPlainBody() || m.getBody().replace(/<[^>]+>/g, " ")).replace(/\u00a0/g, " ");
+  const text = m.getPlainBody() || m.getBody().replace(/<[^>]+>/g, " ");
+  return parseZelleText(m.getSubject() || "", text, m.getDate(), true);
+}
+
+// Works for both alert emails and text messages. Texts don't always say "Zelle".
+function parseZelleText(subject, text, date, needZelle) {
+  text = String(text || "").replace(/\u00a0/g, " ");
   const all = subject + "\n" + text;
-  if (!/zelle/i.test(all)) return null;
+  if (needZelle && !/zelle/i.test(all)) return null;
   if (!/(sent you|you received|you've received|you have received|received \$|deposited|money is waiting)/i.test(all)) return null;
-  if (/\byou sent\b|payment (to|was sent to)\b/i.test(subject)) return null;
-  const amt = all.match(/\$\s?([\d,]+\.\d{2})/);
+  if (/\byou sent\b|payment (to|was sent to)\b/i.test(subject + "\n" + (needZelle ? "" : text))) return null;
+  const amt = all.match(/\$\s?([\d,]+(?:\.\d{2})?)/);
   if (!amt) return null;
   const amount = Number(amt[1].replace(/,/g, ""));
   const nameRx = [
     /([A-Za-z][A-Za-z.'\- ]{1,60}?) sent you \$/,
-    /received \$\s?[\d,]+\.\d{2}(?: with Zelle)? from ([A-Za-z][A-Za-z.'\- ]{1,60})/i,
+    /received \$\s?[\d,]+(?:\.\d{2})?(?: with Zelle(?:\u00ae)?)? from ([A-Za-z][A-Za-z.'\- ]{1,60}?)\s*(?:\n|$|\.|,| on | via | with | to )/i,
     /\bfrom:?\s+([A-Z][A-Za-z.'\- ]{1,60}?)\s*(?:\n|$|\.|,| on | via | with )/,
     /\bsender:?\s*([A-Za-z][A-Za-z.'\- ]{1,60})/i,
   ];
@@ -664,7 +670,41 @@ function parseZelleAlert(m) {
   }
   const memoM = text.match(/\b(?:memo|message|note)\s*[:\-]?\s*\n?\s*([^\n]{1,200})/i);
   const memo = memoM ? memoM[1].trim() : "";
-  return { amount: amount, name: name, memo: memo, text: all, date: m.getDate() };
+  return { amount: amount, name: name, memo: memo, text: all, date: date || new Date() };
+}
+
+// ===== ZELLE TEXT MESSAGES (iPhone Shortcut) =====
+// Bank of America sends Zelle alerts by text, so an iPhone Shortcut forwards each
+// one here. Run setupZelleTexts once from the editor: it shows the secret key to
+// paste into the Shortcut. Run it again any time to make a new key (the old one stops working).
+function setupZelleTexts() {
+  const key = Utilities.getUuid().replace(/-/g, "");
+  PropertiesService.getScriptProperties().setProperty("ZELLE_TEXT_KEY", key);
+  console.log("Your Shortcut key (keep it private): " + key);
+}
+
+function zelleTextReceived(d) {
+  const key = PropertiesService.getScriptProperties().getProperty("ZELLE_TEXT_KEY");
+  if (!key || String(d.key || "") !== key) return { ok: false, error: "Wrong key" };
+  const text = String(d.text || "").slice(0, 2000);
+  if (!text.trim()) return { ok: false, error: "No text" };
+  const props = PropertiesService.getScriptProperties();
+  const id = "sms:" + Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, text));
+  const done = new Set(JSON.parse(props.getProperty("ZELLE_DONE") || "[]"));
+  if (done.has(id)) return { ok: true, result: "Already recorded" };
+  const p = parseZelleText("", text, new Date(), false);
+  let result;
+  try {
+    result = p ? recordZellePayment(p) : "Skipped: not a payment you received";
+  } catch (err) {
+    result = "ERROR: " + String(err && err.message || err);
+  }
+  const log = getTab({ name: "Zelle Log", cols: ["Checked", "Alert date", "Subject", "From (Zelle name)", "Amount", "Memo", "Result"] });
+  log.appendRow([new Date(), new Date(), "Text: " + text.slice(0, 200), p ? p.name : "", p ? p.amount : "", p ? p.memo : "", result].map(clean));
+  done.add(id);
+  props.setProperty("ZELLE_DONE", JSON.stringify([...done].slice(-800)));
+  try { sendReceiptsNow(false); } catch (err) { console.error("Receipts failed", err); }
+  return { ok: true, result: result };
 }
 
 function recordZellePayment(p) {
