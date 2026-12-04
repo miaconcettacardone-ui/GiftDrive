@@ -309,7 +309,7 @@ function sendReceipt(d) {
         ${online ? `<br>Online: ${online}` : ""}${nearby ? `<br>Nearby: ${nearby}` : ""}</td></tr>`;
     }).join("");
     const pickup = String(d.dropoff || "").indexOf("PICKUP") === 0;
-    subject = "Your Gift Drive shopping list";
+    subject = "Thank you for your Gift Drive pledge! Your shopping list";
     body = `<p>Hi ${first},</p>
       <p>Thank you for pledging to buy gifts for the ProjectNEMO Holiday Gift Drive! Here's your shopping list:
       <b>${h(d.itemCount)} items, about ${usd(d.estimatedCost)}</b>.</p>
@@ -325,7 +325,7 @@ function sendReceipt(d) {
     const paid = d.paidAlready === "Yes";
     const nemo = isNemoGift(d.allocation);
     subject = nemo ? (paid ? "Thank you for supporting ProjectNEMO" : "Your gift to ProjectNEMO")
-      : paid ? "Thank you for your Gift Drive donation" : "Your Gift Drive donation";
+      : paid ? "Thank you for your Gift Drive donation" : "Thank you for your Gift Drive pledge";
     body = `<p>Hi ${first},</p>
       <p>Thank you for ${paid ? "your" : "donating"} <b>${usd(d.amount)}</b> ${paid ? "gift " : ""}to ${nemo ? "ProjectNEMO" : "the ProjectNEMO Holiday Gift Drive"}.</p>
       ${nemo ? "<p>Your gift supports ProjectNEMO itself. 100% goes to future projects and NEMO initiatives. None of it pays wages or salaries.</p>"
@@ -606,25 +606,29 @@ function sendReceiptsNow(interactive) {
 }
 
 // Emails a thank-you for every item pledge marked "Dropped off" that hasn't had one yet.
-function sendItemThankYous() {
-  const ui = SpreadsheetApp.getUi();
+function sendItemThankYous() { return sendItemThankYousNow(true); }
+
+// interactive = from the sheet menu (asks first); false = automatic, every 10 minutes.
+function sendItemThankYousNow(interactive) {
+  const ui = interactive ? SpreadsheetApp.getUi() : null;
+  const say = (m) => (ui ? ui.alert(m) : console.log(m));
   const t = readTab(TABS.items.name);
   const missing = ["Email", "Items", "Status", "Dropped off on", "Thank-you sent"].filter((x) => t.col(x) < 0);
-  if (!t.rows.length) return ui.alert("No item pledges yet.");
-  if (missing.length) return ui.alert("These columns are missing from Item Donations: " + missing.join(", "));
+  if (!t.rows.length) return say("No item pledges yet.");
+  if (missing.length) return say("These columns are missing from Item Donations: " + missing.join(", "));
   const todo = [];
   t.rows.forEach((r, i) => {
     if (String(t.get(r, "Status")).toLowerCase() !== "dropped off" || t.get(r, "Thank-you sent")) return;
     if (isEmail(t.get(r, "Email"))) todo.push({ r, row: i + 2 });
   });
-  if (!todo.length) return ui.alert('Nothing to send. Set an item pledge\'s Status to "Dropped off" first.');
-  if (ui.alert(`Send ${todo.length} thank-you email(s)?`, ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+  if (!todo.length) return ui ? say('Nothing to send. Set an item pledge\'s Status to "Dropped off" first.') : 0;
+  if (ui && ui.alert(`Send ${todo.length} thank-you email(s)?`, ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
   const tax = setting("taxNote", TAX_NOTE);
   todo.forEach((x) => {
     const on = t.get(x.r, "Dropped off on") instanceof Date ? t.get(x.r, "Dropped off on") : new Date();
     const items = h(t.get(x.r, "Items")).replace(/\n/g, "<br>");
     const body = `<p>Hi ${h(t.get(x.r, "First name"))},</p>
-      <p>We received your gifts for the ProjectNEMO Holiday Gift Drive on ${fmtDate(on)}. Thank you!</p>
+      <p>Thank you! We received your gifts for the ProjectNEMO Holiday Gift Drive on ${fmtDate(on)}, and they'll be going straight into care packages for people in our community.</p>
       <p><b>You gave:</b><br>${items}</p>
       <p>No goods or services were given in exchange for this donation.</p>
       <p style="color:#56704e">${h(tax)}</p>
@@ -633,7 +637,8 @@ function sendItemThankYous() {
     t.sheet.getRange(x.row, t.col("Dropped off on") + 1).setValue(on);
     t.sheet.getRange(x.row, t.col("Thank-you sent") + 1).setValue(new Date());
   });
-  ui.alert(`Sent ${todo.length} thank-you email(s).`);
+  if (ui) ui.alert(`Sent ${todo.length} thank-you email(s).`);
+  return todo.length;
 }
 
 // Where contact-form messages and help requests go: the address set at the top,
@@ -679,8 +684,9 @@ function checkZellePayments() {
   GmailApp.search(ZELLE_ALERT_QUERY, 0, 50).forEach((th) =>
     th.getMessages().forEach((m) => { if (!done.has(m.getId())) fresh.push(m); }));
   if (!fresh.length) {
-    // Rows you marked Received by hand still get their receipt automatically.
+    // Rows you marked Received / Dropped off by hand still get their email automatically.
     sendReceiptsNow(false);
+    try { sendItemThankYousNow(false); } catch (err) { console.error("Item thank-yous failed", err); }
     return 0;
   }
   const lock = LockService.getScriptLock();
@@ -700,6 +706,7 @@ function checkZellePayments() {
     });
     props.setProperty("ZELLE_DONE", JSON.stringify([...done].slice(-800)));
     sendReceiptsNow(false);
+    try { sendItemThankYousNow(false); } catch (err) { console.error("Item thank-yous failed", err); }
   } finally {
     lock.releaseLock();
   }
