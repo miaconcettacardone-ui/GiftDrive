@@ -89,6 +89,7 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     const d = JSON.parse(e.postData.contents);
+    if (d.type === "newsletter") return json(newsletterSignup(d));
     const tab = TABS[d.type];
     if (!tab) return json({ ok: false, error: "Unknown type" });
     if (d.type === "contact") {
@@ -105,6 +106,10 @@ function doPost(e) {
     const phone = d.phone ? "'" + String(d.phone) : "";
     const base = [new Date(), d.firstName, d.lastName, d.email, phone, d.organization, d.contactPref];
     sheet.appendRow(base.concat(tab.row(d)).map(clean));
+    if (d.newsletter === "Yes") {
+      try { addSubscriber(d.firstName, d.lastName, d.email, "Gift Drive form (" + (d.nemo ? "ProjectNEMO gift" : tab.name) + ")"); }
+      catch (err) { console.error("Newsletter add failed", err); }
+    }
 
     if (d.type === "contact" || d.type === "help") {
       // Email it to you, and note on the row whether that worked.
@@ -130,6 +135,47 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// ===== NEMO NEWSLETTER =====
+// Sign-ups go to the private "Newsletter" tab. To take someone off the list,
+// change their Status to Unsubscribed.
+const NEWSLETTER_TAB = { name: "Newsletter", cols: ["Signed up", "First name", "Last name", "Email", "Source", "Status"] };
+
+function newsletterSignup(d) {
+  const email = String(d.email || "").trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, error: "Please enter a valid email" };
+  const isNew = addSubscriber(d.firstName, d.lastName, email, d.source || "Gift Drive website");
+  if (isNew) {
+    try { sendNewsletterWelcome(String(d.firstName || "").trim(), email); }
+    catch (err) { console.error("Newsletter welcome failed", err); }
+  }
+  return { ok: true, already: !isNew };
+}
+
+// Adds someone to the list. Returns false if they were already on it.
+function addSubscriber(first, last, email, source) {
+  email = String(email || "").trim();
+  const sheet = getTab(NEWSLETTER_TAB);
+  const t = readTab(NEWSLETTER_TAB.name);
+  const i = t.rows.findIndex((r) => String(t.get(r, "Email")).trim().toLowerCase() === email.toLowerCase());
+  if (i >= 0) {
+    if (String(t.get(t.rows[i], "Status")).toLowerCase() === "unsubscribed") {
+      sheet.getRange(i + 2, t.col("Status") + 1).setValue("Subscribed");
+      return true;
+    }
+    return false;
+  }
+  sheet.appendRow([new Date(), first || "", last || "", email, source || "", "Subscribed"].map(clean));
+  return true;
+}
+
+function sendNewsletterWelcome(first, email) {
+  const body = `<p>Hi ${h(first || "there")},</p>
+    <p>Thanks for joining the ProjectNEMO newsletter! We'll send you updates on the Holiday Gift Drive, wildlife and community stories, and new ways to help. No spam, ever.</p>
+    <p>In the meantime, see how the drive is going: ${link(SITE_URL, "giftdrive.projectnemo.org")}</p>
+    <p style="color:#666;font-size:13px">Changed your mind? Just reply to this email with "unsubscribe" and we'll take you off the list.</p>`;
+  sendToDonor({ to: email, subject: "Welcome to the ProjectNEMO newsletter", htmlBody: emailWrap(body), name: FROM_NAME, replyTo: replyTo() });
 }
 
 // GET ?progress=1 > totals the website uses for progress bars / "still needed".

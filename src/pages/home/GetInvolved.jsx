@@ -11,6 +11,7 @@ const EMPTY = {
   pickupInPinellas: false, pickupContact: false, wrap: "", itemPromise: false, thankPublicly: false,
   amount: "", paidAlready: false, allocAnywhere: true, allocByOrg: false, allocByThings: false,
   canDrive: "", groupSize: "1", timeOffered: "", serviceHours: false, school: "", showPromise: false,
+  newsletter: false,
 };
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -188,6 +189,7 @@ export default function GetInvolved() {
       type: isNemo ? "money" : type,
       firstName: f.firstName.trim(), lastName: f.lastName.trim(), email: f.email.trim(), phone: f.phone.trim(),
       organization: f.organization.trim(), contactPref: f.contactPref, notes: f.notes.trim(),
+      newsletter: f.newsletter ? "Yes" : "No",
     };
     if (type === "items") {
       if (!picked.length) return fail("Tick at least one item you'll buy.");
@@ -539,6 +541,7 @@ export default function GetInvolved() {
 
             <fieldset>
               <label>Anything else we should know? <textarea name="notes" rows="3" value={f.notes} onChange={set("notes")} /></label>
+              <label className="check"><input type="checkbox" checked={f.newsletter} onChange={set("newsletter")} /> Send me the ProjectNEMO newsletter (updates and new ways to help, no spam).</label>
               <label className="hp" aria-hidden="true">Leave this empty<input name="website" tabIndex="-1" autoComplete="off" value={f.website} onChange={set("website")} /></label>
             </fieldset>
 

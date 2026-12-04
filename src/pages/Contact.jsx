@@ -4,7 +4,7 @@ import { PageHero } from "../components/Layout.jsx";
 import Icon from "../components/Icon.jsx";
 import { send } from "../lib/api.js";
 
-const EMPTY = { firstName: "", lastName: "", email: "", phone: "", topic: "General question", message: "", website: "" };
+const EMPTY = { firstName: "", lastName: "", email: "", phone: "", topic: "General question", message: "", website: "", newsletter: false };
 const TOPICS = ["General question", "Donating items", "Donating money", "Volunteering", "Pickup or delivery", "Partner organisation", "Something else"];
 
 export default function Contact() {
@@ -37,6 +37,7 @@ export default function Contact() {
         type: "contact",
         firstName: f.firstName.trim(), lastName: f.lastName.trim(), email: f.email.trim(), phone: f.phone.trim(),
         organization: "", contactPref: "Email", topic: f.topic, message: f.message.trim().slice(0, 5000),
+        newsletter: f.newsletter ? "Yes" : "No",
       });
       setDone(true);
     } catch (err) {
@@ -73,6 +74,7 @@ export default function Contact() {
                 <select value={f.topic} onChange={set("topic")}>{TOPICS.map((t) => <option key={t}>{t}</option>)}</select>
               </label>
               <label>Message *<textarea rows="6" value={f.message} onChange={set("message")} {...bad("message")} /></label>
+              <label className="check"><input type="checkbox" checked={f.newsletter} onChange={(e) => setF((s) => ({ ...s, newsletter: e.target.checked }))} /> Send me the ProjectNEMO newsletter (updates and new ways to help, no spam).</label>
               <label className="hp" aria-hidden="true">Leave this empty<input tabIndex="-1" autoComplete="off" value={f.website} onChange={set("website")} /></label>
               {error && <p ref={errRef} className="form-error" role="alert">{error}</p>}
               <button type="submit" className="btn btn-block" disabled={sending}>{sending ? "Sending…" : "Send message"}</button>

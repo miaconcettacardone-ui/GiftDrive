@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useSite } from "../data/SiteContext.jsx";
 import Icon from "./Icon.jsx";
+import Newsletter from "./Newsletter.jsx";
 
 // Every link on the site lives here, so the header, phone menu and footer match.
 export const NAV = [
@@ -29,6 +30,7 @@ const MENU_GROUPS = [
     { label: "Ask for help or tell us about someone", href: "/#drive-bys" },
     { label: "Contact us", href: "/contact.html" },
     { label: "Support ProjectNEMO", href: "/#support-nemo" },
+    { label: "Join the NEMO newsletter", href: "#newsletter" },
   ] },
 ];
 
@@ -169,6 +171,7 @@ export default function Layout({ children }) {
       <a href="#main" className="skip-link">Skip to content</a>
       <Header />
       <main id="main">{children}</main>
+      <Newsletter />
       <Footer />
     </>
   );
