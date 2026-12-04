@@ -668,3 +668,7 @@ table.items.calc td .stepper input { width: 5rem; max-width: 5rem; display: inli
   .newsletter { padding: 2.25rem 0; }
   .newsletter-form input, .newsletter-form .btn { flex: 1 1 100%; }
 }
+/* newsletter inputs: dark text on white (the band's white text was leaking in) */
+.newsletter-form input:not([type=radio]):not([type=checkbox]) { color: var(--text-dark); height: 3rem; padding: 0 1rem; border-radius: 999px; }
+.newsletter-form input::placeholder { color: var(--text-muted); opacity: 1; }
+.newsletter-form .btn { height: 3rem; padding-top: 0; padding-bottom: 0; }
