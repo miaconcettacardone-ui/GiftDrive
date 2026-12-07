@@ -40,11 +40,13 @@ export function Hero() {
 export function Progress() {
   const d = useSite();
   const { S, raised, pct, grandTotal, itemValue, moneyPledged, received, spent, volunteers, pkgsDoneTotal, totalPackages, unitsPledged, totalUnits } = d;
-  const close = S.timeline.find((t) => /sign-ups close/i.test(t.label));
+  // Counts down to the last "... close" date on the timeline (the last day anyone can give).
+  const closes = S.timeline.filter((t) => /\bclose/i.test(t.label));
+  const close = closes[closes.length - 1];
   let daysLeft = "";
   if (close) {
     const n = Math.ceil((new Date(close.date + "T23:59:59") - new Date()) / 86400000);
-    daysLeft = n > 1 ? `${n} days left to sign up` : n === 1 ? "Last day to sign up" : "Sign-ups are closed";
+    daysLeft = n > 1 ? `${n} days left to give` : n === 1 ? "Last day to give" : "Donations are closed";
   }
   const groups = [
     ...d.categories.map((c) => {

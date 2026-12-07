@@ -51,9 +51,11 @@ const SITE = {
 
   // Key dates (dateLabel overrides how the date is shown)
   timeline: [
-    { date: "2026-12-12", label: "Sign-ups close", detail: "Last day to pledge items, pledge money or sign up to volunteer." },
-    { date: "2026-12-13", label: "Item drop-off deadline", detail: "All purchased items dropped off (wrapped or unwrapped)." },
-    { date: "2026-12-14", label: "Gift-wrapping contest", detail: "Volunteers wrap every package — best wrap wins bragging rights." },
+    { date: "2026-12-13", label: "Volunteer sign-ups close", detail: "Last day to sign up to volunteer for the wrapping contest or a delivery run." },
+    { date: "2026-12-14", label: "Gift-wrapping contest", detail: "Volunteers wrap every package: best wrap wins bragging rights. Mon Dec 14, 5pm to 8pm." },
+    { date: "2026-12-15", label: "Item pledges close", detail: "Last day to pledge items, so there's time to shop and drop them off." },
+    { date: "2026-12-16", label: "Money donations close", detail: "Last day to give money. We do the final shopping on Dec 16 and 17." },
+    { date: "2026-12-17", label: "Item drop-off deadline", detail: "Last drop-off Thu Dec 17, 5pm to 7pm. Dropping off after the 14th? Please wrap your gifts if you can." },
     { date: "2026-12-18", dateLabel: "Fri–Sun, December 18–20", label: "Delivery days", detail: "Packages delivered to local families and our partner organizations." },
   ],
 
@@ -63,6 +65,8 @@ const SITE = {
     "Thu Dec 10 · 5pm–7pm",
     "Sat Dec 12 · 10am–1pm",
     "Sun Dec 13 · 1pm–4pm",
+    "Tue Dec 15 · 5pm–7pm",
+    "Thu Dec 17 · 5pm–7pm",
   ],
 
   // Volunteer shifts (times are PLACEHOLDERS)
