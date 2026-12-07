@@ -168,9 +168,11 @@ export function Guidelines() {
   return (
     <Section id="guidelines" narrow label="Before you shop" title="Donation Guidelines">
       <ul className="guide-list">
-        <li><strong>New and unused only.</strong> Keep items in their original packaging where possible.</li>
+        <li><strong>Care packages are new and unused only.</strong> They're gifts, so everything in a package should be brand-new. Keep items in their original packaging where possible.</li>
+        <li><strong>Gently used welcome for a few things.</strong> Clean coats, jackets, clothes, shoes and books in good condition can go to adult shelters, and used towels, sheets and blankets can go to the animal shelters (no fitted sheets, pillows or knitted blankets). Bag them separately, mark the bag "Gently used", and bring them to any drop-off time.</li>
+        <li><strong>Always new, never used:</strong> underwear, socks, pajamas, toiletries, opened food (for people or pets), stuffed animals, and anything for kids or teens. Our children's hospitals, CASA and Children's Home Network only accept new items.</li>
         <li><strong>Stick to the list.</strong> Shelters and rescues asked for these specific items. If you'd like to swap something, <a href="/contact.html">contact us</a> first.</li>
-        <li><strong>Wrapping is optional.</strong> Unwrapped is fine; we'll wrap at the contest. If you do wrap, please don't write on the wrapping. Put a sticky note on each gift saying what's inside and which package it's for (for example "Kids 4–8 · crayons").</li>
+        <li><strong>Wrapping is optional.</strong> Unwrapped is fine; we'll wrap at the contest. If you do wrap, please don't write on the wrapping. Put a sticky note on each gift saying what's inside and which package it's for (for example "Kids 4–8 · crayons"). Toys for kids and teens should stay unwrapped and in their original packaging, because our hospital partners need to check them.</li>
         <li><strong>Ordering online?</strong> Check the delivery date before you buy, so everything arrives in time for your drop-off or pickup.</li>
         <li><strong>Outside the area?</strong> If you live more than 50 miles outside Pinellas County, please drop your items off yourself or donate money or time instead. We can't pick items up, pay for shipping or delivery, or count on shipped packages arriving on time and undamaged.</li>
         <li><strong>Keep your donation together.</strong> If you're giving several items, put them all in one box or bag with your name on it, so nothing gets separated or lost.</li>
