@@ -176,7 +176,7 @@ function sendNewsletterWelcome(first, email) {
     <p>Thanks for joining the ProjectNEMO newsletter! We'll send you updates on the Holiday Gift Drive, wildlife and community stories, and new ways to help. No spam, ever.</p>
     <p>In the meantime, see how the drive is going: ${link(SITE_URL, "giftdrive.projectnemo.org")}</p>
     <p style="color:#666;font-size:13px">Changed your mind? Just reply to this email with "unsubscribe" and we'll take you off the list.</p>`;
-  sendToDonor({ to: email, subject: "Welcome to the ProjectNEMO newsletter", htmlBody: emailWrap(body), name: FROM_NAME, replyTo: replyTo(), kind: "general" });
+  sendToDonor({ to: email, subject: "Welcome to the ProjectNEMO newsletter", htmlBody: emailWrap(body, "general"), name: FROM_NAME, replyTo: replyTo(), kind: "general" });
 }
 
 // GET ?progress=1 > totals the website uses for progress bars / "still needed".
@@ -351,7 +351,7 @@ function sendReceipt(d) {
   } else return false;
 
   const kind = d.type === "volunteer" ? "volunteer" : (d.type === "money" || d.type === "items") ? "donations" : "general";
-  sendToDonor({ to: d.email, subject: subject, htmlBody: emailWrap(body), name: FROM_NAME, replyTo: contactEmail, kind: kind });
+  sendToDonor({ to: d.email, subject: subject, htmlBody: emailWrap(body, kind), name: FROM_NAME, replyTo: contactEmail, kind: kind });
   return true;
 }
 
@@ -439,14 +439,15 @@ const isEmail = (s) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(s || "").trim())
 function fmtDate(d) {
   return Utilities.formatDate(d instanceof Date ? d : new Date(), Session.getScriptTimeZone(), "MMMM d, yyyy");
 }
-function emailWrap(body) {
+function emailWrap(body, kind) {
+  const from = senderFor(kind);
   return `<div style="font-family:Arial,sans-serif;color:#1a3c2a;line-height:1.5">${body}
     <p>Questions? Just reply to this email.</p>
     <table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 0;border-collapse:collapse"><tr>
       <td style="padding:0 14px 0 0;vertical-align:middle"><img src="${SITE_URL}/images/nemo-logo-email.png" width="80" height="80" alt="ProjectNEMO" style="display:block;border:0"></td>
-      <td style="vertical-align:middle;border-left:2px solid #d6e2cf;padding-left:14px">Warmly,<br><b>The ProjectNEMO Gift Drive Team</b><br>
+      <td style="vertical-align:middle;border-left:2px solid #d6e2cf;padding-left:14px">Warmly,<br><b>${teamName(kind)}</b><br>
         <span style="color:#56704e;font-size:13px">Nature &middot; Education &middot; Mission &middot; Outreach</span><br>
-        <span style="font-size:13px">${link(SITE_URL, SITE_URL.replace("https://", ""))}</span></td>
+        <span style="font-size:13px">${link("mailto:" + from, from)}<br>${link(SITE_URL, SITE_URL.replace("https://", ""))}</span></td>
     </tr></table></div>`;
 }
 // ===== Emails to donors come from donate@projectnemo.org =====
@@ -466,6 +467,13 @@ const SENDERS = {
 // 2. A Gmail "Send mail as" alias for that address, if this Gmail account has one.
 // 3. Otherwise from this Gmail account, as before (replies still go to inquiry@).
 function senderFor(kind) { return SENDERS[kind] || SENDERS.general; }
+// The name people see in the From line and the signature, for each address.
+const TEAM_NAMES = {
+  general: "NEMO Gift Drive Team",
+  donations: "NEMO Donations Team",
+  volunteer: "NEMO Volunteering Team",
+};
+function teamName(kind) { return TEAM_NAMES[kind] || TEAM_NAMES.general; }
 
 function gmailHasAlias(addr) {
   try {
@@ -477,7 +485,7 @@ function gmailHasAlias(addr) {
 
 function sendToDonor(o) {
   const from = senderFor(o.kind);
-  const name = o.name || FROM_NAME;
+  const name = teamName(o.kind);
   const props = PropertiesService.getScriptProperties();
   const brevo = props.getProperty("BREVO_API_KEY");
   if (brevo) {
@@ -530,7 +538,7 @@ function checkEmailSetup() {
 function sendTestFromEachAddress() {
   const me = Session.getEffectiveUser().getEmail();
   Object.keys(SENDERS).forEach((k) => sendToDonor({ to: me, kind: k, subject: "Test from " + SENDERS[k],
-    htmlBody: emailWrap("<p>This is a test of the " + k + " sender. Check the From address and that it isn't in spam.</p>") }));
+    htmlBody: emailWrap("<p>This is a test of the " + k + " sender. Check the From address and that it isn't in spam.</p>", k) }));
   console.log("Sent 3 tests to " + me);
 }
 
@@ -592,7 +600,7 @@ function sendReceiptsNow(interactive) {
       <p>No goods or services were given in exchange for this donation.</p>
       <p style="color:#56704e">${h(tax)}</p>
       <p>Please keep this email as your receipt. After the drive, we'll share what we bought and where it all went.</p>`;
-    sendToDonor({ to: email, subject: `Receipt ${no}: your Gift Drive donation`, htmlBody: emailWrap(body), name: FROM_NAME, replyTo: replyTo(), kind: "donations" });
+    sendToDonor({ to: email, subject: `Receipt ${no}: your Gift Drive donation`, htmlBody: emailWrap(body, "donations"), name: FROM_NAME, replyTo: replyTo(), kind: "donations" });
     const sh = t.sheet;
     sh.getRange(x.row, t.col("Status") + 1).setValue("Received");
     sh.getRange(x.row, t.col("Received amount") + 1).setValue(x.amount);
@@ -633,7 +641,7 @@ function sendItemThankYousNow(interactive) {
       <p>No goods or services were given in exchange for this donation.</p>
       <p style="color:#56704e">${h(tax)}</p>
       <p>Please keep this email for your records. After the drive, we'll share where everything went.</p>`;
-    sendToDonor({ to: String(t.get(x.r, "Email")).trim(), subject: "Thank you: we received your gifts", htmlBody: emailWrap(body), name: FROM_NAME, replyTo: replyTo(), kind: "donations" });
+    sendToDonor({ to: String(t.get(x.r, "Email")).trim(), subject: "Thank you: we received your gifts", htmlBody: emailWrap(body, "donations"), name: FROM_NAME, replyTo: replyTo(), kind: "donations" });
     t.sheet.getRange(x.row, t.col("Dropped off on") + 1).setValue(on);
     t.sheet.getRange(x.row, t.col("Thank-you sent") + 1).setValue(new Date());
   });
