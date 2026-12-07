@@ -487,7 +487,8 @@ const SITE = {
     { id: "gulfside", name: "Gulfside Health & Rehab", type: "Elder care", city: "Pinellas", status: "contacting" },
     { id: "jh-allchildrens", name: "Johns Hopkins All Children's Hospital", type: "Children's hospital · Child Life team", city: "St. Petersburg", status: "confirmed",
       about: "About 246 patients aged 0–21 (the number changes). Gifts go in boxed care packages by age (0–3, 4–8, 9–12 and 13+), each with a list of what's inside." },
-    { id: "st-josephs", name: "BayCare St. Joseph's Children's Hospital", type: "Children's hospital · pending Child Life approval", city: "Tampa", status: "contacting" },
+    { id: "st-josephs", name: "BayCare St. Joseph's Children's Hospital", type: "Children's hospital · Child Life team", city: "Tampa", status: "confirmed",
+      about: "60 to 114 children a day, aged 0–22. Baby and teen gifts are needed most, since they're the ages donors shop for least. Brand-new toys only, unwrapped and in their original packaging." },
   ],
 };
 
