@@ -478,7 +478,7 @@ const SITE = {
     { id: "hope-home", name: "Hope Children's Home", type: "Children's home", city: "Tampa Bay", status: "confirmed",
       about: "42 children: 5 aged 0–3, 9 aged 4–8, 11 aged 9–12 and 17 aged 13+. They'd like gifts unwrapped so they can match each gift to the right child, so we won't wrap their packages." },
     { id: "spca", name: "SPCA Tampa Bay", type: "Animal shelter", city: "Largo", status: "confirmed", link: "https://spcatampabay.org/wish-list/" },
-    { id: "suncoast", name: "Suncoast Animal League", type: "Animal shelter", city: "Palm Harbor", status: "contacting" },
+    { id: "suncoast", name: "Suncoast Animal League", type: "Animal shelter", city: "Palm Harbor", status: "confirmed", link: "https://www.suncoastanimalleague.org/wishlist" },
     { id: "birds", name: "Birds in Helping Hands", type: "Bird & wildlife rescue", city: "Pinellas", status: "confirmed",
       about: "Cares for injured and orphaned birds, going through about 25 lb of seed every two weeks (patient numbers change). Needs pigeon and dove seed, body and hand warmers, and puppy pads.", link: "https://birdsinhelpinghands.org/wish-list" },
     { id: "seasons-largo", name: "Seasons Largo", type: "Nursing home", city: "Largo", status: "confirmed",
