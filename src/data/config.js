@@ -461,7 +461,7 @@ const SITE = {
     { id: "jfcs", name: "Gulf Coast JFCS", type: "Foster care & older adults", city: "Clearwater", status: "confirmed",
       about: "Foster care kids and older adults (40–60). Their wishlist: toiletries, blankets, pens, books, socks, pajamas, toys, underwear and oral hygiene." },
     { id: "casa", name: "CASA Pinellas", type: "Domestic-violence family protection", city: "St. Petersburg", status: "confirmed",
-      about: "Supports domestic violence survivors and their children. New and unused items only.", link: "https://casapinellas.org/wishlists/2026/" },
+      about: "Supports about 300 domestic violence survivors this year, including about 170 children of all ages. Teens are the hardest to shop for. Walmart and Target gift cards are especially welcome, since clients get to choose for themselves. Gift ideas: LEGO, Magna-Tiles, crafts, sports gear and Bluetooth speakers. New and unwrapped only; bulk is fine.", link: "https://casapinellas.org/wishlists/2026/" },
     { id: "humane", name: "Humane Society of Tampa Bay (Pinellas)", type: "Animal shelter", city: "Clearwater", status: "confirmed", link: "https://hstb.org/wishlist" },
     { id: "tb-wildlife", name: "Tampa Bay Wildlife Rehab", type: "Wildlife rehabilitation", city: "Pinellas", status: "confirmed" },
     { id: "ladybug", name: "Ladybug Farm Sanctuary", type: "Farm animal sanctuary", city: "Pinellas", status: "confirmed",
