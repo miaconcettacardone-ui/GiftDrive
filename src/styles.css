@@ -134,8 +134,10 @@ nav.nav-desktop a:hover::after, nav.nav-desktop a.active::after { width: 100%; }
 .cp-head span { font-weight: 700; color: var(--sage-text); }
 .cp small { display: block; margin-top: .45rem; color: var(--text-muted); font-size: .8rem; }
 .guide-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .7rem; }
-.guide-list li { background: var(--card); border: 1px solid var(--sand); border-left: 4px solid var(--sage); border-radius: 12px; padding: .8rem 1.1rem; line-height: 1.55; }
+.guide-list > li { background: var(--card); border: 1px solid var(--sand); border-left: 4px solid var(--sage); border-radius: 12px; padding: .8rem 1.1rem; line-height: 1.55; }
 .guide-list strong { color: var(--forest-deep); }
+.used-list { margin: .45rem 0 .5rem; padding-left: 1.2rem; display: grid; gap: .25rem; }
+.used-list b { color: var(--forest-deep); }
 .hint { display: block; font-weight: 400; font-size: .88rem; color: var(--text-muted); }
 .bar { height: 8px; background: var(--sand); border-radius: 4px; overflow: hidden; }
 .bar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--sage), var(--forest)); transition: width .6s ease; }

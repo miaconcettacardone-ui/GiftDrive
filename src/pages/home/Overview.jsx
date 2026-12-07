@@ -168,9 +168,17 @@ export function Guidelines() {
   return (
     <Section id="guidelines" narrow label="Before you shop" title="Donation Guidelines">
       <ul className="guide-list">
-        <li><strong>Care packages are new and unused only.</strong> They're gifts, so everything in a package should be brand-new. Keep items in their original packaging where possible.</li>
-        <li><strong>Gently used welcome for a few things.</strong> Clean coats, jackets, clothes, shoes and books in good condition can go to adult shelters, and used towels, sheets and blankets can go to the animal shelters (no fitted sheets, pillows or knitted blankets). Bag them separately, mark the bag "Gently used", and bring them to any drop-off time.</li>
-        <li><strong>Always new, never used:</strong> underwear, socks, pajamas, toiletries, opened food (for people or pets), stuffed animals, and anything for kids or teens. Our children's hospitals, CASA and Children's Home Network only accept new items.</li>
+        <li><strong>Care packages are brand-new only.</strong> They're gifts, so everything in a package should be new and unused. Keep items in their original packaging where possible.</li>
+        <li>
+          <strong>Gently used items are welcome too</strong>, outside the care packages, if they're clean and in great condition:
+          <ul className="used-list">
+            <li><b>Kids:</b> books, puzzles, board games and toys, given straight to families our volunteers deliver to.</li>
+            <li><b>Adults:</b> coats, jackets, clothes, shoes and books, for adult shelters.</li>
+            <li><b>Animals:</b> towels, flat sheets and blankets, for animal shelters (no fitted sheets, pillows or knitted blankets).</li>
+          </ul>
+          Put them in a separate bag labeled "Gently used" plus who it's for (for example "Gently used · kids"), and bring it to any drop-off time.
+        </li>
+        <li><strong>Always new, never used:</strong> underwear, socks, pajamas, toiletries, opened food (for people or pets), stuffed animals and other plush toys, and baby items like bottles, pacifiers, teethers, car seats and cribs. Our children's hospitals, CASA and Children's Home Network only accept new items, so used kids' items never go to them.</li>
         <li><strong>Stick to the list.</strong> Shelters and rescues asked for these specific items. If you'd like to swap something, <a href="/contact.html">contact us</a> first.</li>
         <li><strong>Wrapping is optional.</strong> Unwrapped is fine; we'll wrap at the contest. If you do wrap, please don't write on the wrapping. Put a sticky note on each gift saying what's inside and which package it's for (for example "Kids 4–8 · crayons"). Toys for kids and teens should stay unwrapped and in their original packaging, because our hospital partners need to check them.</li>
         <li><strong>Ordering online?</strong> Check the delivery date before you buy, so everything arrives in time for your drop-off or pickup.</li>
