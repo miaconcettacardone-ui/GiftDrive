@@ -444,7 +444,7 @@ function emailWrap(body, kind) {
   return `<div style="font-family:Arial,sans-serif;color:#1a3c2a;line-height:1.5">${body}
     <p>Questions? Just reply to this email.</p>
     <table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 0;border-collapse:collapse"><tr>
-      <td style="padding:0 14px 0 0;vertical-align:middle"><img src="${SITE_URL}/images/nemo-logo-email.png" width="90" height="90" alt="ProjectNEMO" style="display:block;border:0"></td>
+      <td style="padding:0 14px 0 0;vertical-align:middle"><img src="${SITE_URL}/images/nemo-logo-email-v2.png" width="80" height="96" alt="ProjectNEMO" style="display:block;border:0"></td>
       <td style="vertical-align:middle;border-left:2px solid #d6e2cf;padding-left:14px">Warmly,<br><b>${teamName(kind)}</b><br>
         <span style="color:#56704e;font-size:13px">Nature &middot; Education &middot; Mission &middot; Outreach</span><br>
         <span style="font-size:13px">${link("mailto:" + from, from)}<br>${link(SITE_URL, SITE_URL.replace("https://", ""))}</span></td>
