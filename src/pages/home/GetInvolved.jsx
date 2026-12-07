@@ -38,6 +38,19 @@ function PickRow({ id, label, sub, cost, qty, onToggle, onQty, disabled, max }) 
   );
 }
 
+// The Zelle QR image. If it fails to load (slow or dropped connection), it tries
+// once more, and if that fails too it shows a reload link instead of a broken image.
+function ZelleQR({ src, width }) {
+  const [tries, setTries] = useState(0);
+  if (tries > 1) {
+    return <p className="qr-failed">The QR code didn't load. <a href="" onClick={(e) => { e.preventDefault(); setTries(0); }}>Try again</a></p>;
+  }
+  return (
+    <img key={tries} src={tries ? `${src}?retry=${Date.now()}` : src} alt="Zelle QR code for ProjectNEMO's gift drive"
+      width={width} onError={() => setTries((t) => t + 1)} />
+  );
+}
+
 export default function GetInvolved() {
   const site = useSite();
   const { S, categories, supplies, allItems, stillNeed, unitWord, refreshProgress } = site;
@@ -410,7 +423,7 @@ export default function GetInvolved() {
                   <details className="give-now" open>
                     <summary>Want to give right away? Scan to pay with Zelle</summary>
                     <div className="give-now-body">
-                      <img src={S.zelleQR} alt="Zelle QR code for ProjectNEMO's gift drive" width="170" />
+                      <ZelleQR src={S.zelleQR} width="170" />
                       <div>
                         <p>Open your bank's app, choose Zelle and scan this code. <strong>Put your email in the memo</strong> so we can match your gift.</p>
                         {S.zelle && <p>Or send to <strong>{S.zelle}</strong> <CopyButton text={S.zelle} /></p>}
@@ -622,7 +635,7 @@ function Thanks({ data: d, emailed, onAgain, onNemo }) {
             </div>
             {S.zelleQR && (
               <div className="zelle-qr">
-                <img src={S.zelleQR} alt="Zelle QR code for ProjectNEMO's gift drive" width="220" />
+                <ZelleQR src={S.zelleQR} width="220" />
                 <p><strong>Pay with Zelle:</strong> open your bank's app, choose Zelle, and scan this code. Send {money(d.amount)} and put <strong>{d.code || "your pledge code"}</strong> in the memo.</p>
               </div>
             )}

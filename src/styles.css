@@ -679,3 +679,5 @@ table.items.calc td .stepper input { width: 5rem; max-width: 5rem; display: inli
 .inboxes span { display: block; font-size: .85rem; color: var(--text-muted); }
 .inboxes a { display: inline-flex; align-items: center; gap: .45rem; font-weight: 600; color: var(--forest); overflow-wrap: anywhere; }
 .inboxes a .icon { color: var(--sage-text); flex: none; }
+
+.qr-failed { width: 170px; min-height: 120px; display: grid; place-content: center; text-align: center; font-size: .9rem; background: #fff; border: 1px dashed var(--sand); border-radius: 12px; padding: .6rem; }
