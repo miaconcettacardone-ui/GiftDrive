@@ -323,7 +323,7 @@ export default function GetInvolved() {
   );
 
   return (
-    <section id="help" className="section alt">
+    <section id="help" className="section">
       <div className="wrap narrow">
         <p className="section-label">Every effort helps</p>
         <h2>Get Involved</h2>

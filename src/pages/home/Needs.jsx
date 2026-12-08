@@ -157,7 +157,7 @@ export default function Needs() {
     </button>
   );
   return (
-    <Section id="needs" label="The list" title="What We Need"
+    <Section id="needs" className="alt" label="The list" title="What We Need"
       lead="Pick a package or a wishlist, then open it to see every item, how many are still needed and where to buy each one.">
       <ItemSearch />
       <div className="cat-tabs" role="tablist" aria-label="Packages and wishlists">
