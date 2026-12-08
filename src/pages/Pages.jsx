@@ -6,7 +6,7 @@ import Thanks from "./home/Thanks.jsx";
 import ToTop from "../components/ToTop.jsx";
 
 // One page each. The sections themselves live in ./home/.
-export const GetInvolvedPage = () => (<><Needs /><GetInvolved /><ToTop /></>);
+export const GetInvolvedPage = () => (<><GetInvolved /><Needs /><ToTop /></>);
 export const ShoppingPage = () => (<><Guidelines /><Shop /><ToTop /></>);
 export const CrewPage = () => <Thanks />;
 export const NeedHelpPage = () => <DriveBys />;
