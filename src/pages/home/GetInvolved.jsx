@@ -8,7 +8,7 @@ import { send } from "../../lib/api.js";
 const EMPTY = {
   firstName: "", lastName: "", email: "", phone: "", organization: "", contactPref: "Email", notes: "", website: "",
   handoff: "", dropoffSlot: "", dropoffOther: "", pickupStreet: "", pickupCity: "", pickupZip: "", pickupTimes: "",
-  pickupInPinellas: false, pickupContact: false, wrap: "", itemPromise: false, thankPublicly: false,
+  pickupInPinellas: false, pickupContact: false, wrap: "", itemPromise: false, thankPublicly: false, sponsor: false, bizSite: "", monthly: false,
   amount: "", paidAlready: false, allocAnywhere: true, allocByOrg: false, allocByThings: false,
   canDrive: "", groupSize: "1", timeOffered: "", serviceHours: false, school: "", showPromise: false,
   newsletter: false,
@@ -74,6 +74,13 @@ export default function GetInvolved() {
   // Links to /#support-nemo open the ProjectNEMO donation option.
   useEffect(() => {
     const open = () => {
+      if (window.location.hash === "#sponsor") {
+        setType("money");
+        setDone(null);
+        setF((s) => ({ ...s, sponsor: true }));
+        setTimeout(() => document.getElementById("help")?.scrollIntoView({ block: "start" }), 60);
+        return;
+      }
       if (window.location.hash !== "#support-nemo") return;
       setType("nemo");
       setDone(null);
@@ -118,6 +125,21 @@ export default function GetInvolved() {
 
   // ---------- money ----------
   const amount = Math.max(0, parseFloat(f.amount) || 0);
+  const sponsorMin = S.sponsorMin || 250;
+  const sponsorBox = (value) => (
+    <div className="sponsor-box">
+      <label className="check"><input type="checkbox" checked={f.sponsor} onChange={set("sponsor")} /> <span><strong>Feature my business as a sponsor.</strong> Give {money0(sponsorMin)} or more and we'll show your logo and a link to your website on this site, and thank you on social media.</span></label>
+      {f.sponsor && (
+        <div className="sub-fs">
+          {!f.organization.trim() && <p className="hint">Add your business name in "Organization / company" above.</p>}
+          <label>Business website *<input name="bizSite" value={f.bizSite} onChange={set("bizSite")} placeholder="yourbusiness.com" inputMode="url" autoComplete="url" {...bad("bizSite")} /></label>
+          {value < sponsorMin
+            ? <p className="hint">Your gift is {money0(value)} so far. Sponsor features start at {money0(sponsorMin)}.</p>
+            : <p className="hint">You qualify! After you submit, email your logo (PNG or JPG) to <a href="mailto:donations@projectnemo.org">donations@projectnemo.org</a>. We'll add you once your gift arrives.</p>}
+        </div>
+      )}
+    </div>
+  );
   const catalog = useMemo(() => {
     const t = {};
     categories.forEach((c) => (t["pkg-" + c.id] = { label: c.kind === "person" ? `${c.name} care package` : c.name, cost: c.pkgCost }));
@@ -204,6 +226,16 @@ export default function GetInvolved() {
       organization: f.organization.trim(), contactPref: f.contactPref, notes: f.notes.trim(),
       newsletter: f.newsletter ? "Yes" : "No",
     };
+    // Business sponsors: name, website and a minimum gift
+    const sponsorCheck = (value) => {
+      if (!f.sponsor) return true;
+      if (!f.organization.trim()) { fail("Please add your business name above to be featured as a sponsor.", ["organization"]); return false; }
+      if (!/^(https?:\/\/)?[^\s.]+\.[^\s]{2,}$/i.test(f.bizSite.trim())) { fail("Please add your business website so we can link to it.", ["bizSite"]); return false; }
+      if (value < sponsorMin) { fail(`Sponsor features start at ${money0(sponsorMin)}. Add a little more, or untick "Feature my business".`); return false; }
+      data.sponsor = "Yes";
+      data.bizSite = /^https?:\/\//i.test(f.bizSite.trim()) ? f.bizSite.trim() : "https://" + f.bizSite.trim();
+      return true;
+    };
     if (type === "items") {
       if (!picked.length) return fail("Tick at least one item you'll buy.");
       const pickup = f.handoff === "pickup";
@@ -217,12 +249,13 @@ export default function GetInvolved() {
         ? `PICKUP: ${f.pickupStreet.trim()}, ${f.pickupCity.trim()} ${f.pickupZip.trim()} · Best times: ${f.pickupTimes.trim()} · OK to contact`
         : f.dropoffSlot === "other" ? "Requested time: " + f.dropoffOther.trim() : f.dropoffSlot;
       data.wrap = f.wrap;
-      data.thankPublicly = f.thankPublicly ? "Yes" : "No";
+      if (!sponsorCheck(itemTotal)) return;
+      data.thankPublicly = f.thankPublicly || f.sponsor ? "Yes" : "No";
     } else if (isNemo) {
       if (!(amount > 0)) return fail("Please enter an amount.", ["amount"]);
       data.amount = amount;
       data.nemo = true;
-      data.allocation = "ProjectNEMO: future projects and initiatives";
+      data.allocation = "ProjectNEMO: future projects and initiatives" + (f.monthly ? " (MONTHLY)" : "");
       data.allocItems = [];
       if (f.paidAlready) {
         data.paidAlready = "Yes";
@@ -244,7 +277,8 @@ export default function GetInvolved() {
       }
       data.allocation = parts.join(" | ") || "Wherever needed most";
       data.allocItems = things2.map((x) => ({ qty: x.qty, label: x.label, cost: x.cost }));
-      data.thankPublicly = f.thankPublicly ? "Yes" : "No";
+      if (!sponsorCheck(amount)) return;
+      data.thankPublicly = f.thankPublicly || f.sponsor ? "Yes" : "No";
     } else if (type === "volunteer") {
       if (!roles.length) return fail("Choose wrapping, delivering or both.");
       for (const r of roles) {
@@ -404,6 +438,7 @@ export default function GetInvolved() {
                   <p>As soon as you pledge, we count those items as covered and stop asking other people for them. If they never arrive, a child, family or animal may go without.</p>
                   <label className="check"><input type="checkbox" name="itemPromise" checked={f.itemPromise} onChange={set("itemPromise")} {...bad("itemPromise")} /> I promise to buy everything I've pledged and get it to you as arranged. If anything changes, I'll tell you right away (at least 3 days before my drop-off or pickup) so someone else can cover it. *</label>
                 </div>
+                {sponsorBox(itemTotal)}
                 <label className="check"><input type="checkbox" checked={f.thankPublicly} onChange={set("thankPublicly")} /> You can thank me by name (for example on social media or our thank-you list).</label>
               </fieldset>
             )}
@@ -441,6 +476,10 @@ export default function GetInvolved() {
                 </div>
                 <label>Amount (USD) *<input name="amount" type="number" min="1" step="1" inputMode="numeric" value={f.amount} onChange={set("amount")} {...bad("amount")} /></label>
                 <label className="check paid-already"><input type="checkbox" checked={f.paidAlready} onChange={set("paidAlready")} /> I've already sent it with Zelle</label>
+                {type === "nemo" && (<>
+                  <label className="check"><input type="checkbox" checked={f.monthly} onChange={set("monthly")} /> <span><strong>Make it monthly.</strong> Become a NEMO Guardian: a steady monthly gift helps NEMO plan projects all year.</span></label>
+                  {f.monthly && <p className="hint">In your bank's app, set up Zelle to send this amount every month (look for "Repeat" or "Recurring"). You can stop anytime. Tick "You can thank me by name" below to join the NEMO Guardians on our thank-you list.</p>}
+                </>)}
                 {type === "money" && canBuy.length > 0 && (
                   <div className="can-buy">
                     <strong>{money0(amount)} can buy any one of these:</strong>
@@ -490,6 +529,7 @@ export default function GetInvolved() {
                   </div>
                 )}
                 </>)}
+                {type === "money" && sponsorBox(amount)}
                 <label className="check"><input type="checkbox" checked={f.thankPublicly} onChange={set("thankPublicly")} /> You can thank me by name (for example on social media or our thank-you list).</label>
               </fieldset>
             )}

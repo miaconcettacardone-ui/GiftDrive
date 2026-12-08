@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useSite } from "../../data/SiteContext.jsx";
 import { Section } from "../../components/Bits.jsx";
 import Icon from "../../components/Icon.jsx";
@@ -123,6 +124,9 @@ export function Partners() {
     );
   };
   const by = (s) => S.orgs.filter((o) => (s === "contacting" ? o.status === "contacting" || !o.status : o.status === s));
+  const [allPartners, setAllPartners] = useState(false);
+  const confirmed = by("confirmed");
+  const FIRST = 6;
   return (
     <Section id="partners" className="alt" label="Our partners" title="Who It Helps"
       lead="Every donated item, and every dollar pledged (which we spend only on supplies from this list), goes to families in our community and to local organizations across Pinellas County and Tampa Bay.">
@@ -131,18 +135,25 @@ export function Partners() {
       {by("confirmed").length > 0 && (<>
         <h3 className="h3 mt">Confirmed Partners</h3>
         <p className="muted">Agreed to receive donations from this drive.</p>
-        <div className="orgs">{by("confirmed").map(card)}</div>
+        <div className="orgs">{(allPartners ? confirmed : confirmed.slice(0, FIRST)).map(card)}</div>
+        {confirmed.length > FIRST && (
+          <button type="button" className="btn btn-ghost show-more" aria-expanded={allPartners} onClick={() => setAllPartners((v) => !v)}>
+            {allPartners ? "Show fewer" : `Show all ${confirmed.length} partners`}
+          </button>
+        )}
       </>)}
       {by("interested").length > 0 && (<>
         <h3 className="h3 mt">Interested: Finalising Details</h3>
         <p className="muted">Told us they'd welcome donations. We're confirming exactly what they need and how to deliver.</p>
         <div className="orgs">{by("interested").map(card)}</div>
       </>)}
-      {by("contacting").length > 0 && (<>
-        <h3 className="h3 mt">Organizations We're Contacting</h3>
-        <p className="muted">We've reached out and are waiting to hear back. Some hospitals need Child Life approval first. We won't promise anyone a set number of packages until they confirm. If an organization can't accept, its packages go to a partner serving the same group.</p>
-        <div className="orgs">{by("contacting").map(card)}</div>
-      </>)}
+      {by("contacting").length > 0 && (
+        <details className="more-orgs">
+          <summary>Organizations we're still contacting ({by("contacting").length})</summary>
+          <p className="muted">We've reached out and are waiting to hear back. Some hospitals need Child Life approval first. We won't promise anyone a set number of packages until they confirm. If an organization can't accept, its packages go to a partner serving the same group.</p>
+          <div className="orgs">{by("contacting").map(card)}</div>
+        </details>
+      )}
     </Section>
   );
 }

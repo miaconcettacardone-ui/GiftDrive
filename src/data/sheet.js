@@ -52,6 +52,8 @@ export function fromSheet(c, S) {
   });
   const goal = Number(String(settings.goal || "").replace(/[$,\s]/g, ""));
   if (goal > 0) out.goal = goal;
+  const sponsorMin = Number(String(settings.sponsorMin || "").replace(/[$,\s]/g, ""));
+  if (sponsorMin > 0) out.sponsorMin = sponsorMin;
   if (isEmail(settings.contactEmail || "")) out.contactEmail = settings.contactEmail;
   // Only well-known payment sites are allowed, so a wrong or unsafe link can't appear on the site.
   const trustedPay = /^https:\/\/([a-z0-9-]+\.)*(zeffy\.com|paypal\.com|paypal\.me|venmo\.com|givebutter\.com|gofundme\.com|donorbox\.org|givelively\.org|square\.link|squareup\.com|stripe\.com)(\/|$)/i;
@@ -165,5 +167,22 @@ export function fromSheet(c, S) {
       out.supplies = supplies;
     }
   }
+  // Thank-you list (only people who said we can thank them by name)
+  const levels = ["monthly", "whale", "shark", "sea turtle", "starfish"];
+  const thanks = table(c.thanks)
+    .filter((r) => get(r, "name"))
+    .map((r) => {
+      const level = get(r, "level").toLowerCase();
+      return {
+        name: get(r, "name"),
+        business: get(r, "business"),
+        level: levels.includes(level) ? level : "starfish",
+        link: isUrl(get(r, "website")) ? get(r, "website") : "",
+        sponsor: /^y/i.test(get(r, "sponsor")),
+        logo: /^https:\/\/\S+$/i.test(get(r, "logo")) ? get(r, "logo") : "",
+      };
+    });
+  if (Array.isArray(c.thanks) && c.thanks.length) out.thanks = thanks;
+
   return out;
 }

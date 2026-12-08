@@ -1,6 +1,15 @@
 // Talks to the Google Apps Script web app (the Google Sheet).
 
+// True on the test site (staging.giftdrive.projectnemo.org). Set when it's built.
+export const IS_TEST_SITE = import.meta.env.VITE_TEST_SITE === "true";
+
 export async function send(endpoint, data) {
+  // The test site never sends anything: no rows in the Sheet, no emails.
+  if (IS_TEST_SITE) {
+    console.info("[test site] not sent:", data);
+    await new Promise((r) => setTimeout(r, 400));
+    return { ok: true, test: true, code: data && data.type === "money" ? "GD-TEST" : "", receipt: false };
+  }
   if (!endpoint) throw new Error("not-connected");
   const res = await fetch(endpoint, {
     method: "POST",

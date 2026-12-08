@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSite } from "../data/SiteContext.jsx";
 import Icon from "./Icon.jsx";
 import Newsletter from "./Newsletter.jsx";
+import { IS_TEST_SITE } from "../lib/api.js";
 
 // Every link on the site lives here, so the header, phone menu and footer match.
 export const NAV = [
@@ -169,6 +170,12 @@ export default function Layout({ children }) {
   return (
     <>
       <a href="#main" className="skip-link">Skip to content</a>
+      {IS_TEST_SITE && (
+        <div className="test-banner" role="note">
+          <strong>Test site.</strong> Forms here don't send anything. The real site is{" "}
+          <a href="https://giftdrive.projectnemo.org">giftdrive.projectnemo.org</a>.
+        </div>
+      )}
       <Header />
       <main id="main">{children}</main>
       <Newsletter />

@@ -52,16 +52,16 @@ const TABS = {
     name: "Item Donations",
     cols: ["Submitted", "First name", "Last name", "Email", "Phone", "Organization", "Contact pref",
            "Items", "Item count", "Est. cost", "Drop-off", "Wrapping", "Notes", "Items JSON", "Status",
-           "Dropped off on", "Thank-you sent", "OK to thank by name"],
+           "Dropped off on", "Thank-you sent", "OK to thank by name", "Sponsor", "Business website"],
     row: (d) => [d.itemsSummary, d.itemCount, d.estimatedCost, d.dropoff, d.wrap, d.notes, JSON.stringify(d.items || []), "Pledged",
-                 "", "", d.thankPublicly],
+                 "", "", d.thankPublicly, d.sponsor || "", d.bizSite || ""],
   },
   money: {
     name: "Money Pledges",
     cols: ["Submitted", "First name", "Last name", "Email", "Phone", "Organization", "Contact pref",
            "Amount", "Allocation", "Notes", "Status",
-           "Pledge code", "Received amount", "Received on", "Method", "Receipt no.", "Receipt sent", "OK to thank by name"],
-    row: (d) => [d.amount, d.allocation, d.notes, "Pledged", d.code, "", "", "", "", "", d.thankPublicly],
+           "Pledge code", "Received amount", "Received on", "Method", "Receipt no.", "Receipt sent", "OK to thank by name", "Sponsor", "Business website"],
+    row: (d) => [d.amount, d.allocation, d.notes, "Pledged", d.code, "", "", "", "", "", d.thankPublicly, d.sponsor || "", d.bizSite || ""],
   },
   volunteer: {
     name: "Volunteers",
@@ -196,6 +196,7 @@ const isCancelled = (v) => /^cancel+ed$/i.test(String(v || "").trim());
 const CONTENT_TABS = {
   settings: "Site: Settings", dates: "Site: Dates", dropoff: "Site: Drop-off times", shifts: "Site: Shifts",
   groups: "Site: Groups", items: "Site: Items", orgs: "Site: Organizations",
+  thanks: "Site: Thank You",
 };
 // Older name of a tab, still read if the tab hasn't been renamed yet.
 const OLD_TAB_NAMES = { "Site: Organizations": "Site: Organisations" };

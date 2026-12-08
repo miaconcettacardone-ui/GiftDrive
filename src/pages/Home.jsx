@@ -4,6 +4,8 @@ import { Guidelines, Hero, Partners, Progress, Shop, Timeline } from "./home/Ove
 import Needs from "./home/Needs.jsx";
 import GetInvolved from "./home/GetInvolved.jsx";
 import DriveBys from "./home/DriveBys.jsx";
+import Thanks from "./home/Thanks.jsx";
+import JumpBar, { ToTop } from "../components/JumpBar.jsx";
 
 export default function Home() {
   const { loading } = useSite();
@@ -16,14 +18,17 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <JumpBar />
       <Progress />
       <Needs />
+      <GetInvolved />
       <Partners />
       <Timeline />
       <Guidelines />
       <Shop />
-      <GetInvolved />
+      <Thanks />
       <DriveBys />
+      <ToTop />
     </>
   );
 }

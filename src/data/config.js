@@ -21,6 +21,7 @@ const SITE = {
   venmo: "",    // Venmo username, no @
   paypalMe: "", // PayPal.me name
   zelle: "",    // Zelle email or phone
+  sponsorMin: 250, // smallest gift (money, or items at estimated cost) for a business to get its logo and link on the site
   goal: 20000, // fundraising goal; anything above the lists buys extra bulk supplies
   zelleQR: "/images/zelle-qr.png", // Zelle QR code shown after a money pledge ("" to hide)
   payNote: "Please put your pledge code in the payment note so we can match it to you.",
@@ -447,6 +448,10 @@ const SITE = {
       ],
     },
   ],
+
+  // Thank-you list. Comes from the "Site: Thank You" tab; empty here so no
+  // donor names are ever stored in the code.
+  thanks: [],
 
   /* -------------------------------------------------------------------
      PARTNER ORGANIZATIONS

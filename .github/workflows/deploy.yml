@@ -1,5 +1,7 @@
-# Builds the React site and publishes it to GitHub Pages (giftdrive.projectnemo.org)
-# every time something is pushed to main.
+# Builds the React site and publishes it to GitHub Pages every time something is pushed to main.
+#   miaconcettacardone-ui/GiftDrive          -> giftdrive.projectnemo.org (the live site)
+#   miaconcettacardone-ui/GiftDrive-staging  -> staging.giftdrive.projectnemo.org (test site:
+#     red "Test site" banner, forms send nothing, hidden from search engines)
 name: Publish site
 
 on:
@@ -27,6 +29,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          VITE_TEST_SITE: ${{ github.repository != 'miaconcettacardone-ui/GiftDrive' }}
+      - name: Test site setup
+        if: github.repository != 'miaconcettacardone-ui/GiftDrive'
+        run: |
+          echo "staging.giftdrive.projectnemo.org" > dist/CNAME
+          printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
+          for f in dist/*.html; do sed -i 's#<head>#<head><meta name="robots" content="noindex, nofollow">#' "$f"; done
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
