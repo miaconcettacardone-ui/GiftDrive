@@ -1,33 +1,25 @@
-import { useEffect } from "react";
-import { useSite } from "../data/SiteContext.jsx";
-import { Guidelines, Hero, Partners, Progress, Shop, Timeline } from "./home/Overview.jsx";
-import Needs from "./home/Needs.jsx";
-import GetInvolved from "./home/GetInvolved.jsx";
-import DriveBys from "./home/DriveBys.jsx";
-import Thanks from "./home/Thanks.jsx";
-import JumpBar, { ToTop } from "../components/JumpBar.jsx";
+import { Hero, Partners, Progress, Timeline } from "./home/Overview.jsx";
+import ToTop from "../components/ToTop.jsx";
+
+// Old links like /#help (in emails already sent) go to the section's new page.
+const MOVED = {
+  help: "/get-involved.html#help", needs: "/get-involved.html#needs",
+  "support-nemo": "/get-involved.html#support-nemo", sponsor: "/get-involved.html#sponsor",
+  guidelines: "/shopping.html#guidelines", shop: "/shopping.html#shop",
+  thanks: "/our-crew.html", "drive-bys": "/need-help.html",
+};
+if (typeof window !== "undefined") {
+  const to = MOVED[window.location.hash.slice(1)];
+  if (to) window.location.replace(to);
+}
 
 export default function Home() {
-  const { loading } = useSite();
-  // Links like /#help from other pages: jump there once the page has drawn.
-  useEffect(() => {
-    if (loading || !window.location.hash) return;
-    const el = document.getElementById(window.location.hash.slice(1));
-    if (el) setTimeout(() => el.scrollIntoView({ block: "start" }), 50);
-  }, [loading]);
   return (
     <>
       <Hero />
-      <JumpBar />
       <Progress />
-      <Needs />
-      <GetInvolved />
       <Partners />
       <Timeline />
-      <Guidelines />
-      <Shop />
-      <Thanks />
-      <DriveBys />
       <ToTop />
     </>
   );

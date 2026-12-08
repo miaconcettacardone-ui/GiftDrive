@@ -99,9 +99,9 @@ export default function Contact() {
               ))}
             </ul>
             <h3 className="h3 mt">Looking for something?</h3>
-            <a className="side-link" href="/#help"><Icon name="gift" /> Donate items, money or time</a>
-            <a className="side-link" href="/#drive-bys"><Icon name="heart" /> Ask for help or tell us about someone</a>
-            <a className="side-link" href="/#needs"><Icon name="backpack" /> See what we need</a>
+            <a className="side-link" href="/get-involved.html"><Icon name="gift" /> Donate items, money or time</a>
+            <a className="side-link" href="/need-help.html"><Icon name="heart" /> Ask for help or tell us about someone</a>
+            <a className="side-link" href="/get-involved.html#needs"><Icon name="backpack" /> See what we need</a>
             <a className="side-link" href="/the-math.html"><Icon name="money" /> How the numbers work</a>
             <a className="side-link" href="/privacy.html"><Icon name="check" /> How we use your details</a>
             <p className="hint">In an emergency, call 911. For shelter, food or other services, call or text 211.</p>

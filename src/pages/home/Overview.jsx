@@ -19,8 +19,8 @@ export function Hero() {
           ))}
           {S.missionExtra && <p className="sub">{S.missionExtra}</p>}
           <div className="hero-cta">
-            <a href="#help" className="btn">Donate or Volunteer</a>
-            <a href="#needs" className="btn btn-ghost-light">See the Full List</a>
+            <a href="/get-involved.html" className="btn">Donate or Volunteer</a>
+            <a href="/get-involved.html#needs" className="btn btn-ghost-light">See the Full List</a>
           </div>
         </div>
         <div className={`stats ${loading ? "is-loading" : ""}`}>

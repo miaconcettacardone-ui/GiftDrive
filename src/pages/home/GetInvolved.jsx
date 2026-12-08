@@ -389,7 +389,7 @@ export default function GetInvolved() {
 
                 <p className="tip">Giving several items? Please keep them all together in one box or bag with your name on it.</p>
                 <p className="tip tip-warn"><strong>Ordering online?</strong> Double-check the delivery date so everything arrives before your drop-off or pickup (items are due by {dueText}).</p>
-                <p className="tip tip-warn">Live more than 50 miles outside Pinellas County? Please drop your items off yourself, or donate money or your time instead. We can't pick items up, pay for shipping or delivery, or count on shipped packages arriving on time and undamaged. <a href="#shop">Where to shop</a></p>
+                <p className="tip tip-warn">Live more than 50 miles outside Pinellas County? Please drop your items off yourself, or donate money or your time instead. We can't pick items up, pay for shipping or delivery, or count on shipped packages arriving on time and undamaged. <a href="/shopping.html#shop">Where to shop</a></p>
 
                 <p className="field-label" id="handoff-label">How will the items get to us? *</p>
                 <div className="radio-stack" role="radiogroup" aria-labelledby="handoff-label">

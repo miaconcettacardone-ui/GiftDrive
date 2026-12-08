@@ -139,7 +139,7 @@ export default function TheMath() {
           <li><strong>Money pledges count when they're made.</strong> The money box on the main page shows what has actually been received and spent.</li>
           <li><strong>Every dollar goes to items on this list.</strong> {S.taxNote}</li>
         </ul>
-        <p className="mt cta-row"><a className="btn" href="/#help">Get involved</a> <a className="btn btn-ghost" href="/#needs">See what we need</a></p>
+        <p className="mt cta-row"><a className="btn" href="/get-involved.html">Get involved</a> <a className="btn btn-ghost" href="/get-involved.html#needs">See what we need</a></p>
       </Section>
     </>
   );

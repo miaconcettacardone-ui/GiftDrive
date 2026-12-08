@@ -44,14 +44,14 @@ export default function Thanks() {
         <h3 className="thanks-head"><img className="level-img level-img-sq" src="/images/levels/supporters.svg" alt="" />Business Sponsors</h3>
         <div className="sponsor-grid">
           {sponsors.map((p) => <SponsorTile key={p.name + p.business} p={p} />)}
-          <a className="sponsor-tile sponsor-cta" href="#sponsor">
+          <a className="sponsor-tile sponsor-cta" href="/get-involved.html#sponsor">
             <strong>Your logo here</strong>
             <span>Give {min} or more and we'll feature your business</span>
           </a>
         </div>
         <p className="muted sponsor-perks">
           <b>Businesses:</b> give {min} or more in money or items, and we'll show your logo with a link to your website here,
-          and thank you on social media. Give $500 or more for a bigger, featured spot. <a href="#sponsor">Become a sponsor →</a>
+          and thank you on social media. Give $500 or more for a bigger, featured spot. <a href="/get-involved.html#sponsor">Become a sponsor →</a>
         </p>
       </div>
 

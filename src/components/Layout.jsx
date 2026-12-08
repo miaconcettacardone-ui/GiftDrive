@@ -6,71 +6,49 @@ import { IS_TEST_SITE } from "../lib/api.js";
 
 // Every link on the site lives here, so the header, phone menu and footer match.
 export const NAV = [
-  { label: "Progress", href: "/#progress" },
-  { label: "What We Need", href: "/#needs" },
-  { label: "The Math", href: "/the-math.html" },
-  { label: "Who It Helps", href: "/#partners" },
-  { label: "Where to Shop", href: "/#shop" },
-  { label: "Need Help?", href: "/#drive-bys" },
+  { label: "Mission & Progress", href: "/" },
+  { label: "Get Involved", href: "/get-involved.html" },
+  { label: "Shopping Guide", href: "/shopping.html" },
+  { label: "Our Crew", href: "/our-crew.html" },
+  { label: "Need Help?", href: "/need-help.html" },
   { label: "Contact", href: "/contact.html" },
 ];
 const MENU_GROUPS = [
   { title: "The drive", links: [
-    { label: "Live progress", href: "/#progress" },
-    { label: "What we need", href: "/#needs" },
+    { label: "Mission & live progress", href: "/" },
     { label: "Who it helps", href: "/#partners" },
     { label: "Key dates", href: "/#timeline" },
+    { label: "Our crew: thank you!", href: "/our-crew.html" },
   ] },
   { title: "Before you give", links: [
-    { label: "Donation guidelines", href: "/#guidelines" },
-    { label: "Where to shop", href: "/#shop" },
+    { label: "What we need", href: "/get-involved.html#needs" },
+    { label: "Shopping guide", href: "/shopping.html" },
     { label: "The math behind the goal", href: "/the-math.html" },
   ] },
   { title: "Take part", links: [
-    { label: "Donate items, money or time", href: "/#help" },
-    { label: "Ask for help or tell us about someone", href: "/#drive-bys" },
+    { label: "Donate items, money or time", href: "/get-involved.html#help" },
+    { label: "Become a business sponsor", href: "/get-involved.html#sponsor" },
+    { label: "Ask for help or tell us about someone", href: "/need-help.html" },
     { label: "Contact us", href: "/contact.html" },
-    { label: "Support ProjectNEMO", href: "/#support-nemo" },
+    { label: "Support ProjectNEMO", href: "/get-involved.html#support-nemo" },
     { label: "Join the NEMO newsletter", href: "#newsletter" },
   ] },
 ];
 
-const here = () => (typeof window === "undefined" ? "/" : window.location.pathname.replace(/index\.html$/, ""));
-const isHome = () => here() === "/" || here() === "";
+const here = () => (typeof window === "undefined" ? "/" : window.location.pathname.replace(/index\.html$/, "") || "/");
 
-// Highlights the menu link for the section on screen (home page only).
-function useActiveSection() {
-  const [active, setActive] = useState("");
+// Links like /get-involved.html#needs: jump to that section once the page has drawn.
+function useHashScroll() {
+  const { loading } = useSite();
   useEffect(() => {
-    if (!isHome()) {
-      setActive(here());
-      return;
-    }
-    const ids = ["progress", "needs", "partners", "shop", "help", "drive-bys"];
-    const seen = new Map();
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => seen.set(e.target.id, e.isIntersecting));
-        const first = ids.find((id) => seen.get(id));
-        setActive(first ? "/#" + first : "");
-      },
-      { rootMargin: "-40% 0px -55% 0px" }
-    );
-    const t = setInterval(() => {
-      const els = ids.map((id) => document.getElementById(id)).filter(Boolean);
-      if (els.length) {
-        els.forEach((el) => io.observe(el));
-        clearInterval(t);
-      }
-    }, 300);
-    return () => { clearInterval(t); io.disconnect(); };
-  }, []);
-  return active;
+    if (loading || !window.location.hash) return;
+    const el = document.getElementById(window.location.hash.slice(1));
+    if (el) setTimeout(() => el.scrollIntoView({ block: "start" }), 50);
+  }, [loading]);
 }
 
 function Header() {
   const [open, setOpen] = useState(false);
-  const active = useActiveSection();
   const headerRef = useRef(null);
   useEffect(() => {
     // the phone menu sits right under the header and fills the rest of the screen
@@ -82,7 +60,7 @@ function Header() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
-  const isActive = (href) => active === href || (href.endsWith(".html") && here().endsWith(href.slice(1)));
+  const isActive = (href) => here() === href;
 
   return (
     <>
@@ -100,7 +78,7 @@ function Header() {
           ))}
         </nav>
         <div className="nav-right">
-          <a href="/#help" className="nav-cta">Get Involved</a>
+          <a href="/get-involved.html#help" className="nav-cta">Donate</a>
           <button
             type="button"
             className={`menu-btn ${open ? "is-open" : ""}`}
@@ -127,7 +105,7 @@ function Header() {
               ))}
             </div>
           ))}
-          <a href="/#help" className="btn btn-block mm-cta" onClick={() => setOpen(false)}>Get Involved</a>
+          <a href="/get-involved.html#help" className="btn btn-block mm-cta" onClick={() => setOpen(false)}>Get Involved</a>
           <p className="mm-emergency">Emergency? Call 911. Shelter, food or services: call or text 211.</p>
         </div>
       </div>
@@ -167,6 +145,7 @@ function Footer() {
 }
 
 export default function Layout({ children }) {
+  useHashScroll();
   return (
     <>
       <a href="#main" className="skip-link">Skip to content</a>
