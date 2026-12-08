@@ -94,7 +94,7 @@ export default function Contact() {
               {INBOXES.map((x) => (
                 <li key={x.email}>
                   <span>{x.label}</span>
-                  <a href={`mailto:${x.email}`}><Icon name="mail" /> {x.email}</a>
+                  <a href={`mailto:${x.email}`}><Icon name="mail" /> <span className="addr">{x.email.split("@")[0]}@<wbr />{x.email.split("@")[1]}</span></a>
                 </li>
               ))}
             </ul>
