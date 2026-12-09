@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSite } from "../../data/SiteContext.jsx";
 import { Section } from "../../components/Bits.jsx";
 import Icon from "../../components/Icon.jsx";
@@ -106,6 +106,32 @@ export function Progress() {
   );
 }
 
+// Side-scrolling row of cards with arrow buttons (swipe on phones).
+function Slider({ children }) {
+  const track = useRef(null);
+  const [edge, setEdge] = useState({ start: true, end: false });
+  const check = () => {
+    const t = track.current;
+    if (t) setEdge({ start: t.scrollLeft < 8, end: t.scrollLeft + t.clientWidth > t.scrollWidth - 8 });
+  };
+  useEffect(() => {
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, [children]);
+  const go = (dir) => {
+    const t = track.current;
+    t.scrollBy({ left: dir * Math.max(t.clientWidth * 0.85, 280), behavior: "smooth" });
+  };
+  return (
+    <div className="slider">
+      <button type="button" className="slider-btn prev" aria-label="Previous partners" disabled={edge.start} onClick={() => go(-1)}>‹</button>
+      <div className="slider-track" ref={track} onScroll={check}>{children}</div>
+      <button type="button" className="slider-btn next" aria-label="More partners" disabled={edge.end} onClick={() => go(1)}>›</button>
+    </div>
+  );
+}
+
 export function Partners() {
   const { S, categories, supplies, isPartner } = useSite();
   const card = (o) => {
@@ -118,15 +144,18 @@ export function Partners() {
         {cats.length > 0 && <p>Receives: {cats.join(", ")}</p>}
         <div className="row">
           <span className={`pill ${isPartner(o) ? "ok" : ""}`}>{{ confirmed: "Confirmed", interested: "Interested", direct: "Direct to families" }[o.status] || "Contacting"}</span>
-          {o.link && <a href={o.link} target="_blank" rel="noopener noreferrer">Their wishlist ↗</a>}
+          {(o.site || o.link) && (
+            <span className="org-links">
+              {o.site && <a href={o.site} target="_blank" rel="noopener noreferrer">Website ↗</a>}
+              {o.link && <a href={o.link} target="_blank" rel="noopener noreferrer">Wishlist ↗</a>}
+            </span>
+          )}
         </div>
       </div>
     );
   };
   const by = (s) => S.orgs.filter((o) => (s === "contacting" ? o.status === "contacting" || !o.status : o.status === s));
-  const [allPartners, setAllPartners] = useState(false);
   const confirmed = by("confirmed");
-  const FIRST = 6;
   return (
     <Section id="partners" className="alt" label="Our partners" title="Who It Helps"
       lead="Every donated item, and every dollar pledged (which we spend only on supplies from this list), goes to families in our community and to local organizations across Pinellas County and Tampa Bay.">
@@ -135,12 +164,7 @@ export function Partners() {
       {by("confirmed").length > 0 && (<>
         <h3 className="h3 mt">Confirmed Partners</h3>
         <p className="muted">Agreed to receive donations from this drive.</p>
-        <div className="orgs">{(allPartners ? confirmed : confirmed.slice(0, FIRST)).map(card)}</div>
-        {confirmed.length > FIRST && (
-          <button type="button" className="btn btn-ghost show-more" aria-expanded={allPartners} onClick={() => setAllPartners((v) => !v)}>
-            {allPartners ? "Show fewer" : `Show all ${confirmed.length} partners`}
-          </button>
-        )}
+        <Slider>{confirmed.map(card)}</Slider>
       </>)}
       {by("interested").length > 0 && (<>
         <h3 className="h3 mt">Interested: Finalising Details</h3>

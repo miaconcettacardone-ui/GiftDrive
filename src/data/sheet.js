@@ -103,7 +103,9 @@ export function fromSheet(c, S) {
         city: get(r, "area"),
         status: statuses.includes(status) ? status : "contacting",
         about: get(r, "about"),
-        link: isUrl(get(r, "website")) ? get(r, "website") : "",
+        // "Wishlist" column (older Sheets call it "Website"); "Homepage" is their main site
+        link: [get(r, "wishlist"), get(r, "website")].find(isUrl) || "",
+        site: isUrl(get(r, "homepage")) ? get(r, "homepage") : "",
       };
     });
   const orgList = orgs.length ? orgs : S.orgs;
