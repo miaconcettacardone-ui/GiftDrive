@@ -14,8 +14,8 @@ const SITE = {
 
   // Optional: where people actually send money (PayPal, Venmo, Zeffy, GoFundMe...).
   // Shown after someone pledges money. Leave "" to hide.
-  paymentLink: "",
-  paymentLabel: "Complete your donation",
+  paymentLink: "https://donate.stripe.com/00w9AU3JMeBg25WdOk4AU00", // Stripe Payment Link (card, Apple Pay, Google Pay)
+  paymentLabel: "Pay by card",
 
   // How people send money. Leave any blank to hide it. (Editable on the sheet's Settings tab.)
   venmo: "",    // Venmo username, no @

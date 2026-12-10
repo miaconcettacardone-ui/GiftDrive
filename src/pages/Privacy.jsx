@@ -30,7 +30,7 @@ export default function Privacy() {
           <li><strong>Only the drive organizers.</strong> Sign-ups, messages and help requests are kept in a private Google Sheet that only they can open.</li>
           <li><strong>We never sell or share your details,</strong> and we never publish names, addresses or help requests. The website only shows totals, such as how many items have been pledged.</li>
           <li><strong>Addresses</strong> are used only to arrange a pickup or a care package delivery.</li>
-          <li><strong>Payments</strong> go through Venmo, PayPal or Zelle. We never see or store card or bank details.</li>
+          <li><strong>Payments</strong> go through Zelle or, for cards, Stripe. We never see or store card or bank details.</li>
         </ul>
 
         <h3 className="h3 mt">How long we keep it, and removing it</h3>

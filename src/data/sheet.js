@@ -57,7 +57,8 @@ export function fromSheet(c, S) {
   if (isEmail(settings.contactEmail || "")) out.contactEmail = settings.contactEmail;
   // Only well-known payment sites are allowed, so a wrong or unsafe link can't appear on the site.
   const trustedPay = /^https:\/\/([a-z0-9-]+\.)*(zeffy\.com|paypal\.com|paypal\.me|venmo\.com|givebutter\.com|gofundme\.com|donorbox\.org|givelively\.org|square\.link|squareup\.com|stripe\.com)(\/|$)/i;
-  if ("paymentLink" in settings) out.paymentLink = trustedPay.test(settings.paymentLink) ? settings.paymentLink : "";
+  // A blank paymentLink in the sheet keeps the one in config.js (the Stripe card link).
+  if (settings.paymentLink) out.paymentLink = trustedPay.test(settings.paymentLink) ? settings.paymentLink : "";
   if ("venmo" in settings) {
     const v = settings.venmo.replace(/^@/, "");
     out.venmo = /^[A-Za-z0-9_-]{2,40}$/.test(v) ? v : "";

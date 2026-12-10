@@ -259,7 +259,7 @@ export default function GetInvolved() {
       data.allocItems = [];
       if (f.paidAlready) {
         data.paidAlready = "Yes";
-        data.notes = ("[Says they already sent it by Zelle] " + data.notes).trim();
+        data.notes = ("[Says they already paid (Zelle or card)] " + data.notes).trim();
       }
       data.thankPublicly = f.thankPublicly ? "Yes" : "No";
     } else if (type === "money") {
@@ -273,7 +273,7 @@ export default function GetInvolved() {
       data.amount = amount;
       if (f.paidAlready) {
         data.paidAlready = "Yes";
-        data.notes = ("[Says they already sent it by Zelle] " + data.notes).trim();
+        data.notes = ("[Says they already paid (Zelle or card)] " + data.notes).trim();
       }
       data.allocation = parts.join(" | ") || "Wherever needed most";
       data.allocItems = things2.map((x) => ({ qty: x.qty, label: x.label, cost: x.cost }));
@@ -330,7 +330,7 @@ export default function GetInvolved() {
         <p className="section-lead">Choose how you'd like to help. We'll follow up by email with the details.</p>
         <div className="choices" role="radiogroup" aria-label="How would you like to help?">
           {choice("items", "gift", "Donate items", "Buy items from the list and drop them off, or request a pickup.")}
-          {choice("money", "money", "Donate money", "Give now with Zelle, or tell us how much and pay right after. We shop in bulk where you want it to go.")}
+          {choice("money", "money", "Donate money", "Give now with Zelle or card, or tell us how much and pay right after. We shop in bulk where you want it to go.")}
           {choice("volunteer", "volunteer", "Volunteer", "Wrap gifts, deliver them, or both. Service hours available.")}
           <div className="choice-wide">{choice("nemo", "heart", "Support ProjectNEMO", "Help keep ProjectNEMO going and fund future projects. 100% goes to NEMO projects and initiatives, never wages.")}</div>
         </div>
@@ -456,12 +456,13 @@ export default function GetInvolved() {
                 <p className="hint tax-note">{S.taxNote}</p>
                 {S.zelleQR && (
                   <details className="give-now" open>
-                    <summary>Want to give right away? Scan to pay with Zelle</summary>
+                    <summary>Want to give right away? Pay with Zelle or card</summary>
                     <div className="give-now-body">
                       <ZelleQR src={S.zelleQR} width="170" />
                       <div>
                         <p>Open your bank's app, choose Zelle and scan this code. <strong>Put your email in the memo</strong> so we can match your gift.</p>
                         {S.zelle && <p>Or send to <strong>{S.zelle}</strong> <CopyButton text={S.zelle} /></p>}
+                        {S.paymentLink && <p className="card-pay"><a className="btn btn-small" target="_blank" rel="noopener noreferrer" href={payUrl(S.paymentLink, { email: f.email })}>{S.paymentLabel}</a> <span className="muted">Card, Apple Pay or Google Pay. The card company keeps about 3%, so Zelle is best if you can.</span></p>}
                         <p className="muted">{type === "nemo"
                           ? <>Then fill in the form below and tick <em>"I've already sent it"</em>, so we know it's for ProjectNEMO and can email your receipt.</>
                           : <>Then fill in the form below and tick <em>"I've already sent it"</em>, so your gift counts toward the goal, goes where you want, and we can email your receipt.</>}</p>
@@ -475,7 +476,7 @@ export default function GetInvolved() {
                   ))}
                 </div>
                 <label>Amount (USD) *<input name="amount" type="number" min="1" step="1" inputMode="numeric" value={f.amount} onChange={set("amount")} {...bad("amount")} /></label>
-                <label className="check paid-already"><input type="checkbox" checked={f.paidAlready} onChange={set("paidAlready")} /> I've already sent it with Zelle</label>
+                <label className="check paid-already"><input type="checkbox" checked={f.paidAlready} onChange={set("paidAlready")} /> I've already paid (Zelle or card)</label>
                 {type === "nemo" && (<>
                   <label className="check"><input type="checkbox" checked={f.monthly} onChange={set("monthly")} /> <span><strong>Make it monthly.</strong> Become a NEMO Guardian: a steady monthly gift helps NEMO plan projects all year.</span></label>
                   {f.monthly && <p className="hint">In your bank's app, set up Zelle to send this amount every month (look for "Repeat" or "Recurring"). You can stop anytime. Tick "You can thank me by name" below to join the NEMO Guardians on our thank-you list.</p>}
@@ -618,6 +619,16 @@ export default function GetInvolved() {
   );
 }
 
+// Stripe Payment Links can be pre-filled with the donor's email, and the pledge code
+// rides along as client_reference_id so the payment can be matched in Stripe.
+function payUrl(link, { email, code } = {}) {
+  if (!/^https:\/\/([a-z0-9-]+\.)*stripe\.com\//i.test(link)) return link;
+  const u = new URL(link);
+  if (email && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) u.searchParams.set("prefilled_email", email.trim());
+  if (code && /^[A-Za-z0-9_-]{1,200}$/.test(code)) u.searchParams.set("client_reference_id", code);
+  return u.toString();
+}
+
 function CopyButton({ text, label = "Copy" }) {
   const [ok, setOk] = useState(false);
   return (
@@ -635,11 +646,11 @@ function Thanks({ data: d, emailed, onAgain, onNemo }) {
       ? `We've got you down for ${d.itemCount} ${plural(d.itemCount, "item")} (about ${money(d.estimatedCost)}), ${d.dropoff.startsWith("PICKUP") ? "and we'll be in touch to arrange a pickup" : d.dropoff.startsWith("Requested") ? "and we'll confirm your requested drop-off time" : "dropping off " + d.dropoff}. ${d.wrap === "I'll wrap them" ? "Thanks for wrapping them. Remember: a sticky note on each gift, no writing on the wrapping." : "We'll wrap them for you."} Please keep everything together in one box or bag with your name on it.${copy || ` We'll email ${d.email} with the details.`}`
       : d.nemo
       ? d.paidAlready
-        ? `Thank you for your ${money(d.amount)} gift to ProjectNEMO. We'll match it to your Zelle payment and email your receipt to ${d.email} once it shows up in our account.`
+        ? `Thank you for your ${money(d.amount)} gift to ProjectNEMO. We'll match it to your payment. Paid by card? Stripe has already emailed your receipt. Paid by Zelle? We'll email your receipt to ${d.email} once it shows up in our account.`
         : `Thank you for supporting ProjectNEMO with ${money(d.amount)}. Here's how to send it.${copy || ` We'll email ${d.email} with a receipt.`}`
       : d.type === "money"
       ? d.paidAlready
-        ? `Thank you for your ${money(d.amount)} gift (${d.allocation}). We'll match it to your Zelle payment and email your receipt to ${d.email} once it shows up in our account.`
+        ? `Thank you for your ${money(d.amount)} gift (${d.allocation}). We'll match it to your payment. Paid by card? Stripe has already emailed your receipt. Paid by Zelle? We'll email your receipt to ${d.email} once it shows up in our account.`
         : `Thank you for donating ${money(d.amount)} (${d.allocation}). Here's how to send it.${copy || ` We'll email ${d.email} with a receipt.`}`
       : `You're signed up to ${d.roles.toLowerCase()}. We'll email ${d.email} with the location and details for: ${d.shifts.replace(/\n/g, "; ")}.${d.serviceHours.startsWith("Yes") ? " We'll verify your service hours on the day." : ""}`;
   const amt = Number(d.amount || 0).toFixed(2);
@@ -671,7 +682,7 @@ function Thanks({ data: d, emailed, onAgain, onNemo }) {
             <div className="pay-btns">
               {S.venmo && <a className="btn" target="_blank" rel="noopener noreferrer" href={`https://venmo.com/${encodeURIComponent(S.venmo)}?txn=pay&amount=${amt}&note=${note}`}>Pay {money(d.amount)} with Venmo</a>}
               {S.paypalMe && <a className="btn" target="_blank" rel="noopener noreferrer" href={`https://paypal.me/${encodeURIComponent(S.paypalMe)}/${amt}`}>Pay with PayPal</a>}
-              {S.paymentLink && <a className="btn" target="_blank" rel="noopener noreferrer" href={S.paymentLink}>{S.paymentLabel}</a>}
+              {S.paymentLink && <a className="btn" target="_blank" rel="noopener noreferrer" href={payUrl(S.paymentLink, { email: d.email, code: d.code })}>{S.paymentLabel}</a>}
             </div>
             {S.zelleQR && (
               <div className="zelle-qr">
@@ -680,7 +691,8 @@ function Thanks({ data: d, emailed, onAgain, onNemo }) {
               </div>
             )}
             {S.zelle && <p>Zelle: send {money(d.amount)} to <strong>{S.zelle}</strong> <CopyButton text={S.zelle} /></p>}
-            <p className="hint">We'll email you a receipt once your payment arrives.</p>
+            {S.paymentLink && <p className="muted">Paying by card? The card company keeps about 3%, so Zelle is best if you can. Stripe emails your card receipt right away.</p>}
+            <p className="hint">{S.paymentLink ? "Paying by Zelle? We'll email you a receipt once it arrives." : "We'll email you a receipt once your payment arrives."}</p>
           </div>
         ) : <p className="muted">We'll email you how to send your donation.</p>
       )}
