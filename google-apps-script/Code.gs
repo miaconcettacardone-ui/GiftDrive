@@ -212,9 +212,87 @@ function siteContent() {
     const sh = ss.getSheetByName(CONTENT_TABS[k]) || ss.getSheetByName(OLD_TAB_NAMES[CONTENT_TABS[k]] || "");
     out[k] = sh && sh.getLastRow() > 0 ? sh.getDataRange().getDisplayValues() : [];
   });
+  try {
+    out.thanks = withAutoThanks(out.thanks);
+  } catch (err) {
+    console.error("Auto thank-you list failed: " + err);
+  }
   const text = JSON.stringify(out);
   if (text.length < 95000) cache.put(CACHE_KEY, text, 300); // 5 min; cleared on every edit
   return out;
+}
+
+// ---------- automatic "Our Crew" thank-you list ----------
+// Everyone who ticked "OK to thank by name" and has actually given (money marked
+// Received, or items marked Dropped off) is listed on the site automatically.
+// Only first name and last initial are shown, never amounts.
+// The "Site: Thank You" tab still works for extra names and changes: a row there
+// with the same "Name shown" replaces the automatic one, and Level "Hide" removes it.
+const THANKS_HEAD = ["Name shown", "Business (optional)", "Level", "Website (optional)", "Logo image link (optional)", "Sponsor (Yes = logo spot)"];
+
+function thanksLevel(total, monthly) {
+  if (monthly) return "Monthly";
+  if (total >= 500) return "Whale";
+  if (total >= 100) return "Shark";
+  if (total >= 50) return "Sea Turtle";
+  return "Starfish";
+}
+
+function shownName(first, last) {
+  const f = String(first || "").trim();
+  const words = String(last || "").trim().split(/\s+/).filter(Boolean);
+  const initial = words.length ? words[words.length - 1].charAt(0).toUpperCase() + "." : "";
+  return (f + " " + initial).trim();
+}
+
+function autoThanksPeople() {
+  const people = {};
+  const yes = (v) => /^y/i.test(String(v || "").trim());
+  const add = (tab, r, value, monthly) => {
+    const first = String(tab.get(r, "First name") || "").trim();
+    if (!first || /^anonymous$/i.test(first)) return;
+    const name = shownName(first, tab.get(r, "Last name"));
+    const email = String(tab.get(r, "Email") || "").trim().toLowerCase();
+    const key = email || name.toLowerCase();
+    const p = people[key] || (people[key] = { name: name, total: 0, monthly: false, business: "", site: "", sponsor: false });
+    p.total += value;
+    if (monthly) p.monthly = true;
+    if (yes(tab.get(r, "Sponsor"))) {
+      p.sponsor = true;
+      p.business = String(tab.get(r, "Organization") || "").trim() || p.business;
+      p.site = String(tab.get(r, "Business website") || "").trim() || p.site;
+    }
+  };
+
+  const money = readTab(TABS.money.name);
+  money.rows.forEach((r) => {
+    if (!yes(money.get(r, "OK to thank by name"))) return;
+    const status = String(money.get(r, "Status") || "").trim().toLowerCase();
+    if (status !== "received") return;
+    const value = Number(String(money.get(r, "Received amount")).replace(/[^0-9.]/g, "")) || Number(money.get(r, "Amount")) || 0;
+    add(money, r, value, /\(MONTHLY\)/i.test(String(money.get(r, "Allocation") || "")));
+  });
+
+  const items = readTab(TABS.items.name);
+  items.rows.forEach((r) => {
+    if (!yes(items.get(r, "OK to thank by name"))) return;
+    const status = String(items.get(r, "Status") || "").trim().toLowerCase();
+    if (!/^(dropped off|received|delivered|picked up)$/.test(status)) return;
+    add(items, r, Number(String(items.get(r, "Est. cost")).replace(/[^0-9.]/g, "")) || 0, false);
+  });
+
+  return Object.keys(people).map((k) => people[k]);
+}
+
+function withAutoThanks(manual) {
+  const rows = Array.isArray(manual) && manual.length ? manual.slice(1) : [];
+  const taken = {};
+  rows.forEach((r) => (taken[String(r[0] || "").trim().toLowerCase()] = true));
+  const auto = autoThanksPeople()
+    .filter((p) => !taken[p.name.toLowerCase()])
+    .map((p) => [p.name, p.sponsor ? p.business : "", thanksLevel(p.total, p.monthly), p.sponsor ? p.site : "", "", p.sponsor ? "Yes" : ""]);
+  const shown = rows.filter((r) => String(r[2] || "").trim().toLowerCase() !== "hide");
+  return [THANKS_HEAD].concat(shown, auto);
 }
 
 // Runs automatically when someone edits the sheet, so changes show on the site right away.
