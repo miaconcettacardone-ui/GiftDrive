@@ -40,22 +40,3 @@ export async function getProgress(endpoint) {
   return res.json();
 }
 
-// Asks the Apps Script for a Stripe card checkout with the amount filled in.
-// Returns { ok, url } or { ok: false } (then the site uses the plain Payment Link).
-export async function startCheckout(endpoint, { amount, cover, code, email }) {
-  if (!endpoint) return { ok: false };
-  const q = new URLSearchParams({
-    checkout: "1", amount: String(amount), cover: cover ? "1" : "0",
-    code: code || "", email: email || "", site: IS_TEST_SITE ? "test" : "live",
-  });
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 20000);
-  try {
-    const res = await fetch(withParam(endpoint, q.toString()), { signal: ctl.signal });
-    return await res.json();
-  } catch (err) {
-    return { ok: false, error: String(err) };
-  } finally {
-    clearTimeout(timer);
-  }
-}
