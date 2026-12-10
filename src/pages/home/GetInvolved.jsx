@@ -330,7 +330,7 @@ export default function GetInvolved() {
         <p className="section-lead">Choose how you'd like to help. We'll follow up by email with the details.</p>
         <div className="choices" role="radiogroup" aria-label="How would you like to help?">
           {choice("items", "gift", "Donate items", "Buy items from the list and drop them off, or request a pickup.")}
-          {choice("money", "money", "Donate money", "Give now with Zelle or card, or tell us how much and pay right after. We shop in bulk where you want it to go.")}
+          {choice("money", "money", "Donate money", "Tell us how much, then pay by Zelle or card right after. We shop in bulk where you want it to go.")}
           {choice("volunteer", "volunteer", "Volunteer", "Wrap gifts, deliver them, or both. Service hours available.")}
           <div className="choice-wide">{choice("nemo", "heart", "Support ProjectNEMO", "Help keep ProjectNEMO going and fund future projects. 100% goes to NEMO projects and initiatives, never wages.")}</div>
         </div>
@@ -454,29 +454,12 @@ export default function GetInvolved() {
                   </div>
                 )}
                 <p className="hint tax-note">{S.taxNote}</p>
-                {S.zelleQR && (
-                  <details className="give-now" open>
-                    <summary>Want to give right away? Pay with Zelle or card</summary>
-                    <div className="give-now-body">
-                      <ZelleQR src={S.zelleQR} width="170" />
-                      <div>
-                        <p>Open your bank's app, choose Zelle and scan this code. <strong>Put your email in the memo</strong> so we can match your gift.</p>
-                        {S.zelle && <p>Or send to <strong>{S.zelle}</strong> <CopyButton text={S.zelle} /></p>}
-                        {S.paymentLink && <p className="card-pay"><a className="btn btn-small" target="_blank" rel="noopener noreferrer" href={payUrl(S.paymentLink, { email: f.email })}>{S.paymentLabel}</a> <span className="muted">Card, Apple Pay or Google Pay. The card company keeps about 3%, so Zelle is best if you can.</span></p>}
-                        <p className="muted">{type === "nemo"
-                          ? <>Then fill in the form below and tick <em>"I've already sent it"</em>, so we know it's for ProjectNEMO and can email your receipt.</>
-                          : <>Then fill in the form below and tick <em>"I've already sent it"</em>, so your gift counts toward the goal, goes where you want, and we can email your receipt.</>}</p>
-                      </div>
-                    </div>
-                  </details>
-                )}
                 <div className="amounts">
                   {[15, 30, 50, 100, 250].map((a) => (
                     <button key={a} type="button" className="amount-btn" aria-pressed={amount === a} onClick={() => setF((s) => ({ ...s, amount: String(a) }))}>${a}</button>
                   ))}
                 </div>
                 <label>Amount (USD) *<input name="amount" type="number" min="1" step="1" inputMode="numeric" value={f.amount} onChange={set("amount")} {...bad("amount")} /></label>
-                <label className="check paid-already"><input type="checkbox" checked={f.paidAlready} onChange={set("paidAlready")} /> I've already paid (Zelle or card)</label>
                 {type === "nemo" && (<>
                   <label className="check"><input type="checkbox" checked={f.monthly} onChange={set("monthly")} /> <span><strong>Make it monthly.</strong> Become a NEMO Guardian: a steady monthly gift helps NEMO plan projects all year.</span></label>
                   {f.monthly && <p className="hint">In your bank's app, set up Zelle to send this amount every month (look for "Repeat" or "Recurring"). You can stop anytime. Tick "You can thank me by name" below to join the NEMO Guardians on our thank-you list.</p>}
