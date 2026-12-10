@@ -636,6 +636,7 @@ function Thanks({ data: d, emailed, onAgain, onNemo }) {
         ? `Thank you for your ${money(d.amount)} gift (${d.allocation}). We'll match it to your payment. Paid by card? Stripe has already emailed your receipt. Paid by Zelle? We'll email your receipt to ${d.email} once it shows up in our account.`
         : `Thank you for donating ${money(d.amount)} (${d.allocation}). Here's how to send it.${copy || ` We'll email ${d.email} with a receipt.`}`
       : `You're signed up to ${d.roles.toLowerCase()}. We'll email ${d.email} with the location and details for: ${d.shifts.replace(/\n/g, "; ")}.${d.serviceHours.startsWith("Yes") ? " We'll verify your service hours on the day." : ""}`;
+  const [showZelle, setShowZelle] = useState(false);
   const amt = Number(d.amount || 0).toFixed(2);
   const note = encodeURIComponent(`Gift Drive ${d.code || ""}`.trim());
   return (
@@ -661,21 +662,41 @@ function Thanks({ data: d, emailed, onAgain, onNemo }) {
       {d.type === "money" && !d.paidAlready && (
         (S.venmo || S.paypalMe || S.paymentLink || S.zelle || S.zelleQR) ? (
           <div className="pay-box">
-            {d.code && <><p className="pledge-code">Your pledge code: <strong>{d.code}</strong> <CopyButton text={d.code} /></p><p className="muted">{S.payNote}</p></>}
-            <div className="pay-btns">
-              {S.venmo && <a className="btn" target="_blank" rel="noopener noreferrer" href={`https://venmo.com/${encodeURIComponent(S.venmo)}?txn=pay&amount=${amt}&note=${note}`}>Pay {money(d.amount)} with Venmo</a>}
-              {S.paypalMe && <a className="btn" target="_blank" rel="noopener noreferrer" href={`https://paypal.me/${encodeURIComponent(S.paypalMe)}/${amt}`}>Pay with PayPal</a>}
-              {S.paymentLink && <a className="btn" target="_blank" rel="noopener noreferrer" href={payUrl(S.paymentLink, { email: d.email, code: d.code })}>{S.paymentLabel}</a>}
+            {d.code && <p className="pledge-code">Your pledge code: <strong>{d.code}</strong> <CopyButton text={d.code} /></p>}
+            <p className="pay-title">How would you like to pay?</p>
+            <div className="pay-options">
+              {(S.zelle || S.zelleQR) && (
+                <div className="pay-option">
+                  <button type="button" className="btn" aria-expanded={showZelle} onClick={() => setShowZelle((v) => !v)}>Pay with Zelle</button>
+                  <p>No fees, so all of it goes to the drive. We'll email your receipt once it arrives.</p>
+                </div>
+              )}
+              {S.paymentLink && (
+                <div className="pay-option">
+                  <a className="btn" target="_blank" rel="noopener noreferrer" href={payUrl(S.paymentLink, { email: d.email, code: d.code })}>{S.paymentLabel}</a>
+                  <p>Card, Apple Pay or Google Pay. The card company keeps about 3%. Stripe emails your receipt right away.</p>
+                </div>
+              )}
+              {S.venmo && (
+                <div className="pay-option">
+                  <a className="btn" target="_blank" rel="noopener noreferrer" href={`https://venmo.com/${encodeURIComponent(S.venmo)}?txn=pay&amount=${amt}&note=${note}`}>Pay with Venmo</a>
+                  <p>Put {d.code || "your pledge code"} in the note.</p>
+                </div>
+              )}
+              {S.paypalMe && (
+                <div className="pay-option">
+                  <a className="btn" target="_blank" rel="noopener noreferrer" href={`https://paypal.me/${encodeURIComponent(S.paypalMe)}/${amt}`}>Pay with PayPal</a>
+                  <p>Put {d.code || "your pledge code"} in the note.</p>
+                </div>
+              )}
             </div>
-            {S.zelleQR && (
+            {showZelle && (
               <div className="zelle-qr">
-                <ZelleQR src={S.zelleQR} width="220" />
-                <p><strong>Pay with Zelle:</strong> open your bank's app, choose Zelle, and scan this code. Send {money(d.amount)} and put <strong>{d.code || "your pledge code"}</strong> in the memo.</p>
+                {S.zelleQR && <ZelleQR src={S.zelleQR} width="220" />}
+                <p>Open your bank's app, choose Zelle{S.zelleQR ? " and scan this code" : ""}. Send <strong>{money(d.amount)}</strong> and put <strong>{d.code || "your email"}</strong> in the memo.</p>
+                {S.zelle && <p>Or send to <strong>{S.zelle}</strong> <CopyButton text={S.zelle} /></p>}
               </div>
             )}
-            {S.zelle && <p>Zelle: send {money(d.amount)} to <strong>{S.zelle}</strong> <CopyButton text={S.zelle} /></p>}
-            {S.paymentLink && <p className="muted">Paying by card? The card company keeps about 3%, so Zelle is best if you can. Stripe emails your card receipt right away.</p>}
-            <p className="hint">{S.paymentLink ? "Paying by Zelle? We'll email you a receipt once it arrives." : "We'll email you a receipt once your payment arrives."}</p>
           </div>
         ) : <p className="muted">We'll email you how to send your donation.</p>
       )}
