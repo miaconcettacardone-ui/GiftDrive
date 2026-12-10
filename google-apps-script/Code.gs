@@ -102,7 +102,7 @@ function doPost(e) {
     }
 
     const sheet = getTab(tab);
-    if (d.type === "money") d.code = newPledgeCode(sheet);
+    if (d.type === "money") d.code = newPledgeCode(sheet, d.code);
     // Phone is saved as text (leading ' ) so the sheet keeps it exactly as typed.
     const phone = d.phone ? "'" + String(d.phone) : "";
     const base = [new Date(), d.firstName, d.lastName, d.email, phone, d.organization, d.contactPref];
@@ -183,10 +183,65 @@ function sendNewsletterWelcome(first, email) {
 // Returns only totals, never names or contact info.
 function doGet(e) {
   // ?content=1 > everything on the "Site:" tabs, plus progress, in one call
+  // ?checkout=1 > a Stripe card checkout with the amount filled in
+  if (e && e.parameter && e.parameter.checkout) return json(startCheckout(e.parameter));
   if (e && e.parameter && e.parameter.content) {
     return json({ ok: true, content: siteContent(), progress: progress() });
   }
   return json(progress());
+}
+
+// ===== CARD PAYMENTS (Stripe Checkout) =====
+// The site asks for a checkout with the amount already filled in, optionally plus the
+// card fee so the drive gets the full gift. Needs a Stripe key saved as the script
+// property STRIPE_SECRET_KEY (Project Settings > Script Properties). Never put it in this file.
+// Without it, the site falls back to the plain Stripe Payment Link.
+const STRIPE_FEE_PCT = 0.029, STRIPE_FEE_FIXED = 30; // cents
+const TEST_SITE_URL = "https://staging.giftdrive.projectnemo.org";
+
+// Smallest total (in cents) that leaves `cents` after Stripe's fee. Keep in sync with coverFee in GetInvolved.jsx.
+function coverFee(cents) { return Math.ceil((cents + STRIPE_FEE_FIXED) / (1 - STRIPE_FEE_PCT)); }
+
+function startCheckout(p) {
+  const key = PropertiesService.getScriptProperties().getProperty("STRIPE_SECRET_KEY");
+  if (!key) return { ok: false, error: "not-set-up" };
+  const gift = Math.round(Number(p.amount) * 100);
+  if (!(gift >= 100 && gift <= 1000000)) return { ok: false, error: "Amount must be between $1 and $10,000." };
+  const cover = p.cover === "1";
+  const total = cover ? coverFee(gift) : gift;
+  const code = /^GD-[A-Z0-9]{4,8}$/.test(String(p.code || "")) ? String(p.code) : "";
+  const email = String(p.email || "").trim();
+  const base = p.site === "test" ? TEST_SITE_URL : SITE_URL;
+  const payload = {
+    "mode": "payment",
+    "submit_type": "donate",
+    "line_items[0][quantity]": "1",
+    "line_items[0][price_data][currency]": "usd",
+    "line_items[0][price_data][unit_amount]": String(total),
+    "line_items[0][price_data][product_data][name]": "ProjectNEMO Holiday Gift Drive donation" + (cover ? " (card fee covered)" : ""),
+    "success_url": base + "/get-involved.html?paid=card#help",
+    "cancel_url": base + "/get-involved.html#help",
+    "metadata[gift]": (gift / 100).toFixed(2),
+    "metadata[covered_fee]": cover ? "yes" : "no",
+    "payment_intent_data[description]": "Holiday Gift Drive" + (code ? " " + code : ""),
+  };
+  if (code) {
+    payload["client_reference_id"] = code;
+    payload["metadata[pledge_code]"] = code;
+    payload["payment_intent_data[metadata][pledge_code]"] = code;
+  }
+  if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) payload["customer_email"] = email;
+  const res = UrlFetchApp.fetch("https://api.stripe.com/v1/checkout/sessions", {
+    method: "post", payload: payload, muteHttpExceptions: true,
+    headers: { Authorization: "Bearer " + key },
+  });
+  let out = {};
+  try { out = JSON.parse(res.getContentText()); } catch (err) {}
+  if (res.getResponseCode() !== 200 || !out.url) {
+    console.error("Stripe checkout failed", res.getResponseCode(), res.getContentText());
+    return { ok: false, error: (out.error && out.error.message) || "Stripe error" };
+  }
+  return { ok: true, url: out.url, total: total / 100 };
 }
 
 // Status "Canceled" (or "Cancelled") means skip this row.
@@ -481,9 +536,11 @@ function payOptionsHtml(amount, code, name, paymentLink) {
     ${code ? `<p>Your pledge code is <b>${h(code)}</b>. ${h(setting("payNote", "Please put it in the payment note so we can match it to you."))}</p>` : ""}`;
 }
 
-function newPledgeCode(sheet) {
+// The site makes the code itself (so donors don't wait), and it's kept unless it's already taken.
+function newPledgeCode(sheet, wanted) {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const used = new Set(readTab(sheet.getName()).rows.map((r) => String(r[TABS.money.cols.indexOf("Pledge code")])));
+  if (/^GD-[A-HJ-NP-Z2-9]{4}$/.test(String(wanted || "")) && !used.has(wanted)) return wanted;
   let code;
   do {
     code = "GD-" + Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");

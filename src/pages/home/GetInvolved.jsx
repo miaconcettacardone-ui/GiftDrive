@@ -3,7 +3,7 @@ import { useSite } from "../../data/SiteContext.jsx";
 import Icon from "../../components/Icon.jsx";
 import { buyLinks, mapsLink } from "../../lib/derive.js";
 import { fmtDate, money, money0, plural } from "../../lib/format.js";
-import { send } from "../../lib/api.js";
+import { send, startCheckout } from "../../lib/api.js";
 
 const EMPTY = {
   firstName: "", lastName: "", email: "", phone: "", organization: "", contactPref: "Email", notes: "", website: "",
@@ -66,6 +66,13 @@ export default function GetInvolved() {
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(null);
+  // Back from a Stripe card payment (?paid=card)
+  const [paidCard, setPaidCard] = useState(() => new URLSearchParams(window.location.search).get("paid") === "card");
+  useEffect(() => {
+    if (!paidCard) return;
+    window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+    setTimeout(() => document.getElementById("help")?.scrollIntoView({ block: "start" }), 60);
+  }, []);
   const errRef = useRef(null);
   const formRef = useRef(null);
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e && e.target ? (e.target.type === "checkbox" ? e.target.checked : e.target.value) : e }));
@@ -292,6 +299,17 @@ export default function GetInvolved() {
       data.serviceHours = f.serviceHours ? "Yes" + (f.school.trim() ? " — " + f.school.trim() : "") : "No";
     }
 
+    // Money: show the payment step right away and save in the background,
+    // so nobody waits on the Sheet before they can pay.
+    if (data.type === "money" && !data.paidAlready) {
+      data.code = pledgeCode();
+      const save = () => send(S.formEndpoint, data).then((out) => { refreshProgress(); return out; });
+      setPaidCard(false);
+      setDone({ data, emailed: false, saved: save(), retry: () => setDone((d) => (d ? { ...d, saved: save() } : d)) });
+      setTimeout(() => document.getElementById("help")?.scrollIntoView({ behavior: "smooth", block: "start" }), 30);
+      return;
+    }
+
     setSending(true);
     try {
       const out = await send(S.formEndpoint, data);
@@ -335,6 +353,14 @@ export default function GetInvolved() {
           <div className="choice-wide">{choice("nemo", "heart", "Support ProjectNEMO", "Help keep ProjectNEMO going and fund future projects. 100% goes to NEMO projects and initiatives, never wages.")}</div>
         </div>
 
+        {paidCard && !done && !type && (
+          <div className="card thanks" role="status">
+            <div className="thanks-icon"><Icon name="check" /></div>
+            <h3 className="h3">Thank you!</h3>
+            <p>Your card payment went through, and Stripe has emailed your receipt. Thank you for helping wrap up the holidays for people and animals in need.</p>
+            <button type="button" className="btn btn-ghost" onClick={() => setPaidCard(false)}>Done</button>
+          </div>
+        )}
         {done ? <Thanks {...done} onAgain={reset} onNemo={() => { reset(); setType("nemo"); }} /> : type && (
           <form ref={formRef} className="card" noValidate onSubmit={submit}>
             <fieldset>
@@ -602,6 +628,16 @@ export default function GetInvolved() {
   );
 }
 
+// Pledge codes look like GD-7KQ2 (no 0/O or 1/I). The Sheet keeps this one unless it's taken.
+function pledgeCode() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const pick = () => chars[(crypto.getRandomValues?.(new Uint32Array(1))[0] ?? Math.floor(Math.random() * 1e9)) % chars.length];
+  return "GD-" + pick() + pick() + pick() + pick();
+}
+
+// Smallest total (in cents) that leaves `cents` after Stripe's 2.9% + 30c. Keep in sync with coverFee in Code.gs.
+const coverFee = (cents) => Math.ceil((cents + 30) / (1 - 0.029));
+
 // Stripe Payment Links can be pre-filled with the donor's email, and the pledge code
 // rides along as client_reference_id so the payment can be matched in Stripe.
 function payUrl(link, { email, code } = {}) {
@@ -621,8 +657,20 @@ function CopyButton({ text, label = "Copy" }) {
   );
 }
 
-function Thanks({ data: d, emailed, onAgain, onNemo }) {
+function Thanks({ data: d, emailed, saved, retry, onAgain, onNemo }) {
   const { S } = useSite();
+  const paying = d.type === "money" && !d.paidAlready;
+  // The pledge saves in the background; keep the code the Sheet settles on.
+  const [code, setCode] = useState(d.code);
+  const [saveState, setSaveState] = useState(saved ? "saving" : "ok");
+  useEffect(() => {
+    if (!saved) return;
+    let live = true;
+    setSaveState("saving");
+    saved.then((out) => { if (!live) return; if (out && out.code) setCode(out.code); setSaveState("ok"); },
+               () => live && setSaveState("failed"));
+    return () => { live = false; };
+  }, [saved]);
   const copy = emailed ? ` We've emailed a copy to ${d.email}.` : "";
   const msg =
     d.type === "items"
@@ -630,19 +678,36 @@ function Thanks({ data: d, emailed, onAgain, onNemo }) {
       : d.nemo
       ? d.paidAlready
         ? `Thank you for your ${money(d.amount)} gift to ProjectNEMO. We'll match it to your payment. Paid by card? Stripe has already emailed your receipt. Paid by Zelle? We'll email your receipt to ${d.email} once it shows up in our account.`
-        : `Thank you for supporting ProjectNEMO with ${money(d.amount)}. Here's how to send it.${copy || ` We'll email ${d.email} with a receipt.`}`
+        : `Your ${money(d.amount)} gift to ProjectNEMO is ready. Last step: choose how you'd like to pay.`
       : d.type === "money"
       ? d.paidAlready
         ? `Thank you for your ${money(d.amount)} gift (${d.allocation}). We'll match it to your payment. Paid by card? Stripe has already emailed your receipt. Paid by Zelle? We'll email your receipt to ${d.email} once it shows up in our account.`
-        : `Thank you for donating ${money(d.amount)} (${d.allocation}). Here's how to send it.${copy || ` We'll email ${d.email} with a receipt.`}`
+        : `Your ${money(d.amount)} donation (${d.allocation}) is ready. Last step: choose how you'd like to pay.`
       : `You're signed up to ${d.roles.toLowerCase()}. We'll email ${d.email} with the location and details for: ${d.shifts.replace(/\n/g, "; ")}.${d.serviceHours.startsWith("Yes") ? " We'll verify your service hours on the day." : ""}`;
   const [showZelle, setShowZelle] = useState(false);
+  const [cover, setCover] = useState(true);
+  const [opening, setOpening] = useState(false);
+  const [fallback, setFallback] = useState(false);
+  const gift = Math.round(Number(d.amount || 0) * 100);
+  const total = cover ? coverFee(gift) : gift;
   const amt = Number(d.amount || 0).toFixed(2);
-  const note = encodeURIComponent(`Gift Drive ${d.code || ""}`.trim());
+  const note = encodeURIComponent(`Gift Drive ${code || ""}`.trim());
+  async function payByCard() {
+    setOpening(true);
+    // Let the pledge finish saving first (but don't wait forever).
+    if (saved) await Promise.race([saved.catch(() => {}), new Promise((r) => setTimeout(r, 8000))]);
+    const out = await startCheckout(S.formEndpoint, { amount: amt, cover, code, email: d.email });
+    if (out && out.ok && /^https:\/\/checkout\.stripe\.com\//.test(out.url || "")) {
+      window.location.href = out.url;
+      return;
+    }
+    setOpening(false);
+    setFallback(true);
+  }
   return (
     <div className="card thanks" role="status">
       <div className="thanks-icon"><Icon name="check" /></div>
-      <h3 className="h3">Thank you</h3>
+      <h3 className="h3">{paying ? "Almost there!" : "Thank you"}</h3>
       <p>{msg}</p>
       {d.type === "items" && (
         <div className="shop-list-wrap">
@@ -662,7 +727,10 @@ function Thanks({ data: d, emailed, onAgain, onNemo }) {
       {d.type === "money" && !d.paidAlready && (
         (S.venmo || S.paypalMe || S.paymentLink || S.zelle || S.zelleQR) ? (
           <div className="pay-box">
-            {d.code && <p className="pledge-code">Your pledge code: <strong>{d.code}</strong> <CopyButton text={d.code} /></p>}
+            {saveState === "failed" && (
+              <p className="form-error" role="alert">We couldn't save your details. <button type="button" className="link-btn" onClick={retry}>Try again</button></p>
+            )}
+            {code && <p className="pledge-code">Your pledge code: <strong>{code}</strong> <CopyButton text={code} /></p>}
             <p className="pay-title">How would you like to pay?</p>
             <div className="pay-options">
               {(S.zelle || S.zelleQR) && (
@@ -673,27 +741,31 @@ function Thanks({ data: d, emailed, onAgain, onNemo }) {
               )}
               {S.paymentLink && (
                 <div className="pay-option">
-                  <a className="btn" target="_blank" rel="noopener noreferrer" href={payUrl(S.paymentLink, { email: d.email, code: d.code })}>{S.paymentLabel}</a>
-                  <p>Card, Apple Pay or Google Pay. The card company keeps about 3%. Stripe emails your receipt right away.</p>
+                  <button type="button" className="btn" onClick={payByCard} disabled={opening}>{opening ? "Opening checkout…" : `Pay ${money(total / 100)} by card`}</button>
+                  <label className="check cover-fee"><input type="checkbox" checked={cover} onChange={(e) => setCover(e.target.checked)} /> Add {money((coverFee(gift) - gift) / 100)} to cover the card fee, so the drive gets the full {money0(gift / 100)}</label>
+                  <p>Card, Apple Pay or Google Pay. Stripe emails your receipt right away.</p>
+                  {fallback && (
+                    <p className="hint">Our checkout didn't open. <a target="_blank" rel="noopener noreferrer" href={payUrl(S.paymentLink, { email: d.email, code })}>Use this card link instead</a> and enter <strong>{money(total / 100)}</strong>.</p>
+                  )}
                 </div>
               )}
               {S.venmo && (
                 <div className="pay-option">
                   <a className="btn" target="_blank" rel="noopener noreferrer" href={`https://venmo.com/${encodeURIComponent(S.venmo)}?txn=pay&amount=${amt}&note=${note}`}>Pay with Venmo</a>
-                  <p>Put {d.code || "your pledge code"} in the note.</p>
+                  <p>Put {code || "your pledge code"} in the note.</p>
                 </div>
               )}
               {S.paypalMe && (
                 <div className="pay-option">
                   <a className="btn" target="_blank" rel="noopener noreferrer" href={`https://paypal.me/${encodeURIComponent(S.paypalMe)}/${amt}`}>Pay with PayPal</a>
-                  <p>Put {d.code || "your pledge code"} in the note.</p>
+                  <p>Put {code || "your pledge code"} in the note.</p>
                 </div>
               )}
             </div>
             {showZelle && (
               <div className="zelle-qr">
                 {S.zelleQR && <ZelleQR src={S.zelleQR} width="220" />}
-                <p>Open your bank's app, choose Zelle{S.zelleQR ? " and scan this code" : ""}. Send <strong>{money(d.amount)}</strong> and put <strong>{d.code || "your email"}</strong> in the memo.</p>
+                <p>Open your bank's app, choose Zelle{S.zelleQR ? " and scan this code" : ""}. Send <strong>{money(d.amount)}</strong> and put <strong>{code || "your email"}</strong> in the memo.</p>
                 {S.zelle && <p>Or send to <strong>{S.zelle}</strong> <CopyButton text={S.zelle} /></p>}
               </div>
             )}

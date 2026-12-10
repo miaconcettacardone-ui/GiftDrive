@@ -354,6 +354,7 @@ summary { cursor: pointer; color: var(--forest); font-weight: 600; margin-bottom
 .pay-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .8rem; margin: .6rem 0; }
 .pay-option { background: #fff; border: 1px solid var(--sand); border-radius: 12px; padding: .9rem; display: flex; flex-direction: column; align-items: center; text-align: center; gap: .5rem; }
 .pay-option .btn { width: 100%; justify-content: center; }
+.pay-option .cover-fee { font-size: .88rem; text-align: left; margin: 0; }
 .pay-option p { margin: 0 !important; font-size: .88rem; color: var(--ink-soft, #56704e); }
 .money-ledger { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; margin: 1.2rem 0; padding: 1rem 1.2rem; }
 .money-ledger div { display: grid; gap: .1rem; }
