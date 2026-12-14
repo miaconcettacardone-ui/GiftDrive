@@ -749,7 +749,16 @@ function Thanks({ data: d, emailed, saved, retry, onAgain, onNemo }) {
             {showZelle && (
               <div className="zelle-qr">
                 {S.zelleQR && <ZelleQR src={S.zelleQR} width="220" />}
-                <p>Open your bank's app, choose Zelle{S.zelleQR ? " and scan this code" : ""}. Send <strong>{money(d.amount)}</strong> and put <strong>{code || "your email"}</strong> in the memo.</p>
+                {S.zelleQR ? (
+                  <ol className="zelle-steps">
+                    <li>Open <strong>your bank's app</strong> and go to Zelle. Your phone's camera won't work for this code; it only opens Zelle's website.</li>
+                    <li>Tap <strong>Send</strong>, then the <strong>QR code</strong> icon, and scan this code.</li>
+                    <li>Send <strong>{money(d.amount)}</strong> and put <strong>{code || "your email"}</strong> in the memo.</li>
+                  </ol>
+                ) : (
+                  <p>Open your bank's app and choose Zelle. Send <strong>{money(d.amount)}</strong> and put <strong>{code || "your email"}</strong> in the memo.</p>
+                )}
+                {S.zelleQR && <p className="muted">On your phone? <a href={S.zelleQR} download="ProjectNEMO-Zelle-QR.png">Save the QR code</a> to your photos, then in your bank's Zelle scanner choose the photo instead of scanning.</p>}
                 {S.zelle && <p>Or send to <strong>{S.zelle}</strong> <CopyButton text={S.zelle} /></p>}
               </div>
             )}
