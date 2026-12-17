@@ -220,7 +220,7 @@ export function Guidelines() {
         <li><strong>Outside the area?</strong> If you live more than 50 miles outside Pinellas County, please drop your items off yourself or donate money or time instead. We can't pick items up, pay for shipping or delivery, or count on shipped packages arriving on time and undamaged.</li>
         <li><strong>Keep your donation together.</strong> If you're giving several items, put them all in one box or bag with your name on it, so nothing gets separated or lost.</li>
         <li><strong>Hospitals and some shelters inspect donations.</strong> We confirm each partner's policy (for example on plush toys and blankets) before delivery.</li>
-        <li><strong>Drop off or we pick up.</strong> Choose a drop-off window, or ask us to pick up from you (Pinellas County addresses only). For pickups, we'll contact you to find a time that works.</li>
+        <li><strong>Drop off or we pick up.</strong> Drop them off any time before the deadline, or ask us to pick up from you (Pinellas County addresses only). Either way, we'll contact you to find a time that works.</li>
         <li><strong>Money pledges</strong> are spent only on supplies from this list, for the packages or organizations you choose.</li>
       </ul>
     </Section>

@@ -424,12 +424,12 @@ export default function GetInvolved() {
                 </div>
                 {f.handoff === "dropoff" && (
                   <div className="sub-fs">
-                    <label>Drop-off window *
-                      <span className="hint">We'll email you the drop-off address. If none of these work, request another time.</span>
+                    <label>Drop-off time *
+                      <span className="hint">We'll email you the drop-off address and reach out to set a time.</span>
                       <select name="dropoffSlot" value={f.dropoffSlot} onChange={set("dropoffSlot")} {...bad("dropoffSlot")}>
                         <option value="">Choose a time…</option>
                         {S.dropoffSlots.map((s) => <option key={s}>{s}</option>)}
-                        <option value="other">None of these work: request another time</option>
+                        <option value="other">I have a specific time in mind</option>
                       </select>
                     </label>
                     {f.dropoffSlot === "other" && (
@@ -675,7 +675,7 @@ function Thanks({ data: d, emailed, saved, retry, onAgain, onNemo }) {
   const copy = emailed ? ` We've emailed a copy to ${d.email}.` : "";
   const msg =
     d.type === "items"
-      ? `We've got you down for ${d.itemCount} ${plural(d.itemCount, "item")} (about ${money(d.estimatedCost)}), ${d.dropoff.startsWith("PICKUP") ? "and we'll be in touch to arrange a pickup" : d.dropoff.startsWith("Requested") ? "and we'll confirm your requested drop-off time" : "dropping off " + d.dropoff}. ${d.wrap === "I'll wrap them" ? "Thanks for wrapping them. Remember: a sticky note on each gift, no writing on the wrapping." : "We'll wrap them for you."} Please keep everything together in one box or bag with your name on it.${copy || ` We'll email ${d.email} with the details.`}`
+      ? `We've got you down for ${d.itemCount} ${plural(d.itemCount, "item")} (about ${money(d.estimatedCost)}), ${d.dropoff.startsWith("PICKUP") ? "and we'll be in touch to arrange a pickup" : d.dropoff.startsWith("Requested") ? "and we'll confirm your requested drop-off time" : "and we'll reach out to set up your drop-off"}. ${d.wrap === "I'll wrap them" ? "Thanks for wrapping them. Remember: a sticky note on each gift, no writing on the wrapping." : "We'll wrap them for you."} Please keep everything together in one box or bag with your name on it.${copy || ` We'll email ${d.email} with the details.`}`
       : d.nemo
       ? d.paidAlready
         ? `Thank you for your ${money(d.amount)} gift to ProjectNEMO. We'll match it to your payment. Paid by card? Stripe has already emailed your receipt. Paid by Zelle? We'll email your receipt to ${d.email} once it shows up in our account.`
